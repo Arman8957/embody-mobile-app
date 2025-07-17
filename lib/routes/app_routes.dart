@@ -1,8 +1,7 @@
 import 'package:get/get.dart';
+import 'package:michaelcurranmc/features/screen/wellcome_page.dart';
 import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart'
     show SplashoScreen;
-
-import '../features/auth/screen/login_screen.dart';
 
 class AppRoute {
   static String loginScreen = "/loginScreen";

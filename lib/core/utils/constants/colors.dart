@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   AppColors._();
-
+  // logo background color
+  static const Color logoBg = Color(0xFF57C773);
   // Brand Colors
   static const Color primary = Color(
     0xFF1E3A5F,
