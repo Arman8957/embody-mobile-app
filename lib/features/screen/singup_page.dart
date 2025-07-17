@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
+import 'otp_screen.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -10,179 +12,222 @@ class RegistrationScreen extends StatefulWidget {
 class _RegistrationScreenState extends State<RegistrationScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
+  final _confirmController = TextEditingController();
 
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
-    super.dispose();
+  bool _obscurePassword = true;
+  bool _obscureConfirm = true;
+  int _strength = 0;
+
+  void _checkStrength(String pass) {
+    int strength = 0;
+    if (pass.length >= 8) {
+      strength = 3;
+    } else if (pass.length >= 6) {
+      strength = 2;
+    } else if (pass.isNotEmpty) {
+      strength = 1;
+    }
+    setState(() => _strength = strength);
+  }
+
+  void _validateAndGoToOTP() {
+    final email = _emailController.text.trim();
+    final pass = _passwordController.text;
+    final confirm = _confirmController.text;
+
+    if (email.isEmpty || pass.isEmpty || confirm.isEmpty) {
+      _showError("Please fill all fields.");
+      return;
+    }
+
+    if (pass != confirm) {
+      _showError("Passwords do not match.");
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const OTPScreen()),
+    );
+  }
+
+  void _showError(String message) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Error"),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final screenWidth = size.width;
-    final screenHeight = size.height;
-    final double padding = screenWidth * 0.05;
+    final w = MediaQuery.of(context).size.width;
+    final h = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: BackButton(color: Colors.black),
+      ),
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: w * 0.06),
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: padding),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: screenHeight * 0.03),
+              SizedBox(height: h * 0.02),
+              Center(
+                child: Image.asset('assets/icons/logo1.png', height: h * 0.08),
+              ),
+              SizedBox(height: h * 0.015),
+              Text(
+                "Create An Account",
+                style: getTextStyle(
+                  fontSize: w * 0.07,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: h * 0.03),
 
-              // 🔙 Back Button
-              IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.black),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+              _buildTextField("Email", _emailController, false),
+              SizedBox(height: h * 0.02),
+
+              _buildPasswordField(
+                "Password",
+                _passwordController,
+                _obscurePassword,
+                () => setState(() => _obscurePassword = !_obscurePassword),
+                _checkStrength,
+              ),
+              SizedBox(height: h * 0.01),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Strong",
+                    style: TextStyle(
+                      color: const Color(0xFF57C773),
+                      fontSize: w * 0.035,
+                    ),
+                  ),
+                  SizedBox(width: w * 0.4, child: _buildStrengthBox()),
+                ],
               ),
 
-              Center(
-                child: Column(
+              SizedBox(height: h * 0.02),
+
+              _buildPasswordField(
+                "Confirm Password",
+                _confirmController,
+                _obscureConfirm,
+                () => setState(() => _obscureConfirm = !_obscureConfirm),
+              ),
+              SizedBox(height: h * 0.03),
+
+              ElevatedButton(
+                onPressed: _validateAndGoToOTP,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF57C773),
+                  minimumSize: Size(double.infinity, h * 0.065),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  "Register",
+                  style: TextStyle(
+                    fontSize: w * 0.045,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+
+              SizedBox(height: h * 0.02),
+
+              Row(
+                children: [
+                  const Expanded(child: Divider(color: Colors.black)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Text("or", style: TextStyle(color: Colors.black)),
+                  ),
+                  const Expanded(child: Divider(color: Colors.black)),
+                ],
+              ),
+              SizedBox(height: h * 0.02),
+
+              OutlinedButton.icon(
+                onPressed: () {},
+                icon: Image.asset('assets/icons/google_icon.png', height: 24),
+                label: Text(
+                  "Continue with Google",
+                  style: TextStyle(fontSize: w * 0.045),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.black,
+                  side: const BorderSide(color: Color(0xFF57C773)),
+                  minimumSize: Size(double.infinity, h * 0.065),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              SizedBox(height: h * 0.025),
+
+              // Already have account
+              RichText(
+                text: TextSpan(
+                  text: "Already have an account? ",
+                  style: TextStyle(color: Colors.black, fontSize: w * 0.04),
                   children: [
-                    const Icon(
-                      Icons.fitness_center,
-                      size: 60,
-                      color: Color(0xFF57C773),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      "Create An Account",
+                    TextSpan(
+                      text: "Sign In",
                       style: TextStyle(
-                        fontSize: screenWidth * 0.07,
+                        color: Colors.green,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],
                 ),
               ),
+              SizedBox(height: h * 0.015),
 
-              const SizedBox(height: 24),
-              _buildTextField("Email", _emailController, false),
-              const SizedBox(height: 16),
-              _buildTextField("Password", _passwordController, true),
-              const SizedBox(height: 8),
-
-              Text("Strong", style: TextStyle(color: Color(0xFF57C773))),
-
-              const SizedBox(height: 16),
-              _buildTextField(
-                "Confirm Password",
-                _confirmPasswordController,
-                true,
-              ),
-              const SizedBox(height: 24),
-
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF57C773),
-                  foregroundColor: Colors.white,
-                  minimumSize: Size(double.infinity, screenHeight * 0.07),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: () {},
-                child: Text(
-                  "Register",
-                  style: TextStyle(fontSize: screenWidth * 0.045),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-              Center(
-                child: Text(
-                  "Or",
-                  style: TextStyle(fontSize: screenWidth * 0.04),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // ✅ Google Button with proper icon
-              OutlinedButton.icon(
-                icon: Image.asset(
-                  'assets/icons/google_icon.png',
-                  height: 24,
-                  width: 24,
-                ),
-                label: Text(
-                  "Continue with Google",
-                  style: TextStyle(fontSize: screenWidth * 0.045),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.black,
-                  side: const BorderSide(color: Color(0xFF57C773)),
-                  minimumSize: Size(double.infinity, screenHeight * 0.07),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: () {},
-              ),
-
-              // 🔗 Sign In Text
-              Center(
-                child: TextButton(
-                  onPressed: () {},
-                  child: RichText(
-                    text: TextSpan(
-                      text: "Already have an account? ",
-                      style: TextStyle(
-                        fontSize: screenWidth * 0.04,
-                        color: Colors.black,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: "Sign In",
-                          style: TextStyle(
-                            color: Color(0xFF57C773),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
+              // Terms and Privacy Policy
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(color: Colors.black, fontSize: w * 0.035),
+                  children: [
+                    const TextSpan(
+                      text: "By signing up or logging in, I accept the ",
                     ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // 📄 Terms of Service & Privacy Policy
-              Center(
-                child: RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: TextStyle(
-                      fontSize: screenWidth * 0.035,
-                      color: Colors.black,
+                    const TextSpan(
+                      text: "SwapSpot's ",
+                      style: TextStyle(color: Colors.black),
                     ),
-                    children: [
-                      const TextSpan(
-                        text: "By signing up or logging in, I accept the ",
-                      ),
-                      TextSpan(
-                        text: "SwapSpot's Terms of Service",
-                        style: const TextStyle(color: Color(0xFF57C773)),
-                      ),
-                      const TextSpan(text: " and "),
-                      TextSpan(
-                        text: "Privacy Policy",
-                        style: const TextStyle(color: Color(0xFF57C773)),
-                      ),
-                    ],
-                  ),
+                    TextSpan(
+                      text: "Terms of Service",
+                      style: const TextStyle(color: Colors.green),
+                    ),
+                    const TextSpan(text: " and "),
+                    TextSpan(
+                      text: "Privacy Policy",
+                      style: const TextStyle(color: Colors.green),
+                    ),
+                  ],
                 ),
               ),
-
-              const SizedBox(height: 24),
+              SizedBox(height: h * 0.04),
             ],
           ),
         ),
@@ -201,8 +246,48 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       decoration: InputDecoration(
         labelText: label,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        suffixIcon: obscure ? const Icon(Icons.visibility_off) : null,
       ),
+    );
+  }
+
+  Widget _buildPasswordField(
+    String label,
+    TextEditingController controller,
+    bool obscure,
+    VoidCallback toggle, [
+    Function(String)? onChanged,
+  ]) {
+    return TextField(
+      controller: controller,
+      obscureText: obscure,
+      onChanged: onChanged,
+      decoration: InputDecoration(
+        labelText: label,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        suffixIcon: IconButton(
+          icon: Icon(obscure ? Icons.visibility_off : Icons.visibility),
+          onPressed: toggle,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStrengthBox() {
+    return Row(
+      children: List.generate(3, (i) {
+        return Expanded(
+          child: Container(
+            height: 6,
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            decoration: BoxDecoration(
+              color: i < _strength
+                  ? const Color(0xFF57C773)
+                  : Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+        );
+      }),
     );
   }
 }
