@@ -47,7 +47,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const OTPScreen()),
+      MaterialPageRoute(builder: (_) => const OTPScreen(email: null)),
     );
   }
 
@@ -76,7 +76,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: BackButton(color: Colors.black),
+        leading: const BackButton(color: Colors.black),
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: w * 0.06),
@@ -97,7 +97,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               ),
               SizedBox(height: h * 0.03),
 
-              _buildTextField("Email", _emailController, false),
+              _buildTextField("Email", _emailController, false, w),
               SizedBox(height: h * 0.02),
 
               _buildPasswordField(
@@ -106,6 +106,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 _obscurePassword,
                 () => setState(() => _obscurePassword = !_obscurePassword),
                 _checkStrength,
+                w,
               ),
               SizedBox(height: h * 0.01),
 
@@ -114,7 +115,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 children: [
                   Text(
                     "Strong",
-                    style: TextStyle(
+                    style: getTextStyle(
                       color: const Color(0xFF57C773),
                       fontSize: w * 0.035,
                     ),
@@ -130,6 +131,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 _confirmController,
                 _obscureConfirm,
                 () => setState(() => _obscureConfirm = !_obscureConfirm),
+                null,
+                w,
               ),
               SizedBox(height: h * 0.03),
 
@@ -144,14 +147,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 ),
                 child: Text(
                   "Register",
-                  style: TextStyle(
+                  style: getTextStyle(
                     fontSize: w * 0.045,
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-
               SizedBox(height: h * 0.02),
 
               Row(
@@ -159,19 +161,19 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   const Expanded(child: Divider(color: Colors.black)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Text("or", style: TextStyle(color: Colors.black)),
+                    child: Text("or", style: getTextStyle(color: Colors.black)),
                   ),
                   const Expanded(child: Divider(color: Colors.black)),
                 ],
               ),
-              SizedBox(height: h * 0.02),
+              SizedBox(height: h * 0.04),
 
               OutlinedButton.icon(
                 onPressed: () {},
                 icon: Image.asset('assets/icons/google_icon.png', height: 24),
                 label: Text(
                   "Continue with Google",
-                  style: TextStyle(fontSize: w * 0.045),
+                  style: getTextStyle(fontSize: w * 0.040),
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.black,
@@ -182,17 +184,18 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   ),
                 ),
               ),
-              SizedBox(height: h * 0.025),
 
-              // Already have account
+              SizedBox(height: h * 0.05),
+
+              // "Already have account" Text
               RichText(
                 text: TextSpan(
                   text: "Already have an account? ",
-                  style: TextStyle(color: Colors.black, fontSize: w * 0.04),
+                  style: getTextStyle(color: Colors.black, fontSize: w * 0.04),
                   children: [
                     TextSpan(
                       text: "Sign In",
-                      style: TextStyle(
+                      style: getTextStyle(
                         color: Colors.green,
                         fontWeight: FontWeight.bold,
                       ),
@@ -200,34 +203,39 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   ],
                 ),
               ),
-              SizedBox(height: h * 0.015),
 
-              // Terms and Privacy Policy
+              SizedBox(height: h * 0.02),
+
+              // Line 1 of Terms
+              Text(
+                "By signing up or logging in, I accept the app's",
+                style: getTextStyle(color: Colors.black, fontSize: w * 0.035),
+                textAlign: TextAlign.center,
+              ),
+
+              // Space between the lines
+              SizedBox(height: h * 0.01),
+
+              // Line 2 of Terms
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
-                  style: TextStyle(color: Colors.black, fontSize: w * 0.035),
+                  style: getTextStyle(color: Colors.black, fontSize: w * 0.035),
                   children: [
-                    const TextSpan(
-                      text: "By signing up or logging in, I accept the ",
-                    ),
-                    const TextSpan(
-                      text: "SwapSpot's ",
-                      style: TextStyle(color: Colors.black),
-                    ),
                     TextSpan(
                       text: "Terms of Service",
-                      style: const TextStyle(color: Colors.green),
+                      style: getTextStyle(color: Colors.green),
                     ),
                     const TextSpan(text: " and "),
                     TextSpan(
                       text: "Privacy Policy",
-                      style: const TextStyle(color: Colors.green),
+                      style: getTextStyle(color: Colors.green),
                     ),
                   ],
                 ),
               ),
-              SizedBox(height: h * 0.04),
+
+              SizedBox(height: h * 0.05),
             ],
           ),
         ),
@@ -239,12 +247,15 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     String label,
     TextEditingController controller,
     bool obscure,
+    double w,
   ) {
     return TextField(
       controller: controller,
       obscureText: obscure,
+      style: getTextStyle(),
       decoration: InputDecoration(
         labelText: label,
+        labelStyle: getTextStyle(),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
@@ -254,18 +265,24 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     String label,
     TextEditingController controller,
     bool obscure,
-    VoidCallback toggle, [
+    VoidCallback toggle,
     Function(String)? onChanged,
-  ]) {
+    double w,
+  ) {
     return TextField(
       controller: controller,
       obscureText: obscure,
       onChanged: onChanged,
+      style: getTextStyle(),
       decoration: InputDecoration(
         labelText: label,
+        labelStyle: getTextStyle(),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         suffixIcon: IconButton(
-          icon: Icon(obscure ? Icons.visibility_off : Icons.visibility),
+          icon: Icon(
+            obscure ? Icons.visibility_off : Icons.visibility,
+            color: Colors.grey,
+          ),
           onPressed: toggle,
         ),
       ),

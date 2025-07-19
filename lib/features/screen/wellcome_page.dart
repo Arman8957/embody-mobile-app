@@ -19,15 +19,14 @@ class _LoginScreenState extends State<LoginScreen> {
     'assets/images/image1.png',
     'assets/images/image1.png',
     'assets/images/image1.png',
+    'assets/images/image1.png',
   ];
 
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
-      setState(() {
-        _currentPage = (_currentPage + 1) % _images.length;
-      });
+      _currentPage = (_currentPage + 1) % _images.length;
       _pageController.animateToPage(
         _currentPage,
         duration: const Duration(milliseconds: 500),
@@ -45,8 +44,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
+    final w = MediaQuery.of(context).size.width;
+    final h = MediaQuery.of(context).size.height;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -54,36 +53,43 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Column(
           children: [
             SizedBox(
-              height: height * 0.5,
+              height: h * 0.5,
               child: PageView.builder(
                 controller: _pageController,
                 itemCount: _images.length,
                 itemBuilder: (context, index) {
-                  return Image.asset(_images[index], fit: BoxFit.cover);
+                  return Image.asset(
+                    _images[index],
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                  );
                 },
               ),
             ),
-            const SizedBox(height: 12),
+
+            SizedBox(height: h * 0.02),
+
             Text(
               "Your active life in one place",
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: width * 0.06,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: w * 0.06, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 10),
+
+            SizedBox(height: h * 0.01),
+
             DotsIndicator(activeIndex: _currentPage, dotCount: _images.length),
+
             const Spacer(),
+
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+              padding: EdgeInsets.symmetric(horizontal: w * 0.06),
               child: Column(
                 children: [
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF57C773),
                       foregroundColor: Colors.white,
-                      minimumSize: Size(double.infinity, height * 0.07),
+                      minimumSize: Size(double.infinity, h * 0.065),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -91,22 +97,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (_) => const RegistrationScreen(),
-                        ),
+                        MaterialPageRoute(builder: (_) => RegistrationScreen()),
                       );
                     },
                     child: Text(
                       "Join For Free",
-                      style: TextStyle(fontSize: width * 0.045),
+                      style: TextStyle(fontSize: w * 0.045),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: h * 0.015),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.black,
                       side: const BorderSide(color: Color(0xFF57C773)),
-                      minimumSize: Size(double.infinity, height * 0.07),
+                      minimumSize: Size(double.infinity, h * 0.065),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -117,22 +121,21 @@ class _LoginScreenState extends State<LoginScreen> {
                         MaterialPageRoute(builder: (_) => const LoginPage()),
                       );
                     },
-                    child: Text(
-                      "Login",
-                      style: TextStyle(fontSize: width * 0.045),
-                    ),
+                    child: Text("Login", style: TextStyle(fontSize: w * 0.045)),
                   ),
                 ],
               ),
             ),
+
             const Spacer(),
+
             Padding(
-              padding: EdgeInsets.only(bottom: height * 0.02),
+              padding: EdgeInsets.only(bottom: h * 0.02),
               child: Text(
                 "Embody",
                 style: TextStyle(
+                  fontSize: w * 0.04,
                   fontWeight: FontWeight.w600,
-                  fontSize: width * 0.04,
                 ),
               ),
             ),
@@ -146,6 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
 class DotsIndicator extends StatelessWidget {
   final int activeIndex;
   final int dotCount;
+
   const DotsIndicator({
     super.key,
     required this.activeIndex,
