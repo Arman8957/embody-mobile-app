@@ -17,7 +17,6 @@ class _SplashoScreenState extends State<SplashoScreen> {
   @override
   void initState() {
     super.initState();
-
     Future.delayed(const Duration(seconds: 3), () {
       Navigator.pushReplacement(
         context,
@@ -68,19 +67,11 @@ class SplashContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Image.asset(
-          'assets/icons/Title.png',
-          height: 150,
-          width: 150,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) {
-            return const Icon(Icons.error, size: 50, color: Colors.red);
-          },
-        ),
-      ],
+    return Image.asset(
+      'assets/icons/Title.png',
+      height: 150,
+      width: 150,
+      fit: BoxFit.contain,
     );
   }
 }

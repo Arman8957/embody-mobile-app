@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart';
+import 'package:get/get.dart';
+import 'package:michaelcurranmc/features/auth/forgor_password_screen.dart';
+import 'package:michaelcurranmc/features/auth/password_change_succes.dart';
+import 'package:michaelcurranmc/features/auth/rest_password_screen.dart';
+import 'features/auth/login_page.dart';
+import 'features/auth/forgot_otp_page.dart';
+import 'features/splasho_screen/screen/splasho_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -9,9 +15,26 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      home: SplashoScreen(),
+      initialRoute: '/',
+      getPages: [
+        GetPage(name: '/', page: () => const SplashoScreen()),
+        GetPage(name: '/login', page: () => const LoginPage()),
+        GetPage(
+          name: '/forgot-password',
+          page: () => const ForgotPasswordScreen(),
+        ),
+        GetPage(
+          name: '/forgot-otp-page',
+          page: () => ForgotOtpPage(email: Get.arguments),
+        ),
+        GetPage(
+          name: '/reset-password',
+          page: () => const ResetPasswordScreen(),
+        ),
+        GetPage(name: '/success-screen', page: () => const SuccessScreen()),
+      ],
     );
   }
 }
