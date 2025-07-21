@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/info/info_tooltip_screen.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -11,13 +10,16 @@ class LoginPage extends StatelessWidget {
     final double w = size.width;
     final double h = size.height;
 
-// ✅ Login Page UI 
+    // ✅ Login Page UI
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: w * 0.06, vertical: h * 0.02),
+          padding: EdgeInsets.symmetric(
+            horizontal: w * 0.06,
+            vertical: h * 0.02,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -33,7 +35,10 @@ class LoginPage extends StatelessWidget {
               SizedBox(height: h * 0.03),
               Text(
                 "Log In to Embody",
-                style: TextStyle(fontSize: w * 0.06, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: w * 0.06,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               SizedBox(height: h * 0.035),
               Align(
@@ -45,8 +50,13 @@ class LoginPage extends StatelessWidget {
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   hintText: 'your.email@example.com',
-                  contentPadding: EdgeInsets.symmetric(horizontal: w * 0.04, vertical: h * 0.018),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: w * 0.04,
+                    vertical: h * 0.018,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
               SizedBox(height: h * 0.025),
@@ -59,8 +69,13 @@ class LoginPage extends StatelessWidget {
                 obscureText: true,
                 decoration: InputDecoration(
                   hintText: 'Enter your password',
-                  contentPadding: EdgeInsets.symmetric(horizontal: w * 0.04, vertical: h * 0.018),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: w * 0.04,
+                    vertical: h * 0.018,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
               SizedBox(height: h * 0.015),
@@ -68,7 +83,13 @@ class LoginPage extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => Get.toNamed('/forgot-password'),
-                  child: Text("Forgot Password?", style: TextStyle(fontSize: w * 0.035, color: Color(0xFF57C773))),
+                  child: Text(
+                    "Forgot Password?",
+                    style: TextStyle(
+                      fontSize: w * 0.035,
+                      color: Color(0xFF57C773),
+                    ),
+                  ),
                 ),
               ),
               SizedBox(height: h * 0.005),
@@ -76,12 +97,14 @@ class LoginPage extends StatelessWidget {
               /// ✅ Login Button — Navigate to InfoTooltipScreen
               ElevatedButton(
                 onPressed: () {
-                  Get.toNamed('/info-tooltip'); 
+                  Get.toNamed('/info-tooltip');
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF57C773),
                   minimumSize: Size(w, h * 0.065),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 child: Text("Login", style: TextStyle(fontSize: w * 0.045)),
               ),
@@ -103,12 +126,17 @@ class LoginPage extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Color(0xFF57C773)),
                   minimumSize: Size(w, h * 0.065),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset('assets/icons/google_icon.png', height: h * 0.03),
+                    Image.asset(
+                      'assets/icons/google_icon.png',
+                      height: h * 0.03,
+                    ),
                     SizedBox(width: w * 0.02),
                     Text("Continue with Google"),
                   ],
@@ -121,7 +149,13 @@ class LoginPage extends StatelessWidget {
                   Text("Don’t have an account? "),
                   GestureDetector(
                     onTap: () => Get.toNamed('/signup'),
-                    child: Text("Join Now", style: TextStyle(color: Color(0xFF57C773), fontWeight: FontWeight.w600)),
+                    child: Text(
+                      "Join Now",
+                      style: TextStyle(
+                        color: Color(0xFF57C773),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -129,10 +163,18 @@ class LoginPage extends StatelessWidget {
               Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: "By signing up or logging in, I accept the app’s "),
-                    TextSpan(text: "Terms of Service", style: TextStyle(color: Color(0xFF57C773))),
+                    TextSpan(
+                      text: "By signing up or logging in, I accept the app’s ",
+                    ),
+                    TextSpan(
+                      text: "Terms of Service",
+                      style: TextStyle(color: Color(0xFF57C773)),
+                    ),
                     TextSpan(text: " and "),
-                    TextSpan(text: "Privacy Policy", style: TextStyle(color: Color(0xFF57C773))),
+                    TextSpan(
+                      text: "Privacy Policy",
+                      style: TextStyle(color: Color(0xFF57C773)),
+                    ),
                   ],
                 ),
                 textAlign: TextAlign.center,
