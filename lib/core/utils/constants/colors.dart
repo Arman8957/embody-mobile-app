@@ -61,4 +61,5 @@ class AppColors {
   static const Color info = Color(
     0xFF29B6F6,
   ); // Blue for informational messages
+  static const Color unselected = Color(0xFFA1A1AA); // Red for error messages
 }
