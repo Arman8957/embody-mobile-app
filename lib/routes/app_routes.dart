@@ -1,17 +1,14 @@
-import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/screen/wellcome_page.dart';
-import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart'
-    show SplashoScreen;
-
-class AppRoute {
-  static String loginScreen = "/loginScreen";
-  static String splashoScreen = "/splashoScreen";
-
-  static String getLoginScreen() => loginScreen;
-  static String getSplashoScreen() => splashoScreen;
-
-  static List<GetPage> routes = [
-    GetPage(name: loginScreen, page: () => const LoginScreen()),
-    GetPage(name: splashoScreen, page: () => const SplashoScreen()),
-  ];
+abstract class AppRoutes {
+  static const splash = '/';
+  static const login = '/login';
+  static const forgotPassword = '/forgot-password';
+  static const forgotOtpPage = '/forgot-otp-page';
+  static const resetPassword = '/reset-password';
+  static const successScreen = '/success-screen';
+  static const infoTooltip = '/info-tooltip';
+  static const basicInfo = '/basic-info';
+  static const goalSelection = '/goal-selection';
+  static const experienceLevel = '/experience-level';
+  static const workoutFrequency = '/workout-frequency';
+  static const workoutType = '/workout-type';
 }
