@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'home_page/home_page.dart';
 import 'home_pagevideo/home_pagevideo.dart';// Import your HomePage widget
 
@@ -27,32 +28,70 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         toolbarHeight: 70,
         title: Row(
           children: [
-            Expanded(
+            Padding(
+              padding: const EdgeInsets.only(right:86),
               child: Container(
-                height: 36,
+                width: 173,
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(20),
+                  color: const Color(0xFFDEF7E4),
                 ),
+                alignment: Alignment.center,
                 child: TabBar(
                   controller: _tabController,
                   labelColor: Colors.green,
                   unselectedLabelColor: Colors.black,
+                  labelPadding: EdgeInsets.zero,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicatorColor: Colors.transparent,
+                  indicatorWeight: 0,
                   indicator: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
+                    color: Colors.white.withOpacity(0.95),
+                    borderRadius: BorderRadius.circular(5),
+                    border: null,
                   ),
                   tabs: const [
-                    Tab(text: 'Workouts'),
-                    Tab(text: 'Videos'),
+                  Tab(
+                    child: Center(
+                      child: SizedBox(
+                        width: 90,
+                        height: 36,
+                        child: Center(
+                            child:
+                        Text('Workouts')),
+                      ),
+                    ),
+                  ),
+                    Tab(
+                      child: SizedBox(
+                        width: 90,
+                        height: 36,
+                        child: Center(child: Text('Videos')),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(width: 20),
-            Icon(Icons.search, color: Colors.black),
-            const SizedBox(width: 20),
-            Icon(Icons.notifications_none, color: Colors.black),
+            Row(
+              children: [
+                const SizedBox(width: 20),
+                Image.asset(
+                  IconPath.search,
+                  width: 40,
+                  height: 40,
+                  fit: BoxFit.cover,
+                ),
+                const SizedBox(width: 20),
+                Image.asset(
+                  IconPath.notification,
+                  width: 40,
+                  height: 40,
+                  fit: BoxFit.cover,
+                ),
+              ],
+            ),
           ],
         ),
       ),
