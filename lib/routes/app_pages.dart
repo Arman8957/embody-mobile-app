@@ -16,38 +16,38 @@ import 'package:michaelcurranmc/routes/app_routes.dart';
 
 class AppPages {
   static final routes = [
-    GetPage(name: AppRoutes.splash, page: () => const SplashoScreen()),
-    GetPage(name: AppRoutes.login, page: () => const LoginPage()),
+    GetPage(name: AppRoute.splash, page: () => const SplashoScreen()),
+    GetPage(name: AppRoute.login, page: () => const LoginPage()),
     GetPage(
-      name: AppRoutes.forgotPassword,
+      name: AppRoute.forgotPassword,
       page: () => const ForgotPasswordScreen(),
     ),
     GetPage(
-      name: AppRoutes.forgotOtpPage,
+      name: AppRoute.forgotOtpPage,
       page: () => ForgotOtpPage(email: Get.arguments),
     ),
     GetPage(
-      name: AppRoutes.resetPassword,
+      name: AppRoute.resetPassword,
       page: () => const ResetPasswordScreen(),
     ),
-    GetPage(name: AppRoutes.successScreen, page: () => const SuccessScreen()),
-    GetPage(name: AppRoutes.infoTooltip, page: () => const InfoTooltipScreen()),
+    GetPage(name: AppRoute.successScreen, page: () => const SuccessScreen()),
+    GetPage(name: AppRoute.infoTooltip, page: () => const InfoTooltipScreen()),
     GetPage(
-      name: AppRoutes.basicInfo,
+      name: AppRoute.basicInfo,
       page: () => BasicInfoScreen(),
       binding: BindingsBuilder(() {
         Get.put(BasicInfoController());
       }),
     ),
-    GetPage(name: AppRoutes.goalSelection, page: () => GoalSelectionScreen()),
+    GetPage(name: AppRoute.goalSelection, page: () => GoalSelectionScreen()),
     GetPage(
-      name: AppRoutes.experienceLevel,
+      name: AppRoute.experienceLevel,
       page: () => ExperienceLevelScreen(),
     ),
     GetPage(
-      name: AppRoutes.workoutFrequency,
+      name: AppRoute.workoutFrequency,
       page: () => const WorkoutFrequencyScreen(),
     ),
-    GetPage(name: AppRoutes.workoutType, page: () => const WorkoutTypeScreen()),
+    GetPage(name: AppRoute.workoutType, page: () => const WorkoutTypeScreen()),
   ];
 }

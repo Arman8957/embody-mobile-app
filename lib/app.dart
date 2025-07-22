@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:michaelcurranmc/core/bindings/controller_binder.dart';
+import 'package:michaelcurranmc/core/utils/theme/theme.dart';
 import 'package:michaelcurranmc/routes/app_pages.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 
@@ -10,15 +12,9 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      initialRoute: AppRoutes.splash,
+      initialRoute: AppRoute.splash,
       getPages: AppPages.routes,
       theme: ThemeData(primarySwatch: Colors.green),
-    //Set the fit size (Find your UI design, look at the dimensions of the device screen and fill it in,unit in dp)
-    return ScreenUtilInit(
-      designSize: Size(360, 690),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      // Use builder only if you need to use library outside ScreenUtilInit context
       builder: (_, child) {
         return GetMaterialApp(
           debugShowCheckedModeBanner: false,

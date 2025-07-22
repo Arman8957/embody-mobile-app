@@ -39,16 +39,10 @@ class _HomePageState extends State<HomePage> {
                 children: const [
                   Text(
                     'JaneFisher',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   SizedBox(width: 4),
-                  Icon(
-                    Icons.verified,
-                    color: Colors.blue,
-                    size: 18,
-                  ),
+                  Icon(Icons.verified, color: Colors.blue, size: 18),
                 ],
               ),
               subtitle: const Text('Yesterday'),
@@ -62,7 +56,11 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 10),
             const Text(
               'Overall: A. Pump: A. Stamina: A. Sleep: 9. Calories: 804',
-              style: TextStyle(fontFamily: 'Manrope', color: Colors.grey, fontSize: 14),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                color: Colors.grey,
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 10),
             Row(
@@ -87,7 +85,9 @@ class _HomePageState extends State<HomePage> {
                       _WorkoutStep(title: '6 sets Bench Press'),
                       _WorkoutStep(title: '4 sets Chest Dip'),
                       _WorkoutStep(title: '1 sets Triceps Extension (Cable)'),
-                      _WorkoutStep(title: '1 sets Single Arm Triceps Pushdown (Cable)'),
+                      _WorkoutStep(
+                        title: '1 sets Single Arm Triceps Pushdown (Cable)',
+                      ),
                       _WorkoutStep(title: 'Treadmill'),
                     ],
                   ),
@@ -163,7 +163,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),
@@ -181,7 +181,10 @@ class _InfoCard extends StatelessWidget {
     return Column(
       children: [
         Text(title, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        ),
       ],
     );
   }
@@ -197,15 +200,9 @@ class _WorkoutStep extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 20),
       child: Row(
         children: [
-          Image.asset(
-            'assets/icons/gym.png',
-            width: 32,
-            height: 32,
-          ),
+          Image.asset('assets/icons/gym.png', width: 32, height: 32),
           const SizedBox(width: 10),
-          Expanded(
-            child: Text(title, style: const TextStyle(fontSize: 16)),
-          ),
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
         ],
       ),
     );
@@ -216,7 +213,7 @@ class _BottomIcon extends StatelessWidget {
   final Widget icon;
   final String count;
 
-  const _BottomIcon({required this.icon, required this.count, super.key});
+  const _BottomIcon({required this.icon, required this.count});
 
   @override
   Widget build(BuildContext context) {

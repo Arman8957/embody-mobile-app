@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/onboarding_screen_info/info_tooltip_screen.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
