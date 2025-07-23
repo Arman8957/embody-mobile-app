@@ -138,6 +138,27 @@ class HomePageVideo extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+
+                      Text(
+                        'Morning Workout',
+                        style: TextStyle(color: Colors.white),
+                      ),
+
+                      SizedBox(width: 10),
+                      Text(
+                        'Time 60 mins',
+                        style: TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                      SizedBox(width: 10),
+                      Text(
+                        'Volume 2.78 KG',
+                        style: TextStyle(color: Colors.white70, fontSize: 12),
+
+                      const SizedBox(height: 4),
+                      // Bottom Row: Time + Volume + Add Icon
+
+                      // Added this part
+
                       // Top: "Morning Workout"
                       SizedBox(
                         width: 120,
@@ -156,6 +177,7 @@ class HomePageVideo extends StatelessWidget {
                       const SizedBox(height: 4),
 
                       // Bottom Row: Time + Volume + Add Icon
+
                       SizedBox(
                         width: 187,
                         height: 20,
@@ -168,7 +190,11 @@ class HomePageVideo extends StatelessWidget {
                                 'Time 60 mins',
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
+
+                                  fontSize: 15,
+
                                   fontSize: 11,
+
                                   color: Colors.black54,
                                 ),
                               ),
@@ -190,6 +216,7 @@ class HomePageVideo extends StatelessWidget {
                             const Icon(Icons.add, size: 14, color: Colors.green),
                           ],
                         ),
+
                       ),
                     ],
                   ),
