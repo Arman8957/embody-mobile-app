@@ -77,6 +77,7 @@ class HomePageVideo extends StatelessWidget {
                         'Morning Workout',
                         style: TextStyle(color: Colors.white),
                       ),
+<<<<<<< Updated upstream
                       SizedBox(width: 10),
                       Text(
                         'Time 60 mins',
@@ -86,6 +87,46 @@ class HomePageVideo extends StatelessWidget {
                       Text(
                         'Volume 2.78 KG',
                         style: TextStyle(color: Colors.white70, fontSize: 12),
+=======
+                      const SizedBox(height: 4),
+                      // Bottom Row: Time + Volume + Add Icon
+
+                      // Added this part
+                      SizedBox(
+                        width: 187,
+                        height: 20,
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 81,
+                              height: 20,
+                              child: const Text(
+                                'Time 60 mins',
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 15,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            SizedBox(
+                              width: 92,
+                              height: 20,
+                              child: const Text(
+                                'Volume 2.78 KG',
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 11,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.add, size: 14, color: Colors.green),
+                          ],
+                        ),
+>>>>>>> Stashed changes
                       ),
                     ],
                   ),
