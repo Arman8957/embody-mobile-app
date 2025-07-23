@@ -18,6 +18,14 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
+  void _navigateToSeeAll() {
+    // Navigate to See All screen
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const Scaffold(body: Center(child: Text('See All Page')))),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -28,37 +36,21 @@ class _HomePageState extends State<HomePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ListTile(
-              leading: SizedBox(
-                width: 48,
-                height: 48,
-                child: const CircleAvatar(
-                  backgroundImage: AssetImage('assets/images/avatarimage.png'),
-                ),
+              leading: const CircleAvatar(
+                radius: 24,
+                backgroundImage: AssetImage('assets/images/avatarimage.png'),
               ),
               title: Row(
                 children: const [
-                  Text(
-                    'JaneFisher',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  Text('JaneFisher', style: TextStyle(fontWeight: FontWeight.w600)),
                   SizedBox(width: 4),
-                  Icon(
-                    Icons.verified,
-                    color: Colors.blue,
-                    size: 18,
-                  ),
+                  Icon(Icons.verified, color: Colors.blue, size: 18),
                 ],
               ),
               subtitle: const Text('Yesterday'),
             ),
-
             const SizedBox(height: 8),
-            const Text(
-              'Chest + Tris',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
+            const Text('Chest + Tris', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
             const Text(
               'Overall: A. Pump: A. Stamina: A. Sleep: 9. Calories: 804',
@@ -76,7 +68,6 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
             const SizedBox(height: 20),
-
             SizedBox(
               height: 300,
               child: PageView(
@@ -103,9 +94,6 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-
-            const SizedBox(height: 0),
-
             Center(
               child: GestureDetector(
                 onTap: () {
@@ -118,52 +106,44 @@ class _HomePageState extends State<HomePage> {
                 },
                 child: Text(
                   'See 2 more exercises',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w500),
                 ),
               ),
             ),
-
             const SizedBox(height: 20),
-
             Center(
               child: SmoothPageIndicator(
                 controller: _pageController,
                 count: 2,
-                effect: const WormEffect(
-                  dotHeight: 8,
-                  dotWidth: 8,
-                  activeDotColor: Colors.green,
-                ),
+                effect: const WormEffect(dotHeight: 8, dotWidth: 8, activeDotColor: Colors.green),
               ),
             ),
-
             const SizedBox(height: 10),
-
             Padding(
-              padding: const EdgeInsets.only(left: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _BottomIcon(
-                    icon: Image.asset(IconPath.react, height: 24, width: 24),
-                    count: '1.3k',
-                  ),
-                  const SizedBox(width: 30),
-                  _BottomIcon(
-                    icon: Image.asset(IconPath.comment, height: 24, width: 24),
-                    count: '10',
-                  ),
-                  const SizedBox(width: 30),
-                  _BottomIcon(
-                    icon: Image.asset(IconPath.share, height: 24, width: 24),
-                    count: '3',
+                  const Text('Suggested For You', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  GestureDetector(
+                    onTap: _navigateToSeeAll,
+                    child: const Text('See All', style: TextStyle(color: Colors.green, fontWeight: FontWeight.w500)),
                   ),
                 ],
               ),
-            )
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 200,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: 5,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                separatorBuilder: (context, index) => const SizedBox(width: 10),
+                itemBuilder: (context, index) => const _SuggestedUserCard(),
+              ),
+            ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -197,35 +177,87 @@ class _WorkoutStep extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 20),
       child: Row(
         children: [
-          Image.asset(
-            'assets/icons/gym.png',
-            width: 32,
-            height: 32,
-          ),
+          Image.asset('assets/icons/gym.png', width: 32, height: 32),
           const SizedBox(width: 10),
-          Expanded(
-            child: Text(title, style: const TextStyle(fontSize: 16)),
-          ),
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
         ],
       ),
     );
   }
 }
 
-class _BottomIcon extends StatelessWidget {
-  final Widget icon;
-  final String count;
+class _SuggestedUserCard extends StatefulWidget {
+  const _SuggestedUserCard({super.key});
 
-  const _BottomIcon({required this.icon, required this.count, super.key});
+  @override
+  State<_SuggestedUserCard> createState() => _SuggestedUserCardState();
+}
+
+class _SuggestedUserCardState extends State<_SuggestedUserCard> {
+  bool isFollowing = false;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        icon,
-        const SizedBox(width: 6),
-        Text(count, style: const TextStyle(color: Colors.grey)),
-      ],
+    return Container(
+      width: 140,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Align(
+            alignment: Alignment.topRight,
+            child: GestureDetector(
+              onTap: () {},
+              child: const Icon(Icons.close, size: 16, color: Colors.grey),
+            ),
+          ),
+          const SizedBox(height: 4),
+          const CircleAvatar(
+            radius: 22,
+            backgroundImage: AssetImage('assets/images/avatarimage.png'),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: const [
+              Text('JaneFisher', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+              SizedBox(width: 3),
+              Icon(Icons.verified, size: 13, color: Colors.blue),
+            ],
+          ),
+          const SizedBox(height: 2),
+          const Text('855 Followers', style: TextStyle(fontSize: 11, color: Colors.grey)),
+          const Spacer(),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                setState(() => isFollowing = !isFollowing);
+              },
+              style: ElevatedButton.styleFrom(
+                foregroundColor: isFollowing ? Colors.green : Colors.white,
+                backgroundColor: isFollowing ? Colors.white : Colors.green,
+                side: isFollowing ? const BorderSide(color: Colors.green) : null,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                textStyle: const TextStyle(fontSize: 13),
+              ),
+              child: Text(isFollowing ? 'Unfollow' : 'Follow'),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

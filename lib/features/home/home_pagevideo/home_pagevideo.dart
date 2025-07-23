@@ -7,77 +7,143 @@ class HomePageVideo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Video area (replace with actual video player in real app)
+          // Background Video/Image
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               image: DecorationImage(
-                image: AssetImage('assets/images/gym_sample.png'),
+                image: AssetImage('assets/images/image1.png'),
                 fit: BoxFit.cover,
               ),
             ),
           ),
 
-          // Right side icons (profile, like, comment, share)
+          // Top tabs: Following | For You
+          Positioned(
+            top: 20,
+            left: 16,
+            child: Row(
+              children: const [
+                Text(
+                  'Following',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    color: Colors.white70,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                SizedBox(width: 8),
+                Text(
+                  '|',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    color: Colors.white38,
+                    fontSize: 16,
+                  ),
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'For You',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Right side icons
           Positioned(
             right: 16,
             bottom: 120,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Profile icon
                 CircleAvatar(
-                  backgroundImage: AssetImage('assets/images/profile_sample.png'),
-                  radius: 24,
+                  backgroundImage:
+                  AssetImage('assets/images/avatarimage.png'),
+                  radius: 26,
+                ),
+                const SizedBox(height: 24),
+                Column(
+                  children: const [
+                    Icon(Iconsax.heart, color: Colors.white, size: 28),
+                    SizedBox(height: 6),
+                    Text(
+                      '1.3M',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        color: Colors.white,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 20),
-
-                // Like
-                Icon(Iconsax.heart, color: Colors.white, size: 32),
-                const SizedBox(height: 4),
-                Text('1.3M', style: TextStyle(color: Colors.white)),
-
+                Column(
+                  children: const [
+                    Icon(Iconsax.message, color: Colors.white, size: 28),
+                    SizedBox(height: 6),
+                    Text(
+                      '10.7M',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        color: Colors.white,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 20),
-
-                // Comment
-                Icon(Iconsax.message, color: Colors.white, size: 32),
-                const SizedBox(height: 4),
-                Text('10.7M', style: TextStyle(color: Colors.white)),
-
-                const SizedBox(height: 20),
-
-                // Share
-                Icon(Iconsax.send_2, color: Colors.white, size: 32),
-                const SizedBox(height: 4),
-                Text('30.9K', style: TextStyle(color: Colors.white)),
+                Column(
+                  children: const [
+                    Icon(Iconsax.send_2, color: Colors.white, size: 28),
+                    SizedBox(height: 6),
+                    Text(
+                      '30.9K',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        color: Colors.white,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
 
-          // Bottom video info
+          // Bottom video info container
           Positioned(
             left: 16,
-            bottom: 40,
-            right: 100,
+            bottom: 36,
+            right: 90,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Video details
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  width: 259,
+                  height: 56,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(8),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+
                       Text(
                         'Morning Workout',
                         style: TextStyle(color: Colors.white),
                       ),
-<<<<<<< Updated upstream
+
                       SizedBox(width: 10),
                       Text(
                         'Time 60 mins',
@@ -87,11 +153,31 @@ class HomePageVideo extends StatelessWidget {
                       Text(
                         'Volume 2.78 KG',
                         style: TextStyle(color: Colors.white70, fontSize: 12),
-=======
+
                       const SizedBox(height: 4),
                       // Bottom Row: Time + Volume + Add Icon
 
                       // Added this part
+
+                      // Top: "Morning Workout"
+                      SizedBox(
+                        width: 120,
+                        height: 24,
+                        child: const Text(
+                          'Morning Workout',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 4),
+
+                      // Bottom Row: Time + Volume + Add Icon
+
                       SizedBox(
                         width: 187,
                         height: 20,
@@ -104,7 +190,11 @@ class HomePageVideo extends StatelessWidget {
                                 'Time 60 mins',
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
+
                                   fontSize: 15,
+
+                                  fontSize: 11,
+
                                   color: Colors.black54,
                                 ),
                               ),
@@ -126,47 +216,39 @@ class HomePageVideo extends StatelessWidget {
                             const Icon(Icons.add, size: 14, color: Colors.green),
                           ],
                         ),
->>>>>>> Stashed changes
+
                       ),
                     ],
                   ),
                 ),
 
                 const SizedBox(height: 10),
-
-                // Username and description
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '@JaneFisher  ',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+                Row(
+                  children: const [
+                    Text(
+                      'JaneFisher',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
                       ),
-                      TextSpan(
-                        text: 'Locked in a house together... #time #fyp #quarantine',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ],
-                  ),
+                    ),
+                    SizedBox(width: 4),
+                    Icon(Icons.verified, color: Colors.blue, size: 14),
+                  ],
                 ),
-              ],
-            ),
-          ),
-
-          // Top navigation tabs (Following | For You)
-          Positioned(
-            top: 40,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('Following', style: TextStyle(color: Colors.white70)),
-                SizedBox(width: 20),
-                Text('For You', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                const Text(
+                  'Locked in a house together... #time #fyp #quarantine',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    color: Colors.white,
+                    fontSize: 12,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),

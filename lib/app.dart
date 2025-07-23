@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'core/bindings/controller_binder.dart';
-import 'core/utils/theme/theme.dart';
-import 'routes/app_routes.dart';
+import 'package:michaelcurranmc/core/bindings/controller_binder.dart';
+import 'package:michaelcurranmc/core/utils/theme/theme.dart';
+import 'package:michaelcurranmc/routes/app_pages.dart';
+import 'package:michaelcurranmc/routes/app_routes.dart';
 
-class Michaelcurranmc extends StatelessWidget {
-  const Michaelcurranmc({super.key});
+class App extends StatelessWidget {
+  const App({super.key});
 
   @override
   Widget build(BuildContext context) {
-    //Set the fit size (Find your UI design, look at the dimensions of the device screen and fill it in,unit in dp)
-    return ScreenUtilInit(
-      designSize: Size(360, 690),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      // Use builder only if you need to use library outside ScreenUtilInit context
+    return GetMaterialApp(
+      debugShowCheckedModeBanner: false,
+      initialRoute: AppRoute.splash,
+      getPages: AppPages.routes,
+      theme: ThemeData(primarySwatch: Colors.green),
       builder: (_, child) {
         return GetMaterialApp(
           debugShowCheckedModeBanner: false,

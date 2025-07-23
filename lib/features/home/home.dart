@@ -29,48 +29,47 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
         title: Row(
           children: [
             Padding(
-              padding: const EdgeInsets.only(right:86),
+              padding: const EdgeInsets.only(right: 86),
               child: Container(
                 width: 173,
                 height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
                 decoration: BoxDecoration(
                   color: const Color(0xFFDEF7E4),
+                  borderRadius: BorderRadius.circular(6),
                 ),
-                alignment: Alignment.center,
-                child: TabBar(
-                  controller: _tabController,
-                  labelColor: Colors.green,
-                  unselectedLabelColor: Colors.black,
-                  labelPadding: EdgeInsets.zero,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  indicatorColor: Colors.transparent,
-                  indicatorWeight: 0,
-                  indicator: BoxDecoration(
-                    color: Colors.white.withOpacity(0.95),
-                    borderRadius: BorderRadius.circular(5),
-                    border: null,
+                child: Theme(
+                  data: Theme.of(context).copyWith(
+                    splashColor: Colors.transparent,
+                    highlightColor: Colors.transparent,
+                    hoverColor: Colors.transparent,
                   ),
-                  tabs: const [
-                  Tab(
-                    child: Center(
-                      child: SizedBox(
-                        width: 90,
-                        height: 36,
-                        child: Center(
-                            child:
-                        Text('Workouts')),
-                      ),
+                  child: TabBar(
+                    controller: _tabController,
+                    labelColor: Colors.green,
+                    unselectedLabelColor: Colors.black,
+                    labelStyle: const TextStyle(
+                      fontFamily: 'Manrope',
+                      fontWeight: FontWeight.w700, // Bold
+                      fontSize: 12,
                     ),
+                    unselectedLabelStyle: const TextStyle(
+                      fontFamily: 'Manrope',
+                      fontWeight: FontWeight.w500, // Medium
+                      fontSize: 12,
+                    ),
+                    indicator: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicatorPadding: const EdgeInsets.all(4),
+                    overlayColor: MaterialStateProperty.all(Colors.transparent),
+                    dividerColor: Colors.transparent, // Removes bottom shadow/line
+                    tabs: const [
+                      Tab(child: Center(child: Text('Workouts'))),
+                      Tab(child: Center(child: Text('Videos'))),
+                    ],
                   ),
-                    Tab(
-                      child: SizedBox(
-                        width: 90,
-                        height: 36,
-                        child: Center(child: Text('Videos')),
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ),
