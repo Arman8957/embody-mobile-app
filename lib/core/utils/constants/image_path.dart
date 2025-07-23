@@ -16,4 +16,6 @@ class ImagePath {
   static const String check = 'assets/images/check.png';
   static const String medal = 'assets/images/medal.png';
   static const String done = 'assets/images/done.png';
+  static const String gymimage = 'assets/images/gymimage.png';
+
 }
