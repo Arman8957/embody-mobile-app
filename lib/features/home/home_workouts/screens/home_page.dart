@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class HomePage extends StatefulWidget {
@@ -22,7 +21,10 @@ class _HomePageState extends State<HomePage> {
     // Navigate to See All screen
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const Scaffold(body: Center(child: Text('See All Page')))),
+      MaterialPageRoute(
+        builder: (_) =>
+            const Scaffold(body: Center(child: Text('See All Page'))),
+      ),
     );
   }
 
@@ -42,7 +44,10 @@ class _HomePageState extends State<HomePage> {
               ),
               title: Row(
                 children: const [
-                  Text('JaneFisher', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    'JaneFisher',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   SizedBox(width: 4),
                   Icon(Icons.verified, color: Colors.blue, size: 18),
                 ],
@@ -50,11 +55,18 @@ class _HomePageState extends State<HomePage> {
               subtitle: const Text('Yesterday'),
             ),
             const SizedBox(height: 8),
-            const Text('Chest + Tris', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Chest + Tris',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 10),
             const Text(
               'Overall: A. Pump: A. Stamina: A. Sleep: 9. Calories: 804',
-              style: TextStyle(fontFamily: 'Manrope', color: Colors.grey, fontSize: 14),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                color: Colors.grey,
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 10),
             Row(
@@ -78,7 +90,9 @@ class _HomePageState extends State<HomePage> {
                       _WorkoutStep(title: '6 sets Bench Press'),
                       _WorkoutStep(title: '4 sets Chest Dip'),
                       _WorkoutStep(title: '1 sets Triceps Extension (Cable)'),
-                      _WorkoutStep(title: '1 sets Single Arm Triceps Pushdown (Cable)'),
+                      _WorkoutStep(
+                        title: '1 sets Single Arm Triceps Pushdown (Cable)',
+                      ),
                       _WorkoutStep(title: 'Treadmill'),
                     ],
                   ),
@@ -106,7 +120,10 @@ class _HomePageState extends State<HomePage> {
                 },
                 child: Text(
                   'See 2 more exercises',
-                  style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ),
@@ -115,7 +132,11 @@ class _HomePageState extends State<HomePage> {
               child: SmoothPageIndicator(
                 controller: _pageController,
                 count: 2,
-                effect: const WormEffect(dotHeight: 8, dotWidth: 8, activeDotColor: Colors.green),
+                effect: const WormEffect(
+                  dotHeight: 8,
+                  dotWidth: 8,
+                  activeDotColor: Colors.green,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -124,10 +145,19 @@ class _HomePageState extends State<HomePage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Suggested For You', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  const Text(
+                    'Suggested For You',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
                   GestureDetector(
                     onTap: _navigateToSeeAll,
-                    child: const Text('See All', style: TextStyle(color: Colors.green, fontWeight: FontWeight.w500)),
+                    child: const Text(
+                      'See All',
+                      style: TextStyle(
+                        color: Colors.green,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -161,7 +191,10 @@ class _InfoCard extends StatelessWidget {
     return Column(
       children: [
         Text(title, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        ),
       ],
     );
   }
@@ -231,13 +264,19 @@ class _SuggestedUserCardState extends State<_SuggestedUserCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: const [
-              Text('JaneFisher', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+              Text(
+                'JaneFisher',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+              ),
               SizedBox(width: 3),
               Icon(Icons.verified, size: 13, color: Colors.blue),
             ],
           ),
           const SizedBox(height: 2),
-          const Text('855 Followers', style: TextStyle(fontSize: 11, color: Colors.grey)),
+          const Text(
+            '855 Followers',
+            style: TextStyle(fontSize: 11, color: Colors.grey),
+          ),
           const Spacer(),
           SizedBox(
             width: double.infinity,
@@ -248,9 +287,13 @@ class _SuggestedUserCardState extends State<_SuggestedUserCard> {
               style: ElevatedButton.styleFrom(
                 foregroundColor: isFollowing ? Colors.green : Colors.white,
                 backgroundColor: isFollowing ? Colors.white : Colors.green,
-                side: isFollowing ? const BorderSide(color: Colors.green) : null,
+                side: isFollowing
+                    ? const BorderSide(color: Colors.green)
+                    : null,
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
                 textStyle: const TextStyle(fontSize: 13),
               ),
               child: Text(isFollowing ? 'Unfollow' : 'Follow'),
