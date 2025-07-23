@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+import 'package:michaelcurranmc/features/home/home_workdetails/screens/home_workdetails.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -80,43 +81,65 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
             const SizedBox(height: 20),
-            SizedBox(
-              height: 300,
-              child: PageView(
-                controller: _pageController,
-                children: [
-                  Column(
-                    children: const [
-                      _WorkoutStep(title: '6 sets Bench Press'),
-                      _WorkoutStep(title: '4 sets Chest Dip'),
-                      _WorkoutStep(title: '1 sets Triceps Extension (Cable)'),
-                      _WorkoutStep(
-                        title: '1 sets Single Arm Triceps Pushdown (Cable)',
+            Container(
+              decoration: const BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: Colors.grey, width: 1),
+                  bottom: BorderSide(color: Colors.grey, width: 1),
+                ),
+              ),
+              child: SizedBox(
+                height: 300,
+                child: PageView(
+                  controller: _pageController,
+                  children: [
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: const [
+                          _WorkoutStep(title: '6 sets Bench Press'),
+                          _WorkoutStep(title: '4 sets Chest Dip'),
+                          _WorkoutStep(title: '1 sets Triceps Extension (Cable)'),
+                          _WorkoutStep(
+                            title: '1 sets Single Arm Triceps Pushdown (Cable)',
+                          ),
+                          _WorkoutStep(title: 'Treadmill'),
+                        ],
                       ),
-                      _WorkoutStep(title: 'Treadmill'),
-                    ],
-                  ),
-                  Column(
-                    children: const [
-                      _WorkoutStep(title: 'Incline Dumbbell Press'),
-                      _WorkoutStep(title: 'Pec Deck Machine'),
-                      _WorkoutStep(title: 'Overhead Triceps Extension'),
-                      _WorkoutStep(title: 'Cable Fly'),
-                      _WorkoutStep(title: 'Rope Pushdown'),
-                    ],
-                  ),
-                ],
+                    ),
+                    GridView.count(
+                      crossAxisCount: 1,
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      childAspectRatio: 3 / 3,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            'assets/images/gymimage.png',
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,
+                          ),
+                        ),
+                        // Add more images or video widgets here
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
+            const SizedBox(height: 10),
             Center(
               child: GestureDetector(
                 onTap: () {
-                  if (_pageController.hasClients) {
-                    _pageController.nextPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                    );
-                  }
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const HomeWorkoutDetails(),
+                    ),
+                  );
                 },
                 child: Text(
                   'See 2 more exercises',
@@ -139,7 +162,8 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+
+            const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
