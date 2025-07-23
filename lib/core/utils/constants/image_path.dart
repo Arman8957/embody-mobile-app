@@ -1,6 +1,6 @@
 class ImagePath {
   static const String logo = 'assets/images/appIcon.png';
-  static const String home = 'assets/images/gym.png';
+  static const String home = 'assets/images/home.png';
   static const String home1 = 'assets/images/home1.png';
   static const String workout = 'assets/images/workout.png';
   static const String workout1 = 'assets/images/workout1.png';
