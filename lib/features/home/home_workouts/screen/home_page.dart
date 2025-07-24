@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/screen/home_workdetails.dart';
-import 'package:michaelcurranmc/features/home/home_workouts/widget/suggested_user_card.dart';
-import 'package:michaelcurranmc/features/home/home_workouts/widget/workout_step.dart';
-import "package:michaelcurranmc/features/home/home_workouts/widget/info_card.dart";
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -76,11 +73,6 @@ class _HomePageState extends State<HomePage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: const [
-                InfoCard(title: 'Exes', value: '4'),
-                InfoCard(title: 'Sets', value: '16'),
-                InfoCard(title: 'Reps', value: '120'),
-                InfoCard(title: 'Duration', value: '60 mins'),
-                InfoCard(title: 'Volume', value: '2.78 KG'),
               ],
             ),
             const SizedBox(height: 20),
@@ -101,13 +93,8 @@ class _HomePageState extends State<HomePage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: const [
-                          WorkoutStep(title: '6 sets Bench Press'),
-                          WorkoutStep(title: '4 sets Chest Dip'),
-                          WorkoutStep(title: '1 sets Triceps Extension (Cable)'),
-                          WorkoutStep(
                             title: '1 sets Single Arm Triceps Pushdown (Cable)',
                           ),
-                          WorkoutStep(title: 'Treadmill'),
                         ],
                       ),
                     ),
@@ -197,7 +184,6 @@ class _HomePageState extends State<HomePage> {
                 itemCount: 5,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 separatorBuilder: (context, index) => const SizedBox(width: 10),
-                itemBuilder: (context, index) => const SuggestedUserCard(),
               ),
             ),
             const SizedBox(height: 20),
