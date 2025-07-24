@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'home_workouts/screen/home_page.dart';
-import 'home_pagevideo/screen/home_pagevideo.dart'; 
+import 'home_pagevideo/screen/home_pagevideo.dart';
+import 'home_workouts/screen/home_page.dart';
+import 'home_pagevideo/screen/home_pagevideo.dart';
+
 
 
 class Home extends StatefulWidget {
@@ -76,11 +79,21 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             Row(
               children: [
                 const SizedBox(width: 20),
-                Image.asset(
-                  IconPath.search,
-                  width: 40,
-                  height: 40,
-                  fit: BoxFit.cover,
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const HomeSearchPage(),
+                      ),
+                    );
+                  },
+                  child: Image.asset(
+                    IconPath.search,
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 const SizedBox(width: 20),
                 Image.asset(
