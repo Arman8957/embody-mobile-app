@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
-import 'home_workouts/screens/home_page.dart';
 import 'home_pagevideo/home_pagevideo.dart'; // Import your HomePage widget
+import 'package:michaelcurranmc/features/home/home_workouts/screen/home_page.dart';
+import 'package:michaelcurranmc/features/home/home_search/screen/home_search.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -75,13 +76,28 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             Row(
               children: [
                 const SizedBox(width: 20),
-                Image.asset(
-                  IconPath.search,
-                  width: 40,
-                  height: 40,
-                  fit: BoxFit.cover,
+
+                // Search Icon with navigation
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const HomeSearchPage(), // <- Your search page class
+                      ),
+                    );
+                  },
+                  child: Image.asset(
+                    IconPath.search,
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                  ),
                 ),
+
                 const SizedBox(width: 20),
+
+                // Notification Icon (static for now)
                 Image.asset(
                   IconPath.notification,
                   width: 40,
@@ -89,7 +105,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                   fit: BoxFit.cover,
                 ),
               ],
-            ),
+            )
           ],
         ),
       ),
