@@ -5,6 +5,10 @@ import 'home_workouts/screen/home_page.dart';
 import 'home_pagevideo/screen/home_pagevideo.dart';
 import 'home_workouts/screen/home_page.dart';
 import 'home_pagevideo/screen/home_pagevideo.dart';
+import 'home_pagevideo/home_pagevideo.dart'; // Import your HomePage widget
+import 'package:michaelcurranmc/features/home/home_workouts/screen/home_page.dart';
+import 'package:michaelcurranmc/features/home/home_search/screen/home_search.dart';
+
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -78,12 +82,14 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
             Row(
               children: [
                 const SizedBox(width: 20),
+
+                // Search Icon with navigation
                 GestureDetector(
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const HomeSearchPage(),
+                        builder: (context) => const HomeSearchPage(), // <- Your search page class
                       ),
                     );
                   },
@@ -94,7 +100,10 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                     fit: BoxFit.cover,
                   ),
                 ),
+
                 const SizedBox(width: 20),
+
+                // Notification Icon (static for now)
                 Image.asset(
                   IconPath.notification,
                   width: 40,
@@ -102,7 +111,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                   fit: BoxFit.cover,
                 ),
               ],
-            ),
+            )
           ],
         ),
       ),
