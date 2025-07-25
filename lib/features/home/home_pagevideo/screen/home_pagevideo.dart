@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import '../widget/video_action_column.dart';
-import '../widget/workout_info_container.dart';
-import '../widget/username_verified_row.dart';
+import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 
 class HomePageVideo extends StatelessWidget {
   const HomePageVideo({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Sample mock data
     final List<Map<String, dynamic>> videoData = [
       {
         'image': 'assets/images/image1.png',
@@ -30,6 +29,7 @@ class HomePageVideo extends StatelessWidget {
         'caption': 'The grind never stops 💪',
         'tags': '#motivation #workout #life',
       },
+      // Add more items as needed
     ];
 
     return Scaffold(
@@ -41,6 +41,7 @@ class HomePageVideo extends StatelessWidget {
           final data = videoData[index];
           return Stack(
             children: [
+              // Background Image/Video
               Container(
                 decoration: BoxDecoration(
                   image: DecorationImage(
@@ -49,6 +50,8 @@ class HomePageVideo extends StatelessWidget {
                   ),
                 ),
               ),
+
+              // Top tabs
               const Positioned(
                 top: 20,
                 left: 16,
@@ -85,16 +88,68 @@ class HomePageVideo extends StatelessWidget {
                   ],
                 ),
               ),
+
+              // Right side icons
               Positioned(
                 right: 16,
                 bottom: 120,
-                child: VideoActionColumn(
-                  avatar: data['avatar'],
-                  likes: data['likes'],
-                  comments: data['comments'],
-                  shares: data['shares'],
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircleAvatar(
+                      backgroundImage: AssetImage(data['avatar']),
+                      radius: 26,
+                    ),
+                    const SizedBox(height: 24),
+                    Column(
+                      children: [
+                        Image.asset('assets/icons/likevideo.png', width: 32, height: 32),
+                        const SizedBox(height: 6),
+                        Text(
+                          data['likes'],
+                          style: const TextStyle(
+                            fontFamily: 'Manrope',
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Column(
+                      children: [
+                        Image.asset('assets/icons/commentvideo.png', width: 32, height: 32),
+                        const SizedBox(height: 6),
+                        Text(
+                          data['comments'],
+                          style: const TextStyle(
+                            fontFamily: 'Manrope',
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Column(
+                      children: [
+                        Image.asset('assets/icons/sharevideo.png', width: 32, height: 32),
+                        const SizedBox(height: 6),
+                        Text(
+                          data['shares'],
+                          style: const TextStyle(
+                            fontFamily: 'Manrope',
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
+
+              // Bottom video info
               Positioned(
                 left: 16,
                 bottom: 36,
@@ -102,10 +157,105 @@ class HomePageVideo extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const WorkoutInfoContainer(),
+                    // Workout Container
+                    Container(
+                      width: 259,
+                      height: 60,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Left Column: Title + Time & Volume
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text(
+                                'Morning Workout',
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: const [
+                                  Text(
+                                    'Time ',
+                                    style: TextStyle(
+                                      fontFamily: 'Manrope',
+                                      fontSize: 12,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                  Text(
+                                    '60 mins',
+                                    style: TextStyle(
+                                      fontFamily: 'Manrope',
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Volume ',
+                                    style: TextStyle(
+                                      fontFamily: 'Manrope',
+                                      fontSize: 12,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                  Text(
+                                    '2.78 KG',
+                                    style: TextStyle(
+                                      fontFamily: 'Manrope',
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          Align(
+                            alignment: AlignmentDirectional.topCenter,
+                            child: Icon(Icons.add, size: 16, color: Colors.green),
+                          ),
+                        ],
+                      ),
+                    ),
+
                     const SizedBox(height: 8),
-                    UsernameVerifiedRow(username: data['username']),
+
+                    // Username + Verified
+                    Row(
+                      children: [
+                        Text(
+                          data['username'],
+                          style: const TextStyle(
+                            fontFamily: 'Manrope',
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.verified, color: Colors.blueAccent, size: 16),
+                      ],
+                    ),
+
                     const SizedBox(height: 4),
+
+                    // Caption Lines
                     Text(
                       data['caption'],
                       style: const TextStyle(
