@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
-
+import 'package:michaelcurranmc/features/home/home_pagevideo/screen/homevideo_plus.dart';
 class HomePageVideo extends StatelessWidget {
   const HomePageVideo({super.key});
 
@@ -228,7 +228,19 @@ class HomePageVideo extends StatelessWidget {
                           ),
                           Align(
                             alignment: AlignmentDirectional.topCenter,
-                            child: Icon(Icons.add, size: 16, color: Colors.green),
+                            child: GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (context) => const HomeVideoPlus()), // Assuming HomeVideoPlus is a StatelessWidget
+                                );
+                              },
+                              child: const Icon(
+                                Icons.add,
+                                size: 16,
+                                color: Colors.green,
+                              ),
+                            ),
                           ),
                         ],
                       ),

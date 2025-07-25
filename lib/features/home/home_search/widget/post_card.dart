@@ -5,83 +5,95 @@ class PostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
       width: 164,
-      height: 320,
-      child: ClipRRect(
+      height: 292,
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            // Background image
-            Image.asset(
-              'assets/images/gymimage.png',
-              fit: BoxFit.cover,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Image Section with Overlay
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              height: 214, // ✅ Slightly reduced for safe space
               width: double.infinity,
-              height: double.infinity,
-            ),
-            // Overlay at bottom
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.black.withOpacity(0.6),
-                      Colors.transparent,
-                    ],
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
+              child: Stack(
+                children: [
+                  Image.asset(
+                    'assets/images/gymimage.png',
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    height: double.infinity,
                   ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      "Locked in a house together time...",
-                      style: TextStyle(color: Colors.white, fontSize: 12),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      "Feb 13",
-                      style: TextStyle(color: Colors.white60, fontSize: 10),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: const [
-                        CircleAvatar(
-                          radius: 10,
-                          backgroundImage:
-                          AssetImage('assets/icons/gym.png'),
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.black.withOpacity(0.6),
+                            Colors.transparent,
+                          ],
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
                         ),
-                        SizedBox(width: 6),
-                        Text(
-                          "JaneFisher",
-                          style: TextStyle(color: Colors.white, fontSize: 10),
-                        ),
-                        SizedBox(width: 4),
-                        Icon(Icons.verified, color: Colors.blue, size: 12),
-                        Spacer(),
-                        Icon(Icons.favorite_border, color: Colors.white, size: 14),
-                        SizedBox(width: 4),
-                        Text(
-                          "12k",
-                          style: TextStyle(color: Colors.white, fontSize: 10),
-                        ),
-                      ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: const [
+                          Text(
+                            "Locked in a house together time...",
+                            style: TextStyle(color: Colors.white, fontSize: 12),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            "Feb 13",
+                            style: TextStyle(color: Colors.white60, fontSize: 10),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+
+          const SizedBox(height: 6), // Slightly reduced spacing
+
+          // Bottom Meta Info
+          Row(
+            children: const [
+              CircleAvatar(
+                radius: 10,
+                backgroundImage: AssetImage('assets/icons/gym.png'),
+              ),
+              SizedBox(width: 6),
+              Text(
+                "JaneFisher",
+                style: TextStyle(color: Colors.black, fontSize: 12),
+              ),
+              SizedBox(width: 4),
+              Icon(Icons.verified, color: Colors.blue, size: 12),
+              Spacer(),
+              Icon(Icons.favorite_border, color: Colors.black54, size: 16),
+              SizedBox(width: 4),
+              Text(
+                "12k",
+                style: TextStyle(color: Colors.black, fontSize: 12),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

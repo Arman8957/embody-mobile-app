@@ -21,10 +21,10 @@ class WorkoutCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Full Body Strength", style: TextStyle(fontWeight: FontWeight.w600)),
+                Text("Full Body Strength", style: TextStyle(fontSize: 14,fontWeight: FontWeight.w600)),
                 SizedBox(height: 4),
                 Text("Created By @jamesfisher", style: TextStyle(fontSize: 12, color: Colors.grey)),
-                SizedBox(height: 4),
+                SizedBox(height: 8),
                 Text("2 exes, 5 sets, 120 reps", style: TextStyle(fontSize: 12, color: Colors.grey)),
               ],
             ),
@@ -32,10 +32,18 @@ class WorkoutCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Icon(Icons.add_circle_outline, color: Colors.black),
-              SizedBox(height: 4),
-              Text("Duration: 60 mins", style: TextStyle(fontSize: 12, color: Colors.blue)),
+              Image.asset(
+                'assets/icons/homesearchworkout.png',
+                width: 32,
+                height: 32,
+              ),
+              const SizedBox(height: 19),
+              const Text(
+                "Duration: 60 mins",
+                style: TextStyle(fontSize: 12, color: Colors.blue),
+              ),
             ],
+
           ),
         ],
       ),
