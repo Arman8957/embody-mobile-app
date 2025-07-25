@@ -3,7 +3,10 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/screen/home_workdetails.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/widget/suggested_user_card.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/widget/workout_step.dart';
-import "package:michaelcurranmc/features/home/home_workouts/widget/info_card.dart";
+import 'package:michaelcurranmc/features/home/home_workouts/widget/info_card.dart';
+
+import '../../../../core/utils/constants/icon_path.dart';
+import '../../home_workdetails/widget/social_icon.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -14,6 +17,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final PageController _pageController = PageController();
+  int _currentPage = 0;
 
   @override
   void dispose() {
@@ -22,7 +26,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _navigateToSeeAll() {
-    // Navigate to See All screen
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -87,85 +90,115 @@ class _HomePageState extends State<HomePage> {
             Container(
               decoration: const BoxDecoration(
                 border: Border(
-                  top: BorderSide(color: Colors.grey, width: 1),
-                  bottom: BorderSide(color: Colors.grey, width: 1),
+                  top: BorderSide(color: Color(0xFFD4D4D8), width: 1),
+                  bottom: BorderSide(color: Color(0xFFD4D4D8), width: 1),
                 ),
               ),
-              child: SizedBox(
-                height: 300,
-                child: PageView(
-                  controller: _pageController,
-                  children: [
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          WorkoutStep(title: '6 sets Bench Press'),
-                          WorkoutStep(title: '4 sets Chest Dip'),
-                          WorkoutStep(title: '1 sets Triceps Extension (Cable)'),
-                          WorkoutStep(
-                            title: '1 sets Single Arm Triceps Pushdown (Cable)',
+              height: 300,
+              child: Stack(
+                children: [
+                  PageView(
+                    controller: _pageController,
+                    onPageChanged: (index) {
+                      setState(() {
+                        _currentPage = index;
+                      });
+                    },
+                    children: [
+                      Align(
+                        alignment: Alignment.topCenter,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            WorkoutStep(title: '6 sets Bench Press'),
+                            WorkoutStep(title: '4 sets Chest Dip'),
+                            WorkoutStep(title: '1 sets Triceps Extension (Cable)'),
+                            WorkoutStep(title: '1 sets Single Arm Triceps Pushdown (Cable)'),
+                            WorkoutStep(title: 'Treadmill'),
+                            SizedBox(height: 30),
+                          ],
+                        ),
+                      ),
+                      GridView.count(
+                        crossAxisCount: 1,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        childAspectRatio: 3 / 3,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.asset(
+                              'assets/images/gymimage.png',
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: double.infinity,
+                            ),
                           ),
-                          WorkoutStep(title: 'Treadmill'),
                         ],
                       ),
-                    ),
-                    GridView.count(
-                      crossAxisCount: 1,
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      childAspectRatio: 3 / 3,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            'assets/images/gymimage.png',
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            height: double.infinity,
+                    ],
+                  ),
+
+                  // Conditional visibility of "See 2 more exercises"
+                  if (_currentPage == 0)
+                    Positioned(
+                      bottom: 32,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const HomeWorkoutDetails(),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            'See 2 more exercises',
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                        // Add more images or video widgets here
-                      ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Center(
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const HomeWorkoutDetails(),
+
+                  Positioned(
+                    bottom: 8,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: SmoothPageIndicator(
+                        controller: _pageController,
+                        count: 2,
+                        effect: const WormEffect(
+                          dotHeight: 8,
+                          dotWidth: 8,
+                          activeDotColor: Colors.green,
+                        ),
+                      ),
                     ),
-                  );
-                },
-                child: Text(
-                  'See 2 more exercises',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontWeight: FontWeight.w500,
                   ),
-                ),
+                ],
               ),
             ),
             const SizedBox(height: 20),
-            Center(
-              child: SmoothPageIndicator(
-                controller: _pageController,
-                count: 2,
-                effect: const WormEffect(
-                  dotHeight: 8,
-                  dotWidth: 8,
-                  activeDotColor: Colors.green,
-                ),
+            Padding(
+              padding: const EdgeInsets.only(left: 10.0, right: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: const [
+                  SocialIcon(iconPath: IconPath.react, label: '1.3k'),
+                  SizedBox(width: 40),
+                  SocialIcon(iconPath: IconPath.comment, label: '10'),
+                  SizedBox(width: 40),
+                  SocialIcon(iconPath: IconPath.share, label: '3'),
+                ],
               ),
             ),
-
             const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -207,4 +240,3 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
-

@@ -122,7 +122,7 @@ class HomeWorkoutDetails extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.only(left: 15.0, right: 8.0),
+              padding: const EdgeInsets.only(left: 10.0, right: 8.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: const [
