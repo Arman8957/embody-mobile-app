@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
+import 'home_search/screen/home_search.dart';
+import 'home_workouts/screen/home_page.dart';
+import 'home_pagevideo/screen/home_pagevideo.dart';
+import 'home_workouts/screen/home_page.dart';
+import 'home_pagevideo/screen/home_pagevideo.dart';
 import 'home_pagevideo/home_pagevideo.dart'; // Import your HomePage widget
 import 'package:michaelcurranmc/features/home/home_workouts/screen/home_page.dart';
 import 'package:michaelcurranmc/features/home/home_search/screen/home_search.dart';
+
 
 class Home extends StatefulWidget {
   const Home({super.key});

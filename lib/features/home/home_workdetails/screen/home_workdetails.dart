@@ -3,6 +3,7 @@ import 'package:get/get_state_manager/src/rx_flutter/rx_getx_widget.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
+import 'package:michaelcurranmc/features/home/home_workdetails/screen/workout_details_more.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/widget/workout_item.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/widget/social_icon.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/widget/stat_block.dart';
@@ -31,13 +32,22 @@ class HomeWorkoutDetails extends StatelessWidget {
           ),
         ),
         centerTitle: true,
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16.0),
-            child: Icon(Icons.more_vert, color: Colors.black),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.more_vert, color: Colors.black),
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                ),
+                builder: (_) => const WorkoutDetailsMore(),
+              );
+            },
           ),
         ],
       ),
+
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
