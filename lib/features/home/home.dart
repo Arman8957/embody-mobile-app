@@ -6,6 +6,7 @@ import 'home_workouts/screen/home_page.dart';
 import 'home_pagevideo/screen/home_pagevideo.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/screen/home_page.dart';
 import 'package:michaelcurranmc/features/home/home_search/screen/home_search.dart';
+import 'package:michaelcurranmc/features/home/home_notification/screen/home_notification.dart';
 
 
 class Home extends StatefulWidget {
@@ -102,12 +103,23 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                 const SizedBox(width: 20),
 
                 // Notification Icon (static for now)
-                Image.asset(
-                  IconPath.notification,
-                  width: 40,
-                  height: 40,
-                  fit: BoxFit.cover,
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const HomeNotificationPage(),
+                      ),
+                    );
+                  },
+                  child: Image.asset(
+                    IconPath.notification,
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                  ),
                 ),
+
               ],
             )
           ],
