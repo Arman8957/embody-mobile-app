@@ -5,7 +5,8 @@ class ResponseData {
   final dynamic responseData;
 
   ResponseData(
-      {required this.isSuccess,
+      {
+        required this.isSuccess,
         required this.statusCode,
         required this.errorMessage ,
         required this.responseData});
