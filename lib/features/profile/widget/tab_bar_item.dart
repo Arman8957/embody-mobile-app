@@ -9,7 +9,13 @@ class TabBarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
+
+
+
+
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.350,
+      width: double.infinity,
       child: TabBarView(
         children: [
           ListView(
@@ -58,7 +64,7 @@ class TabBarItem extends StatelessWidget {
               ListView.builder(
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
-                itemCount: 5,
+                itemCount: 15,
                 itemBuilder: (context, index) {
                   return ListTile(
                     leading: Image.asset(ImagePath.done, width: 24, height: 24),
@@ -129,6 +135,23 @@ class TabBarItem extends StatelessWidget {
                   SizedBox(width: 8),
                   Text(
                     'Settings',
+                    style: getTextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xff27272A),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 20),
+              Divider(height: 1, thickness: 1, color: Color(0xffE5E5E5)),
+                      SizedBox(height: 20),
+              Row(
+                children: [
+                  Icon(Icons.logout_outlined, size: 24),
+                  SizedBox(width: 8),
+                  Text(
+                    'Logout',
                     style: getTextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
