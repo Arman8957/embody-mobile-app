@@ -1,37 +1,44 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:michaelcurranmc/features/home/home_workdetails/screen/save_as_plan.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
-import 'package:michaelcurranmc/features/home/home_pagevideo/screen/homevideo_plus.dart';
-class HomePageVideo extends StatelessWidget {
+import 'commentvideosheet.dart';
+
+class HomePageVideo extends StatefulWidget {
   const HomePageVideo({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // Sample mock data
-    final List<Map<String, dynamic>> videoData = [
-      {
-        'image': 'assets/images/image1.png',
-        'avatar': 'assets/images/avatarimage.png',
-        'likes': '1.3M',
-        'comments': '10.7M',
-        'shares': '30.9K',
-        'username': 'JaneFisher',
-        'caption': 'Locked in a house together ....',
-        'tags': 'time #fyp #quarantine',
-      },
-      {
-        'image': 'assets/images/gymimage.png',
-        'avatar': 'assets/images/avatarimage.png',
-        'likes': '530K',
-        'comments': '2.3M',
-        'shares': '12.5K',
-        'username': 'JohnDoe',
-        'caption': 'The grind never stops 💪',
-        'tags': '#motivation #workout #life',
-      },
-      // Add more items as needed
-    ];
+  State<HomePageVideo> createState() => _HomePageVideoState();
+}
 
+class _HomePageVideoState extends State<HomePageVideo> {
+  final List<Map<String, dynamic>> videoData = [
+    {
+      'image': 'assets/images/image1.png',
+      'avatar': 'assets/images/avatarimage.png',
+      'likes': '1.3M',
+      'comments': '10.7M',
+      'shares': '30.9K',
+      'username': 'JaneFisher',
+      'caption': 'Locked in a house together ....',
+      'tags': 'time #fyp #quarantine',
+    },
+    {
+      'image': 'assets/images/gymimage.png',
+      'avatar': 'assets/images/avatarimage.png',
+      'likes': '530K',
+      'comments': '2.3M',
+      'shares': '12.5K',
+      'username': 'JohnDoe',
+      'caption': 'The grind never stops 💪',
+      'tags': '#motivation #workout #life',
+    },
+  ];
+
+  // Track liked status per video index
+  final Set<int> likedIndexes = {};
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       body: PageView.builder(
@@ -39,9 +46,11 @@ class HomePageVideo extends StatelessWidget {
         itemCount: videoData.length,
         itemBuilder: (context, index) {
           final data = videoData[index];
+          final isLiked = likedIndexes.contains(index);
+
           return Stack(
             children: [
-              // Background Image/Video
+              // Background Image
               Container(
                 decoration: BoxDecoration(
                   image: DecorationImage(
@@ -51,40 +60,34 @@ class HomePageVideo extends StatelessWidget {
                 ),
               ),
 
-              // Top tabs
+              // Top Tabs
               const Positioned(
                 top: 20,
                 left: 16,
                 child: Row(
                   children: [
-                    Text(
-                      'Following',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        color: Colors.white70,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    Text('Following',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          color: Colors.white70,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        )),
                     SizedBox(width: 8),
-                    Text(
-                      '|',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        color: Colors.white38,
-                        fontSize: 16,
-                      ),
-                    ),
+                    Text('|',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          color: Colors.white38,
+                          fontSize: 16,
+                        )),
                     SizedBox(width: 8),
-                    Text(
-                      'For You',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    Text('For You',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        )),
                   ],
                 ),
               ),
@@ -103,7 +106,24 @@ class HomePageVideo extends StatelessWidget {
                     const SizedBox(height: 24),
                     Column(
                       children: [
-                        Image.asset('assets/icons/likevideo.png', width: 32, height: 32),
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              if (isLiked) {
+                                likedIndexes.remove(index);
+                              } else {
+                                likedIndexes.add(index);
+                              }
+                            });
+                          },
+                          child: Image.asset(
+                            isLiked
+                                ? IconPath.afterlike
+                                : 'assets/icons/likevideo.png',
+                            width: 32,
+                            height: 32,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         Text(
                           data['likes'],
@@ -116,24 +136,40 @@ class HomePageVideo extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    Column(
-                      children: [
-                        Image.asset('assets/icons/commentvideo.png', width: 32, height: 32),
-                        const SizedBox(height: 6),
-                        Text(
-                          data['comments'],
-                          style: const TextStyle(
-                            fontFamily: 'Manrope',
-                            color: Colors.white,
-                            fontSize: 12,
+                    GestureDetector(
+                      onTap: () {
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => const CommentVideoBottomSheet(),
+                        );
+                      },
+                      child: Column(
+                        children: [
+                          Image.asset(
+                            'assets/icons/commentvideo.png',
+                            width: 32,
+                            height: 32,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 6),
+                          Text(
+                            data['comments'],
+                            style: const TextStyle(
+                              fontFamily: 'Manrope',
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+
                     const SizedBox(height: 20),
                     Column(
                       children: [
-                        Image.asset('assets/icons/sharevideo.png', width: 32, height: 32),
+                        Image.asset('assets/icons/sharevideo.png',
+                            width: 32, height: 32),
                         const SizedBox(height: 6),
                         Text(
                           data['shares'],
@@ -149,7 +185,7 @@ class HomePageVideo extends StatelessWidget {
                 ),
               ),
 
-              // Bottom video info
+              // Bottom Video Info
               Positioned(
                 left: 16,
                 bottom: 36,
@@ -161,7 +197,8 @@ class HomePageVideo extends StatelessWidget {
                     Container(
                       width: 259,
                       height: 60,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10),
@@ -170,12 +207,12 @@ class HomePageVideo extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Left Column: Title + Time & Volume
+                          // Left Column
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Text(
+                            children: const [
+                              Text(
                                 'Morning Workout',
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
@@ -184,9 +221,9 @@ class HomePageVideo extends StatelessWidget {
                                   color: Colors.black,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              SizedBox(height: 4),
                               Row(
-                                children: const [
+                                children: [
                                   Text(
                                     'Time ',
                                     style: TextStyle(
@@ -232,7 +269,10 @@ class HomePageVideo extends StatelessWidget {
                               onTap: () {
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute(builder: (context) => const HomeVideoPlus()), // Assuming HomeVideoPlus is a StatelessWidget
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                    const SaveAsPlanPage(),
+                                  ),
                                 );
                               },
                               child: const Icon(
@@ -245,10 +285,9 @@ class HomePageVideo extends StatelessWidget {
                         ],
                       ),
                     ),
-
                     const SizedBox(height: 8),
 
-                    // Username + Verified
+                    // Username
                     Row(
                       children: [
                         Text(
@@ -261,13 +300,11 @@ class HomePageVideo extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.verified, color: Colors.blueAccent, size: 16),
+                        const Icon(Icons.verified,
+                            color: Colors.blueAccent, size: 16),
                       ],
                     ),
-
                     const SizedBox(height: 4),
-
-                    // Caption Lines
                     Text(
                       data['caption'],
                       style: const TextStyle(

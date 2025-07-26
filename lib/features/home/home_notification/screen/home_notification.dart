@@ -29,7 +29,7 @@ class HomeNotificationPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white, // Set white background
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.5,
@@ -38,7 +38,7 @@ class HomeNotificationPage extends StatelessWidget {
           'Notification',
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w700, // Changed to medium
             fontSize: 16,
             color: Colors.black,
           ),
@@ -61,16 +61,17 @@ class HomeNotificationPage extends StatelessWidget {
               item.message,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                color: item.color,
+                fontWeight: FontWeight.w500, // medium
                 fontSize: 14,
-                fontWeight: FontWeight.w500,
+                color: item.color,
               ),
             ),
             trailing: Text(
               item.time,
               style: const TextStyle(
                 fontFamily: 'Manrope',
-                fontSize: 12,
+                fontWeight: FontWeight.w500, // medium
+                fontSize: 11,
                 color: Colors.black54,
               ),
             ),
