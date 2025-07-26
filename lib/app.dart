@@ -18,7 +18,8 @@ class App extends StatelessWidget {
       builder: (_, child) {
         return GetMaterialApp(
           debugShowCheckedModeBanner: false,
-          initialRoute: AppRoute.getBottomNavBar(),
+          initialRoute: AppRoute.getSplashoScreen(),
+          // initialRoute: AppRoute.getBottomNavBar(),
           getPages: AppRoute.routes,
           initialBinding: ControllerBinder(),
           themeMode: ThemeMode.system,
