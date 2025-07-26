@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:michaelcurranmc/features/home/home_workdetails/screen/save_as_plan.dart';
 
 class WorkoutDetailsMore extends StatelessWidget {
   final String workoutTitle;
@@ -21,7 +22,6 @@ class WorkoutDetailsMore extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -30,17 +30,16 @@ class WorkoutDetailsMore extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF9CA3AF), // Gray text
+                    color: Color(0xFF9CA3AF),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, size: 20),
+                  icon: const Icon(Icons.close, size: 20, color: Color(0xFF09140B)), // 👈 updated color
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
             const SizedBox(height: 4),
-            // Options
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text(
@@ -52,7 +51,13 @@ class WorkoutDetailsMore extends StatelessWidget {
                 ),
               ),
               onTap: () {
-                Navigator.pop(context);
+                Navigator.pop(context); // Close the bottom sheet
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const SaveAsPlanPage(), // 👈 Your plan screen
+                  ),
+                );
               },
             ),
             ListTile(
@@ -65,9 +70,7 @@ class WorkoutDetailsMore extends StatelessWidget {
                   color: Colors.black,
                 ),
               ),
-              onTap: () {
-                Navigator.pop(context);
-              },
+              onTap: () => Navigator.pop(context),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -79,9 +82,7 @@ class WorkoutDetailsMore extends StatelessWidget {
                   color: Colors.black,
                 ),
               ),
-              onTap: () {
-                Navigator.pop(context);
-              },
+              onTap: () => Navigator.pop(context),
             ),
           ],
         ),

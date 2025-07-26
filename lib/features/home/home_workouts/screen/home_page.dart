@@ -7,6 +7,7 @@ import 'package:michaelcurranmc/features/home/home_workouts/widget/info_card.dar
 
 import '../../../../core/utils/constants/icon_path.dart';
 import '../../home_workdetails/widget/social_icon.dart';
+import 'package:michaelcurranmc/features/home/home_workouts/screen/comment.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -190,12 +191,23 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.only(left: 10.0, right: 8.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
-                children: const [
-                  SocialIcon(iconPath: IconPath.react, label: '1.3k'),
-                  SizedBox(width: 40),
-                  SocialIcon(iconPath: IconPath.comment, label: '10'),
-                  SizedBox(width: 40),
-                  SocialIcon(iconPath: IconPath.share, label: '3'),
+                children: [
+                  const SocialIcon(iconPath: IconPath.react, label: '1.3k'),
+                  const SizedBox(width: 40),
+                  SocialIcon(
+                    iconPath: IconPath.comment,
+                    label: '10',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CommentPage(), // 👈 Make sure this is a valid widget
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 40),
+                  const SocialIcon(iconPath: IconPath.share, label: '3'),
                 ],
               ),
             ),

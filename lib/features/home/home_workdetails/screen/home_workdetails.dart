@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_getx_widget.dart';
-import 'package:iconsax/iconsax.dart';
-import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/screen/workout_details_more.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/widget/workout_item.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/widget/social_icon.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/widget/stat_block.dart';
-
+import '../../home_workouts/screen/comment.dart';
 
 class HomeWorkoutDetails extends StatelessWidget {
   const HomeWorkoutDetails({super.key});
@@ -41,7 +38,7 @@ class HomeWorkoutDetails extends StatelessWidget {
                 shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
                 ),
-                builder: (_) => const WorkoutDetailsMore(),
+                builder: (_) => WorkoutDetailsMore(),
               );
             },
           ),
@@ -55,7 +52,7 @@ class HomeWorkoutDetails extends StatelessWidget {
             ListTile(
               leading: const CircleAvatar(
                 backgroundImage: AssetImage('assets/images/avatarimage.png'),
-                radius: 24,
+                radius: 20, // 👈 40x40 avatar
               ),
               title: Row(
                 children: const [
@@ -64,6 +61,7 @@ class HomeWorkoutDetails extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontWeight: FontWeight.w600,
+                      fontSize: 12, // 👈 12px text
                     ),
                   ),
                   SizedBox(width: 4),
@@ -125,19 +123,27 @@ class HomeWorkoutDetails extends StatelessWidget {
               padding: const EdgeInsets.only(left: 10.0, right: 8.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
-                children: const [
-                  SocialIcon(iconPath: IconPath.react, label: '1.3k'),
-                  SizedBox(width: 40),
-                  SocialIcon(iconPath: IconPath.comment, label: '10'),
-                  SizedBox(width: 40),
-                  SocialIcon(iconPath: IconPath.share, label: '3'),
+                children: [
+                  const SocialIcon(iconPath: IconPath.react, label: '1.3k'),
+                  const SizedBox(width: 40),
+                  SocialIcon(
+                    iconPath: IconPath.comment,
+                    label: '10',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CommentPage(),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 40),
+                  const SocialIcon(iconPath: IconPath.share, label: '3'),
                 ],
               ),
             ),
-            const Divider(
-              thickness: 0.4,
-              color: Colors.grey,
-            ),
+            const Divider(thickness: 0.4, color: Colors.grey),
             const SizedBox(height: 4),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.0),
@@ -178,4 +184,3 @@ class HomeWorkoutDetails extends StatelessWidget {
     );
   }
 }
-
