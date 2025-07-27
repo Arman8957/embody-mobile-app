@@ -3,28 +3,33 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/common/widgets/coustom_app_bar.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
+import 'package:michaelcurranmc/features/profile/widget/custom_appbar.dart';
+import 'package:michaelcurranmc/features/profile/widget/friends_tabbaritem.dart';
 import 'package:michaelcurranmc/features/profile/widget/tab_bar_item.dart';
 
-class ProfileOverview extends StatelessWidget {
-  const ProfileOverview({super.key});
+class FriendsProfile extends StatelessWidget {
+  const FriendsProfile({super.key});
 
   @override
   Widget build(BuildContext context) {
-
-    double width = MediaQuery.of(context).size.width;
-
- 
+    // double width = MediaQuery.of(context).size.width;
 
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         backgroundColor: AppColors.primaryBackground,
-        appBar: CoustomAppbar(),
+        appBar: CustomAppBar(
+          title: "Michael Curran",
+          onTap: () {
+            Navigator.pop(context);
+          },
+        ),
         body: SingleChildScrollView(
           child: Column(
             children: [
               SizedBox(height: 4),
               Stack(
+                alignment: Alignment.bottomLeft,
                 clipBehavior: Clip.none,
                 children: [
                   Image.asset(
@@ -33,47 +38,26 @@ class ProfileOverview extends StatelessWidget {
                     height: 124,
                     fit: BoxFit.cover,
                   ),
-                  Positioned(
-                    top: 65,
-                    left:
-                        (width - 120) /
-                        2, // Centering the profile image dynamically
-                    child: Image.asset(
-                      ImagePath.profilepic,
-                      width: 120,
-                      height: 120,
-                    ),
-                  ),
 
-                  Positioned(
-                    right: 16,
-                    bottom: 14,
-                    child: InkWell(
-                      onTap: () {},
-                      child: Image.asset(
-                        ImagePath.camera,
-                        width: 40,
-                        height: 40,
+                  Padding(
+                    padding: const EdgeInsets.only(left: 16,top: 20),
+                    child: Container(
+                      width: 87,
+                      height: 87,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          width: 4,
+                          color: AppColors.primaryBackground,
+                        ),
                       ),
+                      child: Image.asset(ImagePath.profilepic),
                     ),
                   ),
-                  Positioned(
-  left: width /1.8,  // Centering the camera icon dynamically
-  bottom: -60,
-  child: InkWell(
-    onTap: () {},
-    child: Image.asset(
-      ImagePath.camera,
-      width: 40,
-      height: 40,
-    ),
-  ),
-),
-
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.only(left: 16, right: 16, top: 82),
+                padding: const EdgeInsets.only(left: 16, right: 16, top: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -113,7 +97,7 @@ class ProfileOverview extends StatelessWidget {
                               ),
                               child: FittedBox(
                                 child: Text(
-                                  'Edit Profile',
+                                  'Following',
                                   style: getTextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -134,18 +118,7 @@ class ProfileOverview extends StatelessWidget {
                         color: AppColors.blackColor,
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16, bottom: 24),
-                      child: Text(
-                        'Fitness enthusiast. Lover of heavy lifts and morning runs. Join my journey! ',
-                        style: getTextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.blackColor,
-                          lineHeight: 9,
-                        ),
-                      ),
-                    ),
+                    SizedBox(height: 70),
                     Container(
                       color: AppColors.backgroundLight,
                       child: TabBar(
@@ -172,7 +145,7 @@ class ProfileOverview extends StatelessWidget {
                   ],
                 ),
               ),
-              TabBarItem(),
+              FriendsTabbaritem(),
             ],
           ),
         ),
@@ -180,3 +153,10 @@ class ProfileOverview extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+

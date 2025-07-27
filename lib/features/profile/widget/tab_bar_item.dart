@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/screens/friends.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/screens/posts.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/screens/settings.dart';
 import 'package:michaelcurranmc/features/profile/widget/coustom_card.dart';
 
 class TabBarItem extends StatelessWidget {
@@ -9,12 +13,8 @@ class TabBarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-
-
-
     return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.350,
+      height: MediaQuery.of(context).size.height * 0.80,
       width: double.infinity,
       child: TabBarView(
         children: [
@@ -44,6 +44,22 @@ class TabBarItem extends StatelessWidget {
                   ),
                 ],
               ),
+              // Padding(
+              //   padding: const EdgeInsets.all(16),
+              //   child: Column(
+              //     children: [
+              //       CoustomCard(
+              //         width: double.infinity,
+              //         value: '125',
+              //         title: 'Workouts',
+              //         color: Color(0xffEDFCF2),
+              //         borderColor: Color(0xff57C773),
+              //         subtitle: "sdgyssdgsdsudusd",
+              //       ),
+              //     ],
+              //   ),
+              // ),
+
               Padding(
                 padding: const EdgeInsets.only(top: 20),
                 child: Row(
@@ -133,19 +149,24 @@ class TabBarItem extends StatelessWidget {
                 children: [
                   Icon(Icons.settings_outlined, size: 24),
                   SizedBox(width: 8),
-                  Text(
-                    'Settings',
-                    style: getTextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xff27272A),
+                  TextButton(
+                    onPressed: () {
+                      Get.to(ProfileSettings());
+                    },
+                    child: Text(
+                      'Settings',
+                      style: getTextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xff27272A),
+                      ),
                     ),
                   ),
                 ],
               ),
               SizedBox(height: 20),
               Divider(height: 1, thickness: 1, color: Color(0xffE5E5E5)),
-                      SizedBox(height: 20),
+              SizedBox(height: 20),
               Row(
                 children: [
                   Icon(Icons.logout_outlined, size: 24),
@@ -162,8 +183,8 @@ class TabBarItem extends StatelessWidget {
               ),
             ],
           ),
-          Center(child: Text('Posts Content')),
-          Center(child: Text('Friends Content')),
+          Posts(),
+          ProfileListScreen(),
         ],
       ),
     );
