@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 
@@ -7,11 +8,21 @@ class CoustomCard extends StatelessWidget {
     super.key,
     required this.value,
     required this.title,
+    // this.icon,
+    // this.width,
+    // this.subtitle,
+    // this.iconheight,
+    // this.iconwidth,
     required this.color,
     required this.borderColor,
   });
   final String title;
+  // final String? subtitle;
+  // final double? width;
   final String value;
+  // final String? icon;
+//  final  double? iconheight;
+//   final  double? iconwidth;
   final Color color;
   final Color borderColor;
 
@@ -31,22 +42,56 @@ class CoustomCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              value,
-              style: getTextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.blackColor,
-              ),
+            Row(
+              children: [
+                // SvgPicture.asset(
+                //   icon??'',
+                //   width: 20,
+                //   height: 20,
+                // ),
+                const SizedBox(width: 8),
+                Text(
+                  value,
+                  style: getTextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.blackColor,
+                  ),
+                ),
+              ],
             ),
             SizedBox(height: 14),
-            Text(
-              title,
-              style: getTextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: AppColors.blackColor,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      title,
+                      style: getTextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.blackColor,
+                      ),
+                    ),
+                  ],
+                ),
+                // Row(
+                //   children: [
+                //     Padding(
+                //       padding: const EdgeInsets.only(right: 16),
+                //       child: Text(
+                //         subtitle ?? '',
+                //         style: getTextStyle(
+                //           fontSize: 12,
+                //           fontWeight: FontWeight.w500,
+                //           color: Colors.blueAccent,
+                //         ),
+                //       ),
+                //     ),
+                //   ],
+                // ),
+              ],
             ),
           ],
         ),

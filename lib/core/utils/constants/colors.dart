@@ -64,4 +64,21 @@ class AppColors {
   static const Color borderColor = Color(0xFFE5E7EB);
   static const Color blackColor = Color(0xFF18181B);
   static const Color cardColor = Color(0xFFEDFCF2);
+
+//container color
+  static const Color containerColor = Color(0xFFF9FAFB);
+
+  //checkbox color
+  static const Color checkboxColor = Color(0xFF57C773);
+
+  //text and icon color
+
+  static const Color textColor = Color(0xFF52525B);
+
+
+
+
+
+
+
 }
