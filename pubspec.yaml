@@ -57,6 +57,7 @@ dependencies:
   build_runner: ^2.4.13
   json_serializable: ^6.9.0
   flutter_svg: ^2.2.0
+  table_calendar: ^3.0.9
 
 dev_dependencies:
   flutter_test:
