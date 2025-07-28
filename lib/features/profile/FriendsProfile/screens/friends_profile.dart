@@ -18,7 +18,7 @@ class FriendsProfile extends StatelessWidget {
       length: 3,
       child: Scaffold(
         backgroundColor: AppColors.primaryBackground,
-        appBar: CustomAppBar(
+        appBar: profileappbar(
           title: "Michael Curran",
           onTap: () {
             Navigator.pop(context);

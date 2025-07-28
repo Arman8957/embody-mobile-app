@@ -11,7 +11,10 @@ class Progres extends StatelessWidget {
     return Scaffold(
       appBar: const PreferredSize(
         preferredSize: Size.fromHeight(kToolbarHeight),
-        child: CoustomAppbar(), // Always show on top
+        child: CoustomAppbar(
+          title: "Progress",
+
+        ), // Always show on top
       ),
       body: const ProgressByDates(), // Show content only
     );

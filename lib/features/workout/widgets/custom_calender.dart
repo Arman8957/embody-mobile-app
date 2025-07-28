@@ -130,30 +130,30 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
               ),
             ),
             
-            // Calendar style
-            calendarStyle: CalendarStyle(
-              outsideDaysVisible: true,
-              weekendTextStyle: getTextStyle(
-                fontSize: 14,
-                color: AppColors.blackText,
-              ),
-              defaultTextStyle: getTextStyle(
-                fontSize: 14,
-                color: AppColors.blackText,
-              ),
-              outsideTextStyle: getTextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
-              selectedTextStyle: getTextStyle(
-                fontSize: 14,
-                color: AppColors.textWhite,
-              ),
-              todayTextStyle: getTextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.blackText,
-              ),
+            // // Calendar style
+            // calendarStyle: CalendarStyle(
+            //   outsideDaysVisible: true,
+            //   weekendTextStyle: getTextStyle(
+            //     fontSize: 14,
+            //     color: AppColors.blackText,
+            //   ),
+            //   defaultTextStyle: getTextStyle(
+            //     fontSize: 14,
+            //     color: AppColors.blackText,
+            //   ),
+            //   outsideTextStyle: getTextStyle(
+            //     fontSize: 14,
+            //     color: AppColors.textSecondary,
+            //   ),
+            //   selectedTextStyle: getTextStyle(
+            //     fontSize: 14,
+            //     color: AppColors.textWhite,
+            //   ),
+            //   todayTextStyle: getTextStyle(
+            //     fontSize: 14,
+            //     fontWeight: FontWeight.w600,
+            //     color: AppColors.blackText,
+            //   ),
               
               // Remove all default decorations so we can use custom ones
               defaultDecoration: BoxDecoration(),

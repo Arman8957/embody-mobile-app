@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 
-class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+class profileappbar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final VoidCallback onTap;
 
-  const CustomAppBar({super.key, required this.title, required this.onTap});
+  const profileappbar({super.key, required this.title, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

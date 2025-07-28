@@ -14,7 +14,7 @@ class ProfileSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       // Pass the title and onTap callback to the CustomAppBar
-      appBar: CustomAppBar(
+      appBar: profileappbar(
         title: "Settings", // Title for the app bar
         onTap: () {
           // Action when the back button is pressed

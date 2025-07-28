@@ -18,7 +18,9 @@ class ProfileOverview extends StatelessWidget {
       length: 3,
       child: Scaffold(
         backgroundColor: AppColors.primaryBackground,
-        appBar: CoustomAppbar(),
+        appBar: CoustomAppbar(
+          title: "My Profile",
+        ),
         body: SingleChildScrollView(
           child: Column(
             children: [

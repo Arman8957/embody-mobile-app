@@ -4,7 +4,8 @@ import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
 
 class CoustomAppbar extends StatelessWidget implements PreferredSizeWidget {
-  const CoustomAppbar({super.key});
+  final String title;
+  const CoustomAppbar({super.key,required this.title});
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
   @override
@@ -12,7 +13,7 @@ class CoustomAppbar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       backgroundColor: AppColors.primaryBackground,
       title: Text(
-        'My Profile',
+        title,
         style: getTextStyle(
           fontSize: 24,
           fontWeight: FontWeight.w700,
