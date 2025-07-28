@@ -12,7 +12,7 @@ class Progres extends StatelessWidget {
       appBar: const PreferredSize(
         preferredSize: Size.fromHeight(kToolbarHeight),
         child: CoustomAppbar(
-          title: "Progress",
+          title: "My Progress",
 
         ), // Always show on top
       ),
