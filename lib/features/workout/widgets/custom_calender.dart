@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -13,17 +14,17 @@ class AppColors {
   static const Color textWhite = Colors.white;
 }
 
-TextStyle getTextStyle({
-  double fontSize = 14.0,
-  FontWeight fontWeight = FontWeight.w400,
-  Color color = Colors.black,
-}) {
-  return GoogleFonts.manrope(
-    fontSize: fontSize,
-    fontWeight: fontWeight,
-    color: color,
-  );
-}
+// TextStyle getTextStyle({
+//   double fontSize = 14.0,
+//   FontWeight fontWeight = FontWeight.w400,
+//   Color color = Colors.black,
+// }) {
+//   return GoogleFonts.manrope(
+//     fontSize: fontSize,
+//     fontWeight: fontWeight,
+//     color: color,
+//   );
+// }
 
 class CustomCalendarWidget extends StatefulWidget {
   @override
