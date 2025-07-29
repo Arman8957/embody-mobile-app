@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:michaelcurranmc/features/progress/progressbydates/controller/progress_by_dates_api.dart';
 
+import '../widget/bargraphsection.dart';
+
 class ProgressByDates extends StatefulWidget {
   const ProgressByDates({super.key});
 
@@ -20,39 +22,42 @@ class _ProgressByDatesState extends State<ProgressByDates> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          _weekMonthToggle(),
-          const SizedBox(height: 16),
-          _timeFilter(),
-          const SizedBox(height: 16),
-          _summaryCards(),
-          const SizedBox(height: 16),
-          _weightChart(),
-          const SizedBox(height: 16),
-          FutureBuilder<List<ActivityData>>(
-            future: _bodyCompFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const CircularProgressIndicator();
-              } else if (snapshot.hasError) {
-                return const Text('Failed to load body composition data.');
-              } else {
-                return _bodyComposition(snapshot.data!);
-              }
-            },
+    return Scaffold(
+      backgroundColor: Colors.white, // <-- Set background color here
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              _weekMonthToggle(),
+              const SizedBox(height: 16),
+              _timeFilter(),
+              const SizedBox(height: 16),
+              _summaryCards(),
+              const SizedBox(height: 16),
+              _weightChart(),
+              const SizedBox(height: 16),
+              BarGraphSection(),
+              const SizedBox(height: 16),
+              FutureBuilder<List<ActivityData>>(
+                future: _bodyCompFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const CircularProgressIndicator();
+                  } else if (snapshot.hasError) {
+                    return const Text('Failed to load body composition data.');
+                  } else {
+                    return _bodyComposition(snapshot.data!);
+                  }
+                },
+              ),
+              const SizedBox(height: 16),
+              _personalRecords(),
+              const SizedBox(height: 16),
+              _recentMilestones(),
+            ],
           ),
-          const SizedBox(height: 16),
-          _barGraphSection(),
-          const SizedBox(height: 16),
-          _activityPieChart(),
-          const SizedBox(height: 16),
-          _personalRecords(),
-          const SizedBox(height: 16),
-          _recentMilestones(),
-        ],
+        ),
       ),
     );
   }
@@ -61,9 +66,7 @@ class _ProgressByDatesState extends State<ProgressByDates> {
     return Container(
       height: 40,
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Colors.grey.shade300, width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Colors.grey.shade300)),
       ),
       child: Row(
         children: [
@@ -93,10 +96,12 @@ class _ProgressByDatesState extends State<ProgressByDates> {
   Widget _timeFilter() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: ["1M", "3M", "1Y", "All"].map((e) => Chip(
-        label: Text(e),
-        backgroundColor: e == "1M" ? Colors.green[100] : Colors.grey[200],
-      )).toList(),
+      children: ["1M", "3M", "1Y", "All"].map((e) {
+        return Chip(
+          label: Text(e),
+          backgroundColor: e == "1M" ? Colors.green[100] : Colors.grey[200],
+        );
+      }).toList(),
     );
   }
 
@@ -166,122 +171,87 @@ class _ProgressByDatesState extends State<ProgressByDates> {
   }
 
   Widget _bodyComposition(List<ActivityData> data) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.2), blurRadius: 6)],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: data.map((activity) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: activity.color,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        "${activity.title}: ${activity.percentage.toStringAsFixed(1)}%",
-                        style: const TextStyle(fontWeight: FontWeight.w500),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
+    return SizedBox(
+      width: 343,
+      height: 234,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF9FAFB), // ✅ Updated background color
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: const Color(0xFFD2D6DB), // ✅ Updated border color
+            width: 1,
           ),
-          Expanded(
-            flex: 2,
-            child: SizedBox(
-              height: 120,
-              child: PieChart(
-                PieChartData(
-                  sections: data.map((e) => PieChartSectionData(
-                    color: e.color,
-                    value: e.percentage,
-                    title: '',
-                    radius: 40,
-                  )).toList(),
-                  sectionsSpace: 2,
-                  centerSpaceRadius: 30,
-                ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.2),
+              blurRadius: 6,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "Activity Breakdown",
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ...data.map((activity) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: activity.color,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            "${activity.title}: ${activity.percentage.toStringAsFixed(1)}%",
+                            style: const TextStyle(fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ],
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _barGraphSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text("120 Hrs this week"),
-        const Text("Duration • Volume • Reps", style: TextStyle(fontSize: 12, color: Colors.grey)),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 140,
-          child: BarChart(
-            BarChartData(
-              borderData: FlBorderData(show: false),
-              gridData: FlGridData(show: false),
-              titlesData: FlTitlesData(
-                leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    getTitlesWidget: (value, meta) {
-                      const days = ["M", "T", "W", "T", "F", "S"];
-                      return Text(days[value.toInt()]);
-                    },
+            Expanded(
+              flex: 2,
+              child: SizedBox(
+                height: 120,
+                child: PieChart(
+                  PieChartData(
+                    sections: data.map((e) => PieChartSectionData(
+                      color: e.color,
+                      value: e.percentage,
+                      title: '',
+                      radius: 40,
+                    )).toList(),
+                    sectionsSpace: 2,
+                    centerSpaceRadius: 30,
                   ),
                 ),
               ),
-              barGroups: List.generate(6, (i) => BarChartGroupData(x: i, barRods: [
-                BarChartRodData(toY: (i + 1) * 1.5, color: Colors.green, width: 12),
-              ])),
             ),
-          ),
+          ],
         ),
-      ],
-    );
-  }
-
-  Widget _activityPieChart() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text("Activity Breakdown"),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 150,
-          child: PieChart(
-            PieChartData(
-              sections: [
-                PieChartSectionData(value: 50, color: Colors.green, title: "Gym"),
-                PieChartSectionData(value: 25, color: Colors.blue, title: "Run"),
-                PieChartSectionData(value: 40, color: Colors.red, title: "Bike"),
-              ],
-              sectionsSpace: 2,
-              centerSpaceRadius: 30,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -295,12 +265,68 @@ class _ProgressByDatesState extends State<ProgressByDates> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Personal Records", style: TextStyle(fontWeight: FontWeight.bold)),
-        ...records.map((rec) => ListTile(
-          title: Text(rec['title']!),
-          subtitle: Text(rec['date']!),
-          trailing: Text(rec['value']!, style: const TextStyle(fontWeight: FontWeight.bold)),
-        )),
+        const Text(
+          "Personal Records",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ...records.map((rec) {
+          return Container(
+            width: 343,
+            height: 68,
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: Colors.grey[50],
+              border: Border.all(color: Colors.grey[300]!),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      rec['title']!,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      rec['date']!,
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Text(
+                      rec['value']!,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF2CBD50), // ✅ Green color
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Text(
+                      "(1 rep)",
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500, // Mobile/Medium
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }),
       ],
     );
   }
@@ -308,16 +334,68 @@ class _ProgressByDatesState extends State<ProgressByDates> {
   Widget _recentMilestones() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: const [
-        Text("Recent Milestone", style: TextStyle(fontWeight: FontWeight.bold)),
-        ListTile(
-          leading: Icon(Icons.star, color: Colors.green),
-          title: Text("New PR! Deadlift: 110 KG. Keep it up!"),
+      children: [
+        const Text(
+          "Recent Milestone",
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
-        ListTile(
-          leading: Icon(Icons.emoji_events, color: Colors.blue),
-          title: Text("Streak! 10 Workout Streak Achieved!"),
+        const SizedBox(height: 8),
+        Container(
+          width: 343,
+          height: 48,
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            color: Color(0xFFF6FCF8), // ✅ Background green
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Color(0xFFA4E0B3),
+            width: 1,
+            )
+          ),
+          child: Row(
+            children: const [
+              SizedBox(width: 12),
+              Icon(Icons.star, color: Color(0xFF1C552A)),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  "New PR! Deadlift: 110 KG. Keep it up!",
+                  style: TextStyle(
+                    color: Color(0xFF1C552A), // ✅ Text color
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
+        Container(
+          width: 343,
+          height: 48,
+          decoration: BoxDecoration(
+            color: Color(0xFFEFF8FF), // ✅ Updated background color
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: Color(0xFF84CAFF), // ✅ Border color
+              width: 1,
+            ),
+          ),
+          child: Row(
+            children: const [
+              SizedBox(width: 12),
+              Icon(Icons.emoji_events, color: Color(0xFF1849A9)),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  "Streak! 10 Workout Streak Achieved!",
+                  style: TextStyle(
+                    color: Color(0xFF1849A9), // ✅ Text color
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        )
       ],
     );
   }
