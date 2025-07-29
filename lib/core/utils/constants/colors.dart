@@ -74,7 +74,15 @@ class AppColors {
   //text and icon color
 
   static const Color textColor = Color(0xFF52525B);
+<<<<<<< HEAD
+  static const Color greenbutton = Color(0xFF57C773);
+  static const Color bordercolor = Color(0xFFD2D6DB);
+  static const Color primarytext = Color(0xFF18181B);
+  static const Color hinttext = Color(0xFF71717A);
+  
+=======
 
+>>>>>>> 269e7278eecb92c3305a7e333be7e09f2ff261ec
 
 
 

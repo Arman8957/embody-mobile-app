@@ -8,7 +8,7 @@ import 'package:michaelcurranmc/features/create/create.dart';
 import 'package:michaelcurranmc/features/home/home.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/profile_overview.dart';
 import 'package:michaelcurranmc/features/progress/progress.dart';
-import 'package:michaelcurranmc/features/workout/workout.dart';
+import 'package:michaelcurranmc/features/workout/screens/workout.dart';
 
 class BottomNavbar extends StatelessWidget {
   BottomNavbar({super.key});

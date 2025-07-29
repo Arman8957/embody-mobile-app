@@ -4,7 +4,11 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/common/widgets/coustom_app_bar.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
+<<<<<<< HEAD
+import 'package:michaelcurranmc/features/profile/UserProfile/screens/editprofile.dart';
+=======
 import 'package:michaelcurranmc/features/profile/FriendsProfile/screens/friends_profile.dart';
+>>>>>>> 269e7278eecb92c3305a7e333be7e09f2ff261ec
 import 'package:michaelcurranmc/features/profile/widget/tab_bar_item.dart';
 
 class ProfileOverview extends StatelessWidget {
@@ -18,7 +22,13 @@ class ProfileOverview extends StatelessWidget {
       length: 3,
       child: Scaffold(
         backgroundColor: AppColors.primaryBackground,
+<<<<<<< HEAD
+        appBar: CoustomAppbar(
+          title: "My Profile",
+        ),
+=======
         appBar: CoustomAppbar(),
+>>>>>>> 269e7278eecb92c3305a7e333be7e09f2ff261ec
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -102,7 +112,11 @@ class ProfileOverview extends StatelessWidget {
                           children: [
                             OutlinedButton(
                               onPressed: () {
+<<<<<<< HEAD
+                                Get.to(EditProfileScreen());
+=======
                                 Get.to(FriendsProfile());
+>>>>>>> 269e7278eecb92c3305a7e333be7e09f2ff261ec
                               },
                               style: OutlinedButton.styleFrom(
                                 backgroundColor: AppColors.backgroundLight,

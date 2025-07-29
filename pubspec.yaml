@@ -42,6 +42,7 @@ dependencies:
   flutter_easyloading: ^3.0.5
   google_fonts: ^6.2.1
   shared_preferences: ^2.3.2
+  fl_chart: ^1.0.0
 
   # Icons
   #comment by hasan (problem issue)
@@ -55,6 +56,8 @@ dependencies:
   json_annotation: ^4.9.0
   build_runner: ^2.4.13
   json_serializable: ^6.9.0
+  flutter_svg: ^2.2.0
+  table_calendar: ^3.0.9
 
 dev_dependencies:
   flutter_test:

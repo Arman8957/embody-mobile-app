@@ -5,7 +5,10 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
+<<<<<<< HEAD
+=======
 import 'package:michaelcurranmc/features/home/home_search/widget/workout_card.dart';
+>>>>>>> 269e7278eecb92c3305a7e333be7e09f2ff261ec
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/friends.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/posts.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/settings.dart';
@@ -106,6 +109,14 @@ class FriendsTabbaritem extends StatelessWidget {
                 volume: "12",
                 onAdd: () {},
                 onClose: () {},
+<<<<<<< HEAD
+              ),
+              SizedBox(height: 16),
+              CustomAddButton(text: "Powerlifting"),
+              SizedBox(height: 16),
+              CustomAddButton(text: "Adavanced Push Day"),
+
+=======
                 
               ),
               SizedBox(height: 16),
@@ -117,6 +128,7 @@ class FriendsTabbaritem extends StatelessWidget {
                 text:"Adavanced Push Day"
               ),
               
+>>>>>>> 269e7278eecb92c3305a7e333be7e09f2ff261ec
               Padding(
                 padding: const EdgeInsets.only(top: 20),
                 child: Row(
