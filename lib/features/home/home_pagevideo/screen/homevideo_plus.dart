@@ -1,251 +1,129 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
-class HomeVideoPlus extends StatefulWidget {
+class HomeVideoPlus extends StatelessWidget {
   const HomeVideoPlus({super.key});
-
-  @override
-  State<HomeVideoPlus> createState() => _HomeVideoPlusState();
-}
-
-class _HomeVideoPlusState extends State<HomeVideoPlus> {
-  bool addForEveryday = true;
-  bool saveAsTemplate = true;
-  DateTime selectedDate = DateTime(2025, 6, 24);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: const Text(
-          'Plan Summary:',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Color(0xFF9CA3AF), // Gray
+      backgroundColor: Colors.black.withOpacity(0.5),
+      body: Center(
+        child: Container(
+          width: 330,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
           ),
-        ),
-        centerTitle: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.close, color: Colors.black),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            const Text(
-              'Chest + Tris',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              width: 311,
-              height: 124,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF3FAF6),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Color(0xFF10B981)), // Green border
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Top Row (Title & Close Icon)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Full Body Strength',
+                    'Workout Summary:',
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Manrope',
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                      color: Color(0xFF71717A),
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Tuesday, May 27, 2025',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.black54,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      _StatBlock(title: '2', label: 'Exes'),
-                      _StatBlock(title: '6', label: 'Sets'),
-                      _StatBlock(title: '50', label: 'Reps'),
-                      _StatBlock(title: '60 mins', label: 'Duration'),
-                      _StatBlock(title: '2.78 KG', label: 'Volume'),
-                    ],
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: const Icon(Icons.close),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: Checkbox(
-                    value: addForEveryday,
-                    onChanged: (value) => setState(() => addForEveryday = value ?? false),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                    activeColor: Colors.green,
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                GestureDetector(
-                  onTap: () => setState(() => addForEveryday = !addForEveryday),
-                  child: const Text(
-                    'Add This Plan For Everyday',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            const Text(
-              'Date',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: _selectDate,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              const SizedBox(height: 12),
+
+              // Workout Card
+              Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9FAFB),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
-                  borderRadius: BorderRadius.circular(8),
+                  color: const Color(0xFFEFFCF5),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFB5E2D4)),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      DateFormat('dd MMMM yyyy').format(selectedDate),
-                      style: const TextStyle(fontSize: 14),
+                    const Text(
+                      'Full Body Strength',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                     ),
-                    const Icon(Icons.calendar_today_outlined, size: 20),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Tuesday, May 27, 2025',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Info Row
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: const [
+                        _SummaryItem(title: '2', label: 'Exes'),
+                        _SummaryItem(title: '6', label: 'Sets'),
+                        _SummaryItem(title: '50', label: 'Reps'),
+                        _SummaryItem(title: '60 mins', label: 'Duration'),
+                        _SummaryItem(title: '2.78 KG', label: 'Volume'),
+                      ],
+                    ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 22),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: Checkbox(
-                    value: saveAsTemplate,
-                    onChanged: (value) => setState(() => saveAsTemplate = value ?? false),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                    activeColor: Colors.green,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    visualDensity: VisualDensity.compact,
+              const SizedBox(height: 16),
+
+              // Add to My Plans Button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF23C167),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => setState(() => saveAsTemplate = !saveAsTemplate),
-                    child: const Text(
-                      'Save As A Template',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14, // 👈 font size 14 as requested
-                      ),
+                  icon: const Icon(
+                    Icons.add,
+                    color: Colors.white,
+                    size: 14,
+                  ),
+                  label: const Text(
+                    'Add To My Plans',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
                     ),
                   ),
+                  onPressed: () {
+                    // handle action
+                  },
                 ),
-              ],
-            ),
-
-            const SizedBox(height: 22),
-            ElevatedButton(
-              onPressed: () {
-                // Save logic
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF97316), // Orange
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: const Text(
-                'Save Plan',
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
+              )
+            ],
+          ),
         ),
       ),
     );
   }
-
-  Future<void> _selectDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: selectedDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2030),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: Color(0xFFA4E0B3), // <- ✅ Your custom green color
-              onPrimary: Colors.black,   // <- Text color on selected date
-              onSurface: Colors.black87, // <- Default text color
-            ),
-            textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(
-                foregroundColor: Color(0xFF07AF09), // <- Cancel/OK button color
-              ),
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null) {
-      setState(() => selectedDate = picked);
-    }
-  }
-
 }
 
-class _StatBlock extends StatelessWidget {
+class _SummaryItem extends StatelessWidget {
   final String title;
   final String label;
 
-  const _StatBlock({required this.title, required this.label});
+  const _SummaryItem({required this.title, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -254,16 +132,16 @@ class _StatBlock extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.bold,
             fontSize: 14,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(
           label,
           style: const TextStyle(
-            fontSize: 12,
-            color: Colors.black54,
+            color: Colors.grey,
+            fontSize: 14,
           ),
         ),
       ],

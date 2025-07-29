@@ -6,7 +6,7 @@ import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
 import 'package:michaelcurranmc/features/bottom_nav_bar/controller/bottom_nav_bar_controller.dart';
 import 'package:michaelcurranmc/features/create/create.dart';
 import 'package:michaelcurranmc/features/home/home.dart';
-import 'package:michaelcurranmc/features/profile/screens/profile_overview.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/screens/profile_overview.dart';
 import 'package:michaelcurranmc/features/progress/progress.dart';
 import 'package:michaelcurranmc/features/workout/workout.dart';
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/basic_info_screen.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/info_tooltip_screen.dart';
+import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'package:michaelcurranmc/features/auth/forgor_password_screen.dart';
 import 'package:michaelcurranmc/features/auth/password_change_succes.dart';
@@ -21,7 +22,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      initialRoute: AppRoute.splash,
+
+      initialRoute: AppRoute.splashoScreen,
       getPages: [
         GetPage(name: '/', page: () => BottomNavbar()),
         GetPage(name: '/login', page: () => const LoginPage()),

@@ -5,6 +5,7 @@ import 'package:michaelcurranmc/features/auth/password_change_succes.dart';
 import 'package:michaelcurranmc/features/auth/rest_password_screen.dart';
 import 'package:michaelcurranmc/features/auth/login_page.dart';
 import 'package:michaelcurranmc/features/auth/forgot_otp_page.dart';
+import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/info_tooltip_screen.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/basic_info_screen.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/experience_level_screen.dart';
@@ -44,10 +45,11 @@ class AppPages {
       name: AppRoute.experienceLevel,
       page: () => ExperienceLevelScreen(),
     ),
-    GetPage(
-      name: AppRoute.workoutFrequency,
-      page: () => const WorkoutFrequencyScreen(),
-    ),
-    GetPage(name: AppRoute.workoutType, page: () => const WorkoutTypeScreen()),
+    GetPage(name: AppRoute.workoutFrequency, page: () => const WorkoutFrequencyScreen(),),
+    // GetPage(
+    //   name: AppRoute.workoutType,
+    //   page: () => const TrainSelectionScreen(),
+    // ),
+    GetPage(name: AppRoute.bottomNavBar, page: () => BottomNavbar()),
   ];
 }

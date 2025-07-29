@@ -14,5 +14,16 @@ class IconPath {
   static const String commentvideo = 'assets/icons/commentvideo.png';
   static const String sharevideo = 'assets/icons/sharevideo.png';
   static const String afterlike = 'assets/icons/afterlike.png';
+  static const String delete = 'assets/icons/delete.svg';
+  static const String key = 'assets/icons/keys.svg';
+  static const String usersetting = 'assets/icons/usersettings.svg';
+  static const String chat = 'assets/icons/chat.svg';
+  static const String heart = 'assets/icons/heart.svg';
+  static const String share1 = 'assets/icons/share.svg';
+  static const String eye = 'assets/icons/eye.svg';
+  static const String profilestatus = 'assets/icons/Profile Status.svg';
+  static const String dumbbell = 'assets/icons/dumbbell-fitness.svg';
+  static const String vector = 'assets/icons/Vector.svg';
+  static const String calender = 'assets/icons/calender.svg';
 
 }
