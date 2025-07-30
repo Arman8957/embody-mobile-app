@@ -1,5 +1,9 @@
+// ignore_for_file: library_private_types_in_public_api
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/screens/workoutplan_page.dart';
 
 class AddPlanScreen extends StatefulWidget {
   const AddPlanScreen({super.key});
@@ -27,9 +31,9 @@ class _AddPlanScreenState extends State<AddPlanScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: AppColors.primaryBackground,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.primaryBackground,
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: Colors.black, size: 20),
@@ -51,7 +55,7 @@ class _AddPlanScreenState extends State<AddPlanScreen>
           SizedBox(height: 16),
           // Search Bar
           Container(
-            color: Colors.white,
+            color: AppColors.primaryBackground,
             padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Row(
               children: [
@@ -92,16 +96,16 @@ class _AddPlanScreenState extends State<AddPlanScreen>
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.primaryBackground,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: Colors.green,
+                      color: AppColors.greenbutton,
                       width: 1,
                     ),
                   ),
                   child: Icon(
                     Icons.add,
-                    color: Colors.green,
+                    color: AppColors.greenbutton,
                     size: 20,
                   ),
                 ),
@@ -110,25 +114,26 @@ class _AddPlanScreenState extends State<AddPlanScreen>
           ),
           
           // Tab Bar
-          Container(
-            color: Colors.white,
+    Container(
+            color: Colors.white, // TabBar background color
             child: TabBar(
               controller: _tabController,
-              indicatorColor: Colors.green,
-              indicatorWeight: 2,
-              labelColor: Colors.green,
-              unselectedLabelColor: Colors.grey[600],
-              labelStyle: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-              ),
-              unselectedLabelStyle: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w400,
-              ),
+               labelColor: AppColors.logoBg,
+                        unselectedLabelColor: AppColors.blackText,
+                        indicator: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          color: AppColors.primaryBackground,
+                          border: Border.all(color: AppColors.borderColor),
+                        ),
+                        indicatorPadding: EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 6,
+                        ),
+                        indicatorWeight: 2,
+                        indicatorSize: TabBarIndicatorSize.tab,
               tabs: [
-                Tab(text: 'Templates'),
-                Tab(text: 'My Plans'),
+                Tab(text: 'Templates'), // First tab
+                Tab(text: 'My Plans'), // Second tab
               ],
             ),
           ),
@@ -141,7 +146,7 @@ class _AddPlanScreenState extends State<AddPlanScreen>
                 // Templates Tab
                 _buildTemplatesView(),
                 // My Plans Tab
-                Container(),
+           WorkoutPlanScreen(),
               ],
             ),
           ),
@@ -217,7 +222,7 @@ class _AddPlanScreenState extends State<AddPlanScreen>
       margin: EdgeInsets.symmetric(horizontal: 16),
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.primaryBackground,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(

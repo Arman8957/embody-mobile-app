@@ -5,7 +5,9 @@ import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/common/widgets/coustom_app_bar.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/workout/screens/workout_activity.dart';
+import 'package:michaelcurranmc/features/workout/screens/create_plan.dart';
+import 'package:michaelcurranmc/features/workout/screens/create_restday.dart';
+import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/custom_calender.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workout_tabbar.dart';
 
@@ -47,7 +49,7 @@ class Workout_page extends StatelessWidget {
                       ],
                     ),
                   ),
-              
+
                   Padding(
                     padding: const EdgeInsets.all(12.0),
                     child: Row(
@@ -55,7 +57,7 @@ class Workout_page extends StatelessWidget {
                         Expanded(
                           child: _CustomButtonWidget(
                             onTap: () {
-                            Get.to(WorkoutActivityPage());
+                              Get.to(CreateWorkout());
                             },
                             title: "Start An Instant Workout",
                           ),
@@ -63,7 +65,7 @@ class Workout_page extends StatelessWidget {
                       ],
                     ),
                   ),
-              
+
                   Container(
                     color: AppColors.backgroundLight,
                     child: TabBar(
@@ -144,34 +146,98 @@ Widget _CalendarHeaderWidget(BuildContext context) {
               ),
             ],
           ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-             _showCustomDropdown(context,);
-              },
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'New',
-                      style: getTextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+          child: InkWell(
+            onTap: () {
+              showMenu(
+                shape: ShapeBorder.lerp(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  0.5,
+                ),
+                color: AppColors.primaryBackground,
+                context: context,
+                position: RelativeRect.fromLTRB(200, 180, 0, 20),
+                items: [
+                  PopupMenuItem(
+                    child: InkWell(
+                      onTap: () {
+                        Get.to(CreateWorkout());
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryBackground,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        padding: EdgeInsets.all(8),
+                        child: Text('Workout'),
                       ),
                     ),
-                    SizedBox(width: 4),
-                    Icon(
-                      Icons.keyboard_arrow_down,
-                      color: Colors.white,
-                      size: 18,
+                  ),
+                  PopupMenuItem(
+                    child: InkWell(
+                      onTap: () {
+                        Get.to(CreatePlan());
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryBackground,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        padding: EdgeInsets.all(8),
+                        child: Text('Plan'),
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                  PopupMenuItem(
+                    child: InkWell(
+                      onTap: (){
+                        Get.to(CreateRestday());
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryBackground,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        padding: EdgeInsets.all(8),
+                        child: Text('Rest Day'),
+                      ),
+                    ),
+                  ),
+                ],
+                elevation: 8.0,
+              );
+            },
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'New',
+                    style: getTextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(width: 4),
+                  Icon(
+                    Icons.keyboard_arrow_down,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ],
               ),
             ),
           ),
@@ -212,38 +278,3 @@ Widget _CustomButtonWidget({
     ),
   );
 }
-
-
- void _showCustomDropdown(BuildContext context) {
-    final List<String> _menuOptions = ['Workout', 'Plan', 'Rest Day'];
-
-    showMenu(
-      context: context,
-      position: RelativeRect.fromLTRB(200, 140, 0,0),
-      items: _menuOptions.map((option) {
-        return PopupMenuItem(
-          
-          enabled: false, // non-clickable (change if needed)
-          padding: EdgeInsets.zero,
-          child: Container(
-            margin: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-            padding: EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.primaryBackground,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade300),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
-                  blurRadius: 4,
-                  offset: Offset(0, 2),
-                )
-              ],
-            ),
-            child: Text(option, style: TextStyle(fontSize: 14)),
-          ),
-        );
-      }).toList(),
-    );
-  }
-

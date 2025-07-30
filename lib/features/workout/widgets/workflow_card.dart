@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/instance_manager.dart';
 import 'package:get/route_manager.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/create/screens/addplan.dart';
+import 'package:michaelcurranmc/features/workout/screens/addplan.dart';
 import 'package:michaelcurranmc/features/workout/screens/Addexercise.dart';
 
 class WorkflowCard extends StatelessWidget {

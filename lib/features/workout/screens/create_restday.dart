@@ -4,18 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/workout/screens/workout_summery.dart';
-import 'package:michaelcurranmc/features/workout/widgets/congratulations_card.dart';
+import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
 
-class WorkoutActivityPage extends StatefulWidget {
-  const WorkoutActivityPage({super.key});
+class CreateRestday extends StatefulWidget {
+  const CreateRestday({super.key});
 
   @override
-  _WorkoutActivityPageState createState() => _WorkoutActivityPageState();
+  _CreateRestdayState createState() => _CreateRestdayState();
 }
 
-class _WorkoutActivityPageState extends State<WorkoutActivityPage> {
+class _CreateRestdayState extends State<CreateRestday> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
 
@@ -69,13 +68,13 @@ class _WorkoutActivityPageState extends State<WorkoutActivityPage> {
     backgroundColor: AppColors.primaryBackground,
     elevation: 0,
     leading: IconButton(
-      icon: Icon(Icons.keyboard_arrow_down, color: AppColors.textPrimary),
+      icon: Icon(Icons.close, color: AppColors.textPrimary),
       onPressed: () {
         Get.back(); 
       },
     ),
     title: Text(
-      '00:00',
+      '24 June 025',
       style: getTextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w600,
@@ -88,16 +87,16 @@ class _WorkoutActivityPageState extends State<WorkoutActivityPage> {
         margin: EdgeInsets.only(right: 16, top: 8, bottom: 8),
         padding: EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: AppColors.success,
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.blackText,
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
         child: TextButton(
           onPressed: () {
-            Get.to(CongratulationsDialog());
+          showCongratulationsDialog(context);
           },
           child: Text(
-            'Finish',
+            'Save plan',
             style: getTextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,

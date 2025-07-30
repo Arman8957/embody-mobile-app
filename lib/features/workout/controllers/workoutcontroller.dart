@@ -1,4 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
+import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
+import 'package:michaelcurranmc/features/workout/widgets/saveplan_dialog.dart';
+import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 
 class Workoutcontroller extends GetxController{
       bool isplan = false;
@@ -58,6 +62,44 @@ class Workoutcontroller extends GetxController{
       'volume': '2.45 KG',
     },
   ];
+
+void showWorkoutSummaryDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black54,
+    builder: (_) => ShareWorkout(),
+  );
+}
+
+void showPlanSummery(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black54,
+    builder: (_) => PlanSummery(),
+  );
+}
+void showSavePlanDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: true,
+    builder: (_) => SavePlanDialog(),
+  );
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 }

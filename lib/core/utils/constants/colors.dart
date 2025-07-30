@@ -88,4 +88,6 @@ class AppColors {
   static const Color orrenge = Color(0xFFF04438);
   static const Color button = Color(0xFFD1E9FF);
   static const Color containercolor = Color(0xFFF6FCF8);
+  static const Color orrengecontainer = Color(0xFFEF6820);
+  static const Color orrengebackground = Color(0xFFFEF6EE);
 }

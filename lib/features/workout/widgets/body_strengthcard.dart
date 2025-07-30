@@ -111,7 +111,7 @@ class BodyStrengthCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: InkWell(
-            onTap: onStartNow,
+            onTap: onAddToPlan,
             borderRadius: BorderRadius.circular(8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
