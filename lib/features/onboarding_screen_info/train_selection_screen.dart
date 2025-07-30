@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:michaelcurranmc/features/onboarding_screen_info/finalpage.dart'; // Import your final page
 
 class WorkoutTypeScreen extends StatefulWidget {
   const WorkoutTypeScreen({super.key});
@@ -71,18 +72,18 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
 
               // Training options grid
               Obx(
-                () => Wrap(
+                    () => Wrap(
                   spacing: w * 0.06,
                   runSpacing: h * 0.03,
                   children: workoutOptions
                       .map(
                         (option) => _buildOption(
-                          option,
-                          w,
-                          h,
-                          selectedOptions.contains(option),
-                        ),
-                      )
+                      option,
+                      w,
+                      h,
+                      selectedOptions.contains(option),
+                    ),
+                  )
                       .toList(),
                 ),
               ),
@@ -92,7 +93,9 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
               // Continue Button
               ElevatedButton(
                 onPressed: () {
-                  Get.to(() => const NextScreen());
+                  // You might want to pass selectedOptions if needed on the next screen
+                  print("Selected Workout Types: ${selectedOptions.toList()}");
+                  Get.to(() => const FinalPage()); // Navigate to FinalPageScreen
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green,
@@ -111,7 +114,7 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
               // Skip Button
               OutlinedButton(
                 onPressed: () {
-                  Get.to(() => const NextScreen());
+                  Get.to(() => const FinalPage()); // Navigate to FinalPageScreen
                 },
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(color: Colors.grey.shade400),
@@ -163,11 +166,25 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
   }
 }
 
-class NextScreen extends StatelessWidget {
-  const NextScreen({super.key});
+// Assuming your lib/features/onboarding_screen_info/finalpage.dart looks something like this:
+// If the actual file has a different class name, please update the import and usage accordingly.
+// finalpage.dart
+// import 'package:flutter/material.dart';
+// import 'package:get/get.dart'; // Potentially needed if you use GetX in FinalPageScreen
 
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text("Next Screen")));
-  }
-}
+// class FinalPageScreen extends StatelessWidget {
+//   const FinalPageScreen({super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(title: const Text('Welcome!')),
+//       body: const Center(
+//         child: Text(
+//           "You've completed the onboarding!",
+//           style: TextStyle(fontSize: 20),
+//         ),
+//       ),
+//     );
+//   }
+// }

@@ -17,7 +17,7 @@ class BottomNavbar extends StatelessWidget {
 
   final List<Widget> screens = [
     Home(),
-    Workout(),
+    Workout_page(),
     Create(),
     Progres(),
     ProfileOverview(),

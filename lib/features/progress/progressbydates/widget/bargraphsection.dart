@@ -28,7 +28,7 @@ class _BarGraphSectionState extends State<BarGraphSection> {
     Colors.amber,
   ];
 
-  final barValues = [2.0, 2.5, 3.2, 4.0, 3.5, 4.2, 5.8];
+  final barValues = [2.0, 2.5, 3.2, 4.0, 3.5, 5.2, 2.8];
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +37,8 @@ class _BarGraphSectionState extends State<BarGraphSection> {
       height: 307,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFE0E0E0)),
+        color: const Color(0xFFF9FAFB), // Background color #F9FAFB
+        border: Border.all(color: const Color(0xFFD2D6DB)), // Border color #D2D6DB
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -55,11 +55,26 @@ class _BarGraphSectionState extends State<BarGraphSection> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
-                "120 hrs this week",
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
+              RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '120hrs ',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700, // Bold
+                        fontSize: 16,
+                        color: Colors.black,         // Set color explicitly for TextSpan
+                      ),
+                    ),
+                    TextSpan(
+                      text: 'this week',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500, // Medium
+                        fontSize: 12,
+                        color: Colors.grey,          // Same color for consistency
+                      ),
+                    ),
+                  ],
                 ),
               ),
               _buildTabBar(),
@@ -71,14 +86,13 @@ class _BarGraphSectionState extends State<BarGraphSection> {
       ),
     );
   }
-
   Widget _buildTabBar() {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: const Color(0xFFF2FDF6),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFBEE6D1)),
+        borderRadius: BorderRadius.circular(8), // updated from 20 to 8
+        border: Border.all(color: const Color(0xFFDEF7E4)), // updated color
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -90,14 +104,14 @@ class _BarGraphSectionState extends State<BarGraphSection> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
                 color: isActive ? Colors.white : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(4), // updated from 16 to 8
               ),
               child: Text(
                 tabs[index],
                 style: TextStyle(
                   color: isActive ? tabColors[index] : Colors.grey,
                   fontWeight: FontWeight.w600,
-                  fontSize: 8,
+                  fontSize: 10.5,
                 ),
               ),
             ),
@@ -123,6 +137,7 @@ class _BarGraphSectionState extends State<BarGraphSection> {
           gridData: FlGridData(
             show: true,
             horizontalInterval: 1,
+            drawVerticalLine: false, // Disable vertical grid lines
             getDrawingHorizontalLine: (value) => FlLine(
               color: const Color(0xFFE0E0E0),
               strokeWidth: 1,

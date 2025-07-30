@@ -59,13 +59,14 @@ class AppColors {
   static const Color warning = Color(0xFFFFA726);
   static const Color error = Color(0xFFF44336);
   static const Color info = Color(0xFF29B6F6);
+
   static const Color unselected = Color(0xFFA1A1AA);
   static const Color blackText = Color(0xFF27272A);
   static const Color borderColor = Color(0xFFE5E7EB);
   static const Color blackColor = Color(0xFF18181B);
   static const Color cardColor = Color(0xFFEDFCF2);
 
-//container color
+  //container color
   static const Color containerColor = Color(0xFFF9FAFB);
 
   //checkbox color
@@ -74,19 +75,17 @@ class AppColors {
   //text and icon color
 
   static const Color textColor = Color(0xFF52525B);
-<<<<<<< HEAD
   static const Color greenbutton = Color(0xFF57C773);
   static const Color bordercolor = Color(0xFFD2D6DB);
   static const Color primarytext = Color(0xFF18181B);
   static const Color hinttext = Color(0xFF71717A);
-  
-=======
 
->>>>>>> 269e7278eecb92c3305a7e333be7e09f2ff261ec
+  //cards color
 
-
-
-
-
-
+  static const Color cardsColor = Color(0xFFEFF8FF);
+  static const Color plancardsColor = Color(0xFFFEF3F2);
+  static const Color buttoncolor = Color(0xFF299DDC);
+  static const Color orrenge = Color(0xFFF04438);
+  static const Color button = Color(0xFFD1E9FF);
+  static const Color containercolor = Color(0xFFF6FCF8);
 }

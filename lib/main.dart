@@ -25,7 +25,7 @@ class MyApp extends StatelessWidget {
 
       initialRoute: AppRoute.splashoScreen,
       getPages: [
-        GetPage(name: '/', page: () => BottomNavbar()),
+        GetPage(name: '/', page: () => SplashoScreen()),
         GetPage(name: '/login', page: () => const LoginPage()),
         GetPage(name: '/info-tooltip', page: () => const InfoTooltipScreen()),
         GetPage(name: '/basic-info', page: () => BasicInfoScreen()),

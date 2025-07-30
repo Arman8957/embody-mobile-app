@@ -46,10 +46,10 @@ class AppPages {
       page: () => ExperienceLevelScreen(),
     ),
     GetPage(name: AppRoute.workoutFrequency, page: () => const WorkoutFrequencyScreen(),),
-    // GetPage(
-    //   name: AppRoute.workoutType,
-    //   page: () => const TrainSelectionScreen(),
-    // ),
+    GetPage(
+      name: AppRoute.workoutType,
+      page: () => const WorkoutTypeScreen(),
+    ),
     GetPage(name: AppRoute.bottomNavBar, page: () => BottomNavbar()),
   ];
 }

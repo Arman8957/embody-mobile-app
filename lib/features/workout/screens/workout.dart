@@ -1,67 +1,249 @@
+// ignore_for_file: camel_case_types, non_constant_identifier_names, deprecated_member_use
+
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/common/widgets/coustom_app_bar.dart';
+import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/screens/workout_activity.dart';
 import 'package:michaelcurranmc/features/workout/widgets/custom_calender.dart';
+import 'package:michaelcurranmc/features/workout/widgets/workout_tabbar.dart';
 
-class Workout extends StatelessWidget {
-  const Workout({super.key});
+class Workout_page extends StatelessWidget {
+  const Workout_page({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CoustomAppbar(title: "Workout"),
-      
-      
-      body: Column(
-      children: [
-        _CalendarHeaderWidget(context),
-        CustomCalendarWidget(),
-      ],
-    ));
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        backgroundColor: AppColors.primaryBackground,
+        appBar: CoustomAppbar(title: "Workout"),
+
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _CalendarHeaderWidget(context),
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Divider(color: Colors.grey.shade300, height: 1),
+                  ),
+                  CustomCalendarWidget(),
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      children: [
+                        Text(
+                          "Workout",
+                          style: getTextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF2D3748),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              
+                  Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _CustomButtonWidget(
+                            onTap: () {
+                            Get.to(WorkoutActivityPage());
+                            },
+                            title: "Start An Instant Workout",
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              
+                  Container(
+                    color: AppColors.backgroundLight,
+                    child: TabBar(
+                      labelColor: AppColors.logoBg,
+                      unselectedLabelColor: AppColors.blackText,
+                      indicator: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: AppColors.primaryBackground,
+                        border: Border.all(color: AppColors.borderColor),
+                      ),
+                      indicatorPadding: EdgeInsets.symmetric(
+                        horizontal: 0,
+                        vertical: 6,
+                      ),
+                      indicatorWeight: 2,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      tabs: [
+                        Tab(text: 'Plans'),
+                        Tab(text: 'Tamplates'),
+                        Tab(text: 'History'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              WorkoutTabbar(),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
- Widget _CalendarHeaderWidget(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF8F9FA), Color(0xFFE9ECEF)],
-        ),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: Offset(0, 2))],
+
+Widget _CalendarHeaderWidget(BuildContext context) {
+  return Container(
+    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color.fromARGB(255, 248, 250, 248),
+          Color.fromARGB(255, 248, 250, 248),
+          Color.fromARGB(255, 236, 255, 243),
+        ],
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text('Calendar', style: getTextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Color(0xFF2D3748))),
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [Color(0xFF48BB78), Color(0xFF38A169)]),
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: [BoxShadow(color: Color(0xFF38A169).withOpacity(0.3), blurRadius: 8, offset: Offset(0, 2))],
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.05),
+          blurRadius: 8,
+          offset: Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          'Calendar',
+          style: getTextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2D3748),
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF48BB78), Color(0xFF38A169)],
             ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: (){},
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('New', style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
-                      SizedBox(width: 4),
-                      Icon(Icons.keyboard_arrow_down, color: Colors.white, size: 18),
-                    ],
-                  ),
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0xFF38A169).withOpacity(0.3),
+                blurRadius: 8,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+             _showCustomDropdown(context,);
+              },
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'New',
+                      style: getTextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(width: 4),
+                    Icon(
+                      Icons.keyboard_arrow_down,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _CustomButtonWidget({
+  required VoidCallback onTap,
+  required String title,
+}) {
+  return InkWell(
+    onTap: onTap,
+    child: Container(
+      alignment: Alignment.center,
+      height: 40,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.success, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.add, size: 18, color: AppColors.success),
+          SizedBox(width: 4),
+          Text(
+            title,
+            style: getTextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF48BB78),
+            ),
+          ),
         ],
       ),
+    ),
+  );
+}
+
+
+ void _showCustomDropdown(BuildContext context) {
+    final List<String> _menuOptions = ['Workout', 'Plan', 'Rest Day'];
+
+    showMenu(
+      context: context,
+      position: RelativeRect.fromLTRB(200, 140, 0,0),
+      items: _menuOptions.map((option) {
+        return PopupMenuItem(
+          
+          enabled: false, // non-clickable (change if needed)
+          padding: EdgeInsets.zero,
+          child: Container(
+            margin: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+            padding: EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.primaryBackground,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade300),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                )
+              ],
+            ),
+            child: Text(option, style: TextStyle(fontSize: 14)),
+          ),
+        );
+      }).toList(),
     );
   }
 
