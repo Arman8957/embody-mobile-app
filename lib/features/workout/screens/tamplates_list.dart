@@ -7,7 +7,7 @@ import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/body_strengthcard.dart';
 
 class Tamplateslist extends StatelessWidget {
-  final Workoutcontroller workoutcontroller =Get.put(Workoutcontroller());
+  final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
 
   Tamplateslist({super.key});
 
@@ -17,7 +17,7 @@ class Tamplateslist extends StatelessWidget {
       backgroundColor: AppColors.primaryBackground,
 
       body: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 16.0, right: 16, top: 16),
@@ -35,8 +35,8 @@ class Tamplateslist extends StatelessWidget {
                 Container(
                   height: 30,
                   width: 30,
-                  decoration: BoxDecoration( 
-                border: Border.all(color: AppColors.textPrimary, width: 1),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.textPrimary, width: 1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -44,7 +44,7 @@ class Tamplateslist extends StatelessWidget {
                     color: AppColors.textPrimary,
                     size: 20,
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -52,22 +52,16 @@ class Tamplateslist extends StatelessWidget {
             child: ListView.builder(
               padding: EdgeInsets.symmetric(vertical: 8),
               itemCount: workoutcontroller.workouts.length,
-              itemBuilder: (context, index) =>
-                  BodyStrengthCard(
+              itemBuilder: (context, index) => BodyStrengthCard(
+                onStartNow: () {
+                  Get.to(CreateWorkout());
+                },
+                onAddToPlan: () {
+                  workoutcontroller.showSavePlanDialog(context);
+                },
 
-
-
-                    
-                    
-                    onStartNow: (){
-                      Get.to(CreateWorkout());
-
-                    },
-                    onAddToPlan: () {
-                     workoutcontroller.showSavePlanDialog(context);
-                    },
-                    
-                    workout: workoutcontroller.workouts[index]),
+                workout: workoutcontroller.workouts[index],
+              ),
             ),
           ),
         ],
