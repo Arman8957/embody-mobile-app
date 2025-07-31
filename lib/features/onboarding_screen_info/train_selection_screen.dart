@@ -17,7 +17,7 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
     "Shoulders",
     "Arms",
     "Full Body",
-    "Abs",
+    "ABS",
     "Push/Pull/Legs/Split",
   ];
 
@@ -27,9 +27,10 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
     final h = MediaQuery.of(context).size.height;
-    final textTheme = Theme.of(context).textTheme;
+    // textTheme is not strictly used after fixed sizes, but can be kept if needed elsewhere
 
     return Scaffold(
+      backgroundColor: Colors.white, // Or the specific F6FCF8 if desired for this screen
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -48,39 +49,59 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       height: 4,
                       decoration: BoxDecoration(
-                        color: isActive ? Colors.green : Colors.grey[300],
+                        color: isActive ? const Color(0xFF57C773) : Colors.grey[300],
                         borderRadius: BorderRadius.circular(20),
                       ),
                     ),
                   );
                 }),
               ),
-              SizedBox(height: h * 0.06),
-              Text(
-                "What Do You Like to Train?",
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
+              SizedBox(height: h * 0.07),
+
+              // Title and Subtitle block (343x92)
+              SizedBox(
+                width: 343,
+                height: 92,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start, // Align children to the start (left)
+                  children: [
+                    Text(
+                      "What Do You Like to Train?",
+                      textAlign: TextAlign.start,
+                      style: const TextStyle(
+                        fontSize: 24, // Adjusted font size to fit within 92 height
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                        fontFamily: 'Manrope', // Ensure the font family is consistent
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      "Select your favorites. We'll show you relevant content.",
+                      textAlign: TextAlign.start, // Align to start
+                      style: const TextStyle(
+                        fontSize: 14, // Adjusted font size to fit within 92 height
+                        color: Colors.black,
+                        fontFamily: 'Manrope', // Added Manrope font family for consistency
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                "Select your favorites. We'll show you relevant content.",
-                style: textTheme.bodyMedium?.copyWith(color: Colors.black),
-              ),
+
               const SizedBox(height: 30),
 
               // Training options grid
               Obx(
                     () => Wrap(
-                  spacing: w * 0.06,
-                  runSpacing: h * 0.03,
+                  spacing: 10, // Fixed horizontal spacing between boxes
+                  runSpacing: 20, // Fixed vertical spacing between rows
                   children: workoutOptions
                       .map(
                         (option) => _buildOption(
                       option,
-                      w,
-                      h,
                       selectedOptions.contains(option),
                     ),
                   )
@@ -93,37 +114,47 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
               // Continue Button
               ElevatedButton(
                 onPressed: () {
-                  // You might want to pass selectedOptions if needed on the next screen
                   print("Selected Workout Types: ${selectedOptions.toList()}");
-                  Get.to(() => const FinalPage()); // Navigate to FinalPageScreen
+                  Get.to(() => const FinalPage());
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  minimumSize: const Size.fromHeight(50),
+                  backgroundColor: const Color(0xFF57C773), // Use consistent green color
+                  minimumSize: const Size(343, 43), // Set fixed width and height here
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                 ),
-                child: Text(
+                child: const Text(
                   "Continue",
-                  style: textTheme.titleMedium?.copyWith(color: Colors.white),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontFamily: 'Manrope',
+                    fontSize: 14, // Changed to 14px
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
-
-              // Skip Button
               OutlinedButton(
                 onPressed: () {
-                  Get.to(() => const FinalPage()); // Navigate to FinalPageScreen
+                  Get.to(() => const FinalPage());
                 },
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: Colors.grey.shade400),
-                  minimumSize: const Size.fromHeight(50),
+                  side: const BorderSide(color: Colors.grey), // Changed to a simple grey for consistency
+                  minimumSize: const Size(343, 43), // Set fixed width and height here
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                 ),
-                child: Text("Skip", style: textTheme.titleMedium),
+                child: const Text(
+                  "Skip",
+                  style: TextStyle(
+                    color: Colors.black, // Default text color for outlined button
+                    fontFamily: 'Manrope',
+                    fontSize: 14, // Changed to 14px
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -132,9 +163,12 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
     );
   }
 
-  Widget _buildOption(String title, double w, double h, bool isSelected) {
+  // Modified _buildOption method
+  Widget _buildOption(String title, bool isSelected) {
     return GestureDetector(
       onTap: () {
+        // Debugging print to confirm taps are registering
+        print('Option "$title" tapped! Currently selected: $isSelected');
         if (selectedOptions.contains(title)) {
           selectedOptions.remove(title);
         } else {
@@ -142,49 +176,29 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
         }
       },
       child: Container(
-        width: (w - (w * 0.06 * 3)) / 2, // two columns
-        height: h * 0.08,
+        width: 160, // Fixed width: 160
+        height: 80, // Fixed height: 80
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFFFE4E9) : const Color(0xFFFFF0F3),
+          // Background color for selection feedback (reverted to distinct colors)
+          color: isSelected ? const Color(0XFFF6FCF8) : const Color(0xFFF9FAFB),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? Colors.green : Colors.transparent,
-            width: 2,
+            color: isSelected ? const Color(0xFF57C773) : Colors.grey.shade300, // Border: 1px, #57C773 when selected, subtle grey when not
+            width: 1, // Border width: 1px
           ),
         ),
         child: Text(
           title,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.w500,
+            fontFamily: 'Manrope', // Font: Manrope
+            fontSize: 16, // Font size: 16px
+            fontWeight: FontWeight.bold, // Font weight: Bold
+            color: Colors.black, // Text color: Black
           ),
         ),
       ),
     );
   }
 }
-
-// Assuming your lib/features/onboarding_screen_info/finalpage.dart looks something like this:
-// If the actual file has a different class name, please update the import and usage accordingly.
-// finalpage.dart
-// import 'package:flutter/material.dart';
-// import 'package:get/get.dart'; // Potentially needed if you use GetX in FinalPageScreen
-
-// class FinalPageScreen extends StatelessWidget {
-//   const FinalPageScreen({super.key});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(title: const Text('Welcome!')),
-//       body: const Center(
-//         child: Text(
-//           "You've completed the onboarding!",
-//           style: TextStyle(fontSize: 20),
-//         ),
-//       ),
-//     );
-//   }
-// }

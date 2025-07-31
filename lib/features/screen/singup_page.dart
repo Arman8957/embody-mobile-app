@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'otp_screen.dart';
+import 'package:flutter/gestures.dart';
+import 'package:michaelcurranmc/features/auth/login_page.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -73,10 +75,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     final h = MediaQuery.of(context).size.height;
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: const BackButton(color: Colors.black),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 4.0), // Move it slightly left (you can try 0.0 or even negative if needed)
+          child: const BackButton(color: Colors.black),
+        ),
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: w * 0.06),
@@ -199,6 +205,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         color: Colors.green,
                         fontWeight: FontWeight.bold,
                       ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const LoginPage()),
+                          );
+                        },
                     ),
                   ],
                 ),
@@ -206,34 +219,56 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
               SizedBox(height: h * 0.02),
 
-              // Line 1 of Terms
+// Line 1 of Terms
               Text(
                 "By signing up or logging in, I accept the app's",
-                style: getTextStyle(color: Colors.black, fontSize: w * 0.035),
+                style: getTextStyle(
+                  color: Colors.black,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500, // Medium
+                ),
                 textAlign: TextAlign.center,
               ),
 
-              // Space between the lines
               SizedBox(height: h * 0.01),
 
-              // Line 2 of Terms
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
-                  style: getTextStyle(color: Colors.black, fontSize: w * 0.035),
+                  style: getTextStyle(
+                    color: Colors.black,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
                   children: [
                     TextSpan(
                       text: "Terms of Service",
-                      style: getTextStyle(color: Colors.green),
+                      style: getTextStyle(
+                        color: Colors.green,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                    const TextSpan(text: " and "),
+                    TextSpan(
+                      text: " and ",
+                      style: getTextStyle(
+                        color: Colors.black,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                     TextSpan(
                       text: "Privacy Policy",
-                      style: getTextStyle(color: Colors.green),
+                      style: getTextStyle(
+                        color: Colors.green,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
               ),
+
 
               SizedBox(height: h * 0.05),
             ],

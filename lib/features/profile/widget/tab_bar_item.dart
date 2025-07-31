@@ -158,7 +158,7 @@ class TabBarItem extends StatelessWidget {
                       style: getTextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color:AppColors.greenbutton,
+                        color: Color(0xff27272A),
                       ),
                     ),
                   ),

@@ -10,10 +10,9 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-     
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      initialRoute: AppRoute.splash,
+      initialRoute: AppRoute.splashoScreen ,
       getPages: AppPages.routes,
       theme: ThemeData(primarySwatch: Colors.green),
       builder: (_, child) {
