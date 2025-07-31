@@ -6,7 +6,6 @@ import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'package:michaelcurranmc/features/profile/widget/friends_customcard.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workoutcontroller.dart';
 
-
 class Historylist extends StatelessWidget {
   const Historylist({super.key});
 
@@ -44,7 +43,7 @@ class Historylist extends StatelessWidget {
                 child: FriendsCustomcard(
                   subtitle: "Duration: 60 min ",
                   width: double.infinity,
-                
+
                   icon: IconPath.vector,
                   value: '125',
                   title: 'Sunday, May 27, 2024',

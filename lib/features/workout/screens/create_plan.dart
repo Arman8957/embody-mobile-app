@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: deprecated_member_use, library_private_types_in_public_api
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -15,7 +15,7 @@ class CreatePlan extends StatefulWidget {
 }
 
 class _CreatePlanState extends State<CreatePlan> {
-  final Workoutcontroller workoutcontroller =Get.put(Workoutcontroller());
+  final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
 
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
@@ -53,9 +53,7 @@ class _CreatePlanState extends State<CreatePlan> {
                 itemBuilder: (context, index) {
                   return Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: WorkflowCard(
-                     
-                    ),
+                    child: WorkflowCard(),
                   );
                 },
               ),
@@ -72,7 +70,7 @@ class _CreatePlanState extends State<CreatePlan> {
     leading: IconButton(
       icon: Icon(Icons.close, color: AppColors.textPrimary),
       onPressed: () {
-        Get.back(); 
+        Get.back();
       },
     ),
     title: Text(
@@ -93,19 +91,19 @@ class _CreatePlanState extends State<CreatePlan> {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
-        child: TextButton(
-          onPressed: () {
-        workoutcontroller.showPlanSummery(context);
-          },
-          child: Text(
-            'Save plan',
-            style: getTextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
+          child: TextButton(
+            onPressed: () {
+              workoutcontroller.showPlanSummery(context);
+            },
+            child: Text(
+              'Save plan',
+              style: getTextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
             ),
           ),
-        ),
         ),
       ),
     ],
