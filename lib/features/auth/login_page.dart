@@ -24,7 +24,7 @@ class LoginPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: Alignment.topLeft,
                 child: IconButton(
                   icon: Icon(Icons.arrow_back, size: w * 0.07),
                   onPressed: () => Get.back(),

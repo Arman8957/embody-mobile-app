@@ -70,7 +70,7 @@ class SplashContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/icons/Title.png',
+      'assets/icons/title.png',
       height: 150,
       width: 150,
       fit: BoxFit.contain,
