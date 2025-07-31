@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/common/widgets/coustom_app_bar.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workoutcontroller.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_plan.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_restday.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
@@ -16,6 +17,7 @@ class Workout_page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -101,6 +103,8 @@ class Workout_page extends StatelessWidget {
 }
 
 Widget _CalendarHeaderWidget(BuildContext context) {
+
+    final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
   return Container(
     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     decoration: BoxDecoration(
@@ -199,7 +203,7 @@ Widget _CalendarHeaderWidget(BuildContext context) {
                   PopupMenuItem(
                     child: InkWell(
                       onTap: (){
-                        Get.to(CreateRestday());
+                    workoutcontroller.showRestDayDialog(context);
                       },
                       child: Container(
                         width: double.infinity,

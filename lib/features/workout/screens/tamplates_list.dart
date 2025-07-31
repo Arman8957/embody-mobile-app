@@ -54,8 +54,14 @@ class Tamplateslist extends StatelessWidget {
               itemCount: workoutcontroller.workouts.length,
               itemBuilder: (context, index) =>
                   BodyStrengthCard(
+
+
+
+                    
+                    
                     onStartNow: (){
                       Get.to(CreateWorkout());
+
                     },
                     onAddToPlan: () {
                      workoutcontroller.showSavePlanDialog(context);

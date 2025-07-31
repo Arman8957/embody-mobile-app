@@ -1,3 +1,5 @@
+// ignore_for_file: library_private_types_in_public_api
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -9,7 +11,6 @@ class SavePlanDialog extends StatefulWidget {
 }
 
 class _SavePlanDialogState extends State<SavePlanDialog> {
-  bool _addForEveryday = true;
   final _dateController = TextEditingController(text: '24 June 025');
 
   @override
@@ -99,7 +100,7 @@ class _SavePlanDialogState extends State<SavePlanDialog> {
             child: ElevatedButton(
               onPressed: () {
                 Navigator.pop(context);
-                print('Plan saved');
+          
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Color(0xFFE44D26),

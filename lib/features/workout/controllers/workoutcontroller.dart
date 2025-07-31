@@ -1,11 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
+import 'package:get/route_manager.dart';
+import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/screens/restday.dart';
 import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
 import 'package:michaelcurranmc/features/workout/widgets/saveplan_dialog.dart';
 import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 
 class Workoutcontroller extends GetxController{
+    // Observable list of selected exercises
+  RxList<String> selectedExercises = <String>[].obs;
+  
+  // Observable search query
+  RxString searchQuery = ''.obs;
+
       bool isplan = false;
+      // Mapping of muscle groups to exercises
+  final Map<String, List<String>> muscleGroups = {
+    'Chest (Pectorals)': [
+      'Barbell Bench Press',
+      'Close-Grip Barbell Bench Press',
+      'Dumbbell Bench Press',
+      'Dumbbell Flyes',
+      'Dumbbell Pullover',
+    ],
+    // Add more muscle groups if needed
+  };
   final List<Map<String, dynamic>> workouts = [
     {
       'title': 'Full Body Strength',
@@ -89,9 +110,151 @@ void showSavePlanDialog(BuildContext context) {
 }
 
 
+  // Method to toggle selection of an exercise
+  void toggleSelection(String exercise) {
+    if (selectedExercises.contains(exercise)) {
+      selectedExercises.remove(exercise);
+    } else {
+      selectedExercises.add(exercise);
+    }
+  }
+
+  // Method to filter exercises based on search query
+  Map<String, List<String>> get filteredExercises {
+    return muscleGroups.map((group, exercises) {
+      final filtered = exercises
+          .where((ex) => ex.toLowerCase().contains(searchQuery.value.toLowerCase()))
+          .toList();
+      return MapEntry(group, filtered);
+    });
+  }
+
+  // Method to update search query
+  void updateSearchQuery(String query) {
+    searchQuery.value = query;
+  }
 
 
 
+
+  void showRestDayDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: AppColors.primaryBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                    const Text(
+                      '24 June 025',
+                      style: TextStyle(
+                        fontSize: 18.0,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                       Get.to(Restday());
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.black, // Background color
+                        foregroundColor: Colors.white, // Text color
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      ),
+                      child: const Text('Save Rest Day'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20.0),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Date',
+                    style: TextStyle(
+                      fontSize: 16.0,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8.0),
+                TextFormField(
+                  readOnly: true, // Make it read-only as it's a date picker
+                  initialValue: '24 June 025', // Initial date from the image
+                  decoration: InputDecoration(
+                    suffixIcon: const Icon(Icons.calendar_today),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+                  ),
+                  onTap: () async {
+                   
+                    DateTime? pickedDate = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2101),
+                    );
+                    if (pickedDate != null) {
+                      // Update the text field with the selected date
+                    }
+                    
+                  },
+                ),
+                const SizedBox(height: 20.0),
+                Row(
+                  children: [
+                    Checkbox(
+                      value: false, // You'll manage this state
+                      onChanged: (bool? newValue) {
+                        // Handle checkbox state change
+                      },
+                    ),
+                    Text(
+                      'Description (Optional)',
+                      style: TextStyle(
+                        fontSize: 16.0,
+                        color: Colors.grey[700],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8.0),
+                TextFormField(
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    hintText: 'e. g., Morning Run, Gym Session',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    contentPadding: const EdgeInsets.all(12.0),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
 
 

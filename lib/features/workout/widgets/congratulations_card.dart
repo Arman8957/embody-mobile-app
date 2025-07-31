@@ -1,5 +1,9 @@
+// ignore_for_file: library_private_types_in_public_api, deprecated_member_use
+
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:lottie/lottie.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workoutcontroller.dart';
 
 
@@ -14,7 +18,7 @@ class _CongratulationsDialogState extends State<CongratulationsDialog>
     with TickerProviderStateMixin {
       final Workoutcontroller workoutcontroller =Get.put(Workoutcontroller());
   late AnimationController _controller;
-  late Animation<double> _scale, _trophy, _fade;
+  late Animation<double> _scale, _fade;
 
   @override
   void initState() {
@@ -24,12 +28,6 @@ class _CongratulationsDialogState extends State<CongratulationsDialog>
       vsync: this,
     );
     _scale = CurvedAnimation(parent: _controller, curve: Curves.elasticOut);
-    _trophy = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Interval(0.2, 0.7, curve: Curves.bounceOut),
-      ),
-    );
     _fade = CurvedAnimation(parent: _controller, curve: Interval(0.5, 1));
     _controller.forward();
   }
@@ -65,14 +63,14 @@ class _CongratulationsDialogState extends State<CongratulationsDialog>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ScaleTransition(
-                  scale: _trophy,
-                  child: Icon(
-                    Icons.emoji_events,
-                    size: 80,
-                    color: Color(0xFFEF4444),
-                  ),
-                ),
+                // Add Lottie animation inside the column
+            Lottie.asset(
+              'assets/icons/congratulations.json', // Path to your Lottie file
+              width: 200,  // Customize size
+              height: 100, // Customize size
+              fit: BoxFit.cover, // Fit the animation within bounds
+            ),
+                SvgPicture.asset('assets/icons/congratulation.svg', height: 64, width: 64),
                 SizedBox(height: 24),
                 FadeTransition(
                   opacity: _fade,
