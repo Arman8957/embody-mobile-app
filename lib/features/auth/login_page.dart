@@ -150,7 +150,7 @@ class LoginPage extends StatelessWidget {
                   GestureDetector(
                     onTap: () => Get.toNamed('/signup'),
                     child: Text(
-                      "Join Now",
+                      "Join Here Now",
                       style: TextStyle(
                         color: Color(0xFF57C773),
                         fontWeight: FontWeight.w600,
