@@ -16,7 +16,7 @@ class IconPath {
   static const String afterlike = 'assets/icons/afterlike.png';
   static const String delete = 'assets/icons/delete.svg';
   static const String key = 'assets/icons/keys.svg';
-  static const String usersetting = 'assets/icons/usersettings.svg';
+  static const String usersetting = 'assets/icons/usersetting.svg';
   static const String chat = 'assets/icons/chat.svg';
   static const String heart = 'assets/icons/heart.svg';
   static const String share1 = 'assets/icons/share.svg';

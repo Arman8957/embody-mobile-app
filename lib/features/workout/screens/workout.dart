@@ -20,7 +20,7 @@ class Workout_page extends StatelessWidget {
       length: 3,
       child: Scaffold(
         backgroundColor: AppColors.primaryBackground,
-        appBar: CoustomAppbar(title: "Workoutsdsdsds"),
+        appBar: CoustomAppbar(title: "Workout"),
 
         body: SingleChildScrollView(
           child: Column(
