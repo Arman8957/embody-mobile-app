@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/route_manager.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/screens/addplan.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/dropdown_card.dart';
 
@@ -117,31 +118,34 @@ class DueTask extends StatelessWidget {
         // Add Plan Button
         Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 5,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            padding: EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Icon(Icons.add, color: AppColors.textPrimary, size: 20),
-                SizedBox(width: 8),
-                Text(
-                  'Add Plan',
-                  style: getTextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+          child: InkWell(
+            onTap: () => Get.to(AddPlanScreen()),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 5,
+                    offset: Offset(0, 2),
                   ),
-                ),
-              ],
+                ],
+              ),
+              padding: EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.add, color: AppColors.textPrimary, size: 20),
+                  SizedBox(width: 8),
+                  Text(
+                    'Add Plan',
+                    style: getTextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
