@@ -106,7 +106,7 @@ class LoginPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: Text("Login", style: TextStyle(fontSize: w * 0.045)),
+                child: Text("Login", style: TextStyle(fontSize: w * 0.045,color: Color(0xFFFFFFFF))),
               ),
 
               SizedBox(height: h * 0.025),
@@ -138,7 +138,7 @@ class LoginPage extends StatelessWidget {
                       height: h * 0.03,
                     ),
                     SizedBox(width: w * 0.02),
-                    Text("Continue with Google"),
+                    Text("Continue with Google",style: TextStyle(color: Color(0xFF09140B)),),
                   ],
                 ),
               ),
