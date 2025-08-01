@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart'; // Import GetX
-import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart'; // Import your BottomNavbar
+import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart';
+import 'package:permission_handler/permission_handler.dart'; // Import your BottomNavbar
 
 class FinalPage extends StatelessWidget {
   const FinalPage({super.key});
@@ -8,6 +9,7 @@ class FinalPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -21,26 +23,27 @@ class FinalPage extends StatelessWidget {
                   children: [
                     // Green Circle with Lightning Bolt Icon
                     Container(
-                      width: 120,
-                      height: 120,
+                      width: 112,
+                      height: 112,
                       decoration: BoxDecoration(
                         color: Colors.green.shade100, // Light green background
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.flash_on, // Lightning bolt icon
-                        color: Colors.green.shade600, // Darker green icon
-                        size: 60,
+                      child: Image.asset('assets/images/youallset.png',
+                      width: 112,
+                      height: 112,
+                      fit: BoxFit.contain,
                       ),
                     ),
                     const SizedBox(height: 32),
                     // "You're All Set!" Title
-                    const Text(
+                    Text(
                       "You're All Set!",
                       style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
+                        fontFamily: 'Manrope',
+                        fontWeight: FontWeight.bold, // or FontWeight.w700 if using weights
+                        fontSize: 24,
+                        color: Color(0xFF18181B),
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -49,10 +52,12 @@ class FinalPage extends StatelessWidget {
                     Stack(
                       alignment: Alignment.center,
                       children: [
-                        const Text(
+                        Text(
                           "Your personalized gym experience is ready. Enable notifications to stay on track.",
                           style: TextStyle(
-                            fontSize: 16,
+                            fontFamily: 'Manrope',
+                            fontWeight: FontWeight.w500, // Medium weight
+                            fontSize: 14,
                             color: Colors.grey,
                           ),
                           textAlign: TextAlign.center,
@@ -78,33 +83,50 @@ class FinalPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 32),
                     // "Select 'Allow' to receive notifications..." Text
-                    const Text(
+                    Text(
                       "Select \"Allow\" to receive notifications. You'll get all the latest on:",
                       style: TextStyle(
-                        fontSize: 16,
+                        fontFamily: 'Manrope',
+                        fontWeight: FontWeight.w500, // Medium weight
+                        fontSize: 14,
                         color: Colors.black,
                       ),
                     ),
                     const SizedBox(height: 16),
                     // Bullet Points
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             "• Your monthly stats",
-                            style: TextStyle(fontSize: 16, color: Colors.black),
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontWeight: FontWeight.w500, // Medium
+                              fontSize: 14,
+                              color: Colors.black,
+                            ),
                           ),
                           SizedBox(height: 8),
                           Text(
                             "• New feature updates",
-                            style: TextStyle(fontSize: 16, color: Colors.black),
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                              color: Colors.black,
+                            ),
                           ),
                           SizedBox(height: 8),
                           Text(
                             "• Stories from the community",
-                            style: TextStyle(fontSize: 16, color: Colors.black),
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                              color: Colors.black,
+                            ),
                           ),
                         ],
                       ),
@@ -116,27 +138,44 @@ class FinalPage extends StatelessWidget {
               Column(
                 children: [
                   // Allow Notifications Button
+
+
+                  // - - - - - Firebase Account Needed For Notification Push - - - - - - //
+
+
                   SizedBox(
-                    width: double.infinity,
+                    width: 343,
+                    height: 40,
                     child: ElevatedButton(
-                      onPressed: () {
-                        // Handle allow notifications logic
-                        print("Allow Notifications tapped!");
-                        // You might want to navigate to the app after this, or just close a dialog/permission request
+                      onPressed: () async {
+                        final status = await Permission.notification.request();
+
+                        if (status.isGranted) {
+                          print("Notification permission granted!");
+                          // You can proceed with enabling notifications in your app
+                        } else if (status.isDenied) {
+                          print("Notification permission denied.");
+                          // Optionally show a message or prompt user again
+                        } else if (status.isPermanentlyDenied) {
+                          print("Permission permanently denied, opening app settings.");
+                          // Open app settings so user can enable manually
+                          await openAppSettings();
+                        }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green.shade600, // Green background
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        backgroundColor: const Color(0xFF57C773), // Hex color #57C773
+                        padding: EdgeInsets.zero,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12), // Rounded corners
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       child: const Text(
                         "Allow Notifications",
                         style: TextStyle(
-                          fontSize: 18,
-                          color: Colors.white,
+                          fontFamily: 'Manrope',
                           fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -144,27 +183,27 @@ class FinalPage extends StatelessWidget {
                   const SizedBox(height: 16),
                   // Go to App Button
                   SizedBox(
-                    width: double.infinity,
+                    width: 343,
+                    height: 40,
                     child: OutlinedButton(
                       onPressed: () {
-                        // Navigate to BottomNavbar and clear all previous routes
-                        // This is commonly done when the user completes an onboarding flow
                         Get.offAll(() => BottomNavbar());
                         print("Go to App tapped! Navigating to BottomNavbar.");
                       },
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        side: BorderSide(color: Colors.grey.shade300, width: 2), // Grey border
+                        padding: EdgeInsets.zero, // Remove extra padding, fixed height
+                        side: BorderSide(color: Colors.grey.shade300, width: 2),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12), // Rounded corners
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       child: const Text(
                         "Go to App",
                         style: TextStyle(
-                          fontSize: 18,
-                          color: Colors.black,
+                          fontFamily: 'Manrope',
                           fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Colors.black,
                         ),
                       ),
                     ),
