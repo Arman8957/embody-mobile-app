@@ -146,11 +146,11 @@ class LoginPage extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("Don’t have an account? "),
+                  Text("Don’t have an account?"),
                   GestureDetector(
                     onTap: () => Get.toNamed('/signup'),
                     child: Text(
-                      "Join Here Now",
+                      "Join Now",
                       style: TextStyle(
                         color: Color(0xFF57C773),
                         fontWeight: FontWeight.w600,
