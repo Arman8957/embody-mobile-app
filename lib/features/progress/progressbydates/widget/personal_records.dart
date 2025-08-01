@@ -27,7 +27,7 @@ class PersonalRecords extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          "Personal Records",
+          " Personal Records",
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 16,
