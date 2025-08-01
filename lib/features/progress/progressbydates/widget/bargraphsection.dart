@@ -59,7 +59,7 @@ class _BarGraphSectionState extends State<BarGraphSection> {
                 text: TextSpan(
                   children: [
                     TextSpan(
-                      text: '120hrs ',
+                      text: '120 hrs ',
                       style: TextStyle(
                         fontWeight: FontWeight.w700, // Bold
                         fontSize: 16,
@@ -122,8 +122,21 @@ class _BarGraphSectionState extends State<BarGraphSection> {
   }
 
   Widget _buildBarChart() {
-    return SizedBox(
-      height: 180,
+    return Container(
+      width: 319,
+      height: 224,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.75), // reduced vertical padding
+      decoration: BoxDecoration(
+        color: const Color(0xFFF6FCF8),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: BarChart(
         BarChartData(
           alignment: BarChartAlignment.spaceAround,
@@ -137,7 +150,7 @@ class _BarGraphSectionState extends State<BarGraphSection> {
           gridData: FlGridData(
             show: true,
             horizontalInterval: 1,
-            drawVerticalLine: false, // Disable vertical grid lines
+            drawVerticalLine: false,
             getDrawingHorizontalLine: (value) => FlLine(
               color: const Color(0xFFE0E0E0),
               strokeWidth: 1,
@@ -179,7 +192,15 @@ class _BarGraphSectionState extends State<BarGraphSection> {
               barRods: [
                 BarChartRodData(
                   toY: barValues[i],
-                  color: barColors[i],
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      barColors[i].withOpacity(0.3), // near bottom (whiter)
+                      barColors[i].withOpacity(0.6), // middle
+                      barColors[i].withOpacity(1.0), // top (darker)
+                    ],
+                  ),
                   width: 14,
                   borderRadius: BorderRadius.circular(4),
                 ),
