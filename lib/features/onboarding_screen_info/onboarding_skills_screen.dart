@@ -35,7 +35,6 @@ class _GoalSelectionScreenState extends State<GoalSelectionScreen> {
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
-    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -48,9 +47,8 @@ class _GoalSelectionScreenState extends State<GoalSelectionScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Step Progress Bar (3rd step active)
+              // Step Progress Bar (2nd step active)
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(4, (index) {
                   return Expanded(
                     child: Container(
@@ -64,22 +62,29 @@ class _GoalSelectionScreenState extends State<GoalSelectionScreen> {
                   );
                 }),
               ),
-              SizedBox(height: h * 0.04),
+              SizedBox(height: h * 0.089),
 
               Text(
                 "What's Your Goal?",
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Manrope',
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 "Choose all goals that match your fitness journey.",
-                style: textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'Manrope',
+                  color: Color(0xFF3F3F46),
+                ),
               ),
               const SizedBox(height: 24),
 
-              // Goal Options (multi-select, no icon)
+              // Goal Options (multi-select)
               Expanded(
                 child: ListView.builder(
                   itemCount: goals.length,
@@ -98,25 +103,24 @@ class _GoalSelectionScreenState extends State<GoalSelectionScreen> {
                         });
                       },
                       child: Container(
-                        margin: const EdgeInsets.only(bottom: 18),
-                        padding: const EdgeInsets.all(16),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: const Color(0xFFF9FAFB),
                           border: Border.all(
-                            color: isSelected
-                                ? Colors.green
-                                : Colors.grey.shade300,
-                            width: isSelected ? 2 : 1,
+                            color: const Color(0xFF57C773),
+                            width: 1,
                           ),
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: isSelected
                               ? [
-                                  BoxShadow(
-                                    color: Colors.green.withOpacity(0.2),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
+                            BoxShadow(
+                              color:
+                              const Color(0xFF57C773).withOpacity(0.2),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
                               : [],
                         ),
                         child: Column(
@@ -124,15 +128,23 @@ class _GoalSelectionScreenState extends State<GoalSelectionScreen> {
                           children: [
                             Text(
                               goal['title']!,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Manrope',
+                                color: isSelected ? Colors.green : Colors.black,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 4),
                             Text(
                               goal['subtitle']!,
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: Colors.grey[600],
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: 'Manrope',
+                                color: isSelected
+                                    ? Colors.green
+                                    : Colors.grey[600],
                               ),
                             ),
                           ],
@@ -144,41 +156,59 @@ class _GoalSelectionScreenState extends State<GoalSelectionScreen> {
               ),
 
               // Continue Button
-              ElevatedButton(
-                onPressed: selectedIndexes.isNotEmpty
-                    ? () => Get.to(() => const ExperienceLevelScreen())
-                    : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: selectedIndexes.isNotEmpty
-                      ? Colors.green
-                      : Colors.grey,
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  minimumSize: const Size.fromHeight(50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              SizedBox(
+                width: 343,
+                height: 40,
+                child: ElevatedButton(
+                  onPressed: selectedIndexes.isNotEmpty
+                      ? () => Get.to(() => const ExperienceLevelScreen())
+                      : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: selectedIndexes.isNotEmpty
+                        ? const Color(0xFF57C773)
+                        : Colors.grey,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                ),
-                child: Text(
-                  "Continue",
-                  style: textTheme.titleMedium?.copyWith(color: Colors.white),
+                  child: const Text(
+                    "Continue",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Manrope',
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
 
               // Skip Button
-              OutlinedButton(
-                onPressed: () {
-                  Get.to(() => const ExperienceLevelScreen());
-                },
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  minimumSize: const Size.fromHeight(50),
-                  side: BorderSide(color: Colors.grey.shade400),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              SizedBox(
+                width: 343,
+                height: 40,
+                child: OutlinedButton(
+                  onPressed: () {
+                    Get.to(() => const ExperienceLevelScreen());
+                  },
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: const Color(0xFFF9FAFB),
+                    side: const BorderSide(color: Color(0xFFE5E7EB)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    "Skip",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Manrope',
+                      color: Colors.black,
+                    ),
                   ),
                 ),
-                child: Text("Skip", style: textTheme.titleMedium),
               ),
             ],
           ),

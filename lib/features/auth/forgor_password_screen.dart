@@ -29,10 +29,7 @@ class ForgotPasswordScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: w * 0.06,
-            vertical: h * 0.03,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: w * 0.06, vertical: h * 0.03),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -44,53 +41,76 @@ class ForgotPasswordScreen extends StatelessWidget {
               Text(
                 "Forgot Password?",
                 style: TextStyle(
-                  fontSize: w * 0.06,
+                  fontFamily: 'Manrope',
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
+                  color: Colors.black,
                 ),
               ),
               SizedBox(height: h * 0.01),
               Text(
                 "Please enter your email",
-                style: TextStyle(fontSize: w * 0.04, color: Colors.black54),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black54,
+                ),
               ),
               SizedBox(height: h * 0.04),
               Text(
                 "Email",
                 style: TextStyle(
-                  fontSize: w * 0.045,
+                  fontFamily: 'Manrope',
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
+                  color: Colors.black,
                 ),
               ),
               SizedBox(height: h * 0.01),
-              TextField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  hintText: 'your.email@example.com',
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 15,
-                    vertical: 18,
+              Container(
+                width: 343,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Color(0xFFD2D6DB)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: TextField(
+                  controller: emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  decoration: InputDecoration(
+                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    hintText: 'your.email@example.com',
+                    border: InputBorder.none,
                   ),
                 ),
               ),
               SizedBox(height: h * 0.04),
               SizedBox(
-                width: double.infinity,
-                height: h * 0.065,
+                width: 343,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: navigateToOtp,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF57C773),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   child: Text(
                     "Continue",
-                    style: TextStyle(fontSize: w * 0.045, color: Colors.white),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),

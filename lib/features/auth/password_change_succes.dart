@@ -20,7 +20,8 @@ class SuccessScreen extends StatelessWidget {
               Text(
                 "Password Changed!",
                 style: TextStyle(
-                  fontSize: w * 0.06,
+                  fontFamily: 'Manrope',
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -28,23 +29,33 @@ class SuccessScreen extends StatelessWidget {
               Text(
                 "Your password has been changed successfully.",
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: w * 0.04, color: Colors.black54),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black54,
+                ),
               ),
               SizedBox(height: h * 0.05),
               SizedBox(
-                width: double.infinity,
-                height: h * 0.065,
+                width: 343,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: () => Get.offAllNamed('/login'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF57C773),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: Text(
+                  child: const Text(
                     "Back to login",
-                    style: TextStyle(fontSize: w * 0.045, color: Colors.white),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),

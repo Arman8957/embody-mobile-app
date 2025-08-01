@@ -46,6 +46,7 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
                   bool isActive = index <= 2;
                   return Expanded(
                     child: Container(
+
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       height: 4,
                       decoration: BoxDecoration(

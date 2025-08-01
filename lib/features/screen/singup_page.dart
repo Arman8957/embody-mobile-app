@@ -57,6 +57,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
+        backgroundColor: const Color(0xFFF6FCF8), // Set background color here
         title: const Text("Error"),
         content: Text(message),
         actions: [
@@ -69,6 +70,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     );
   }
 
+
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
@@ -79,10 +81,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 4.0), // Move it slightly left (you can try 0.0 or even negative if needed)
-          child: const BackButton(color: Colors.black),
-        ),
+        leading: const BackButton(color: Colors.black),
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: w * 0.06),
@@ -91,28 +90,27 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             children: [
               SizedBox(height: h * 0.02),
               Center(
-                child: Image.asset('assets/icons/logo1.png', height: h * 0.08),
+                child: Image.asset('assets/icons/logo1.png', width: 56, height: 56),
               ),
               SizedBox(height: h * 0.015),
               Text(
                 "Create An Account",
                 style: getTextStyle(
-                  fontSize: w * 0.07,
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               SizedBox(height: h * 0.03),
 
-              _buildTextField("Email", _emailController, false, w),
+              _buildTextField("Email", _emailController, false),
               SizedBox(height: h * 0.02),
 
               _buildPasswordField(
                 "Password",
                 _passwordController,
                 _obscurePassword,
-                () => setState(() => _obscurePassword = !_obscurePassword),
+                    () => setState(() => _obscurePassword = !_obscurePassword),
                 _checkStrength,
-                w,
               ),
               SizedBox(height: h * 0.01),
 
@@ -123,10 +121,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     "Strong",
                     style: getTextStyle(
                       color: const Color(0xFF57C773),
-                      fontSize: w * 0.035,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  SizedBox(width: w * 0.4, child: _buildStrengthBox()),
+                  SizedBox(width: 140, child: _buildStrengthBox()),
                 ],
               ),
 
@@ -136,9 +135,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 "Confirm Password",
                 _confirmController,
                 _obscureConfirm,
-                () => setState(() => _obscureConfirm = !_obscureConfirm),
+                    () => setState(() => _obscureConfirm = !_obscureConfirm),
                 null,
-                w,
               ),
               SizedBox(height: h * 0.03),
 
@@ -146,7 +144,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 onPressed: _validateAndGoToOTP,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF57C773),
-                  minimumSize: Size(double.infinity, h * 0.065),
+                  minimumSize: const Size(343, 48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -154,7 +152,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 child: Text(
                   "Register",
                   style: getTextStyle(
-                    fontSize: w * 0.045,
+                    fontSize: 16,
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                   ),
@@ -179,12 +177,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 icon: Image.asset('assets/icons/google_icon.png', height: 24),
                 label: Text(
                   "Continue with Google",
-                  style: getTextStyle(fontSize: w * 0.040),
+                  style: getTextStyle(fontSize: 14),
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.black,
                   side: const BorderSide(color: Color(0xFF57C773)),
-                  minimumSize: Size(double.infinity, h * 0.065),
+                  minimumSize: const Size(343, 48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -193,45 +191,46 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
               SizedBox(height: h * 0.05),
 
-              // "Already have account" Text
               RichText(
                 text: TextSpan(
                   text: "Already have an account? ",
-                  style: getTextStyle(color: Colors.black, fontSize: w * 0.04),
+                  style: getTextStyle(
+                    color: Colors.black,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                   children: [
                     TextSpan(
                       text: "Sign In",
                       style: getTextStyle(
                         color: Colors.green,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
                       ),
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (_) => const LoginPage()),
+                            MaterialPageRoute(
+                                builder: (_) => const LoginPage()),
                           );
                         },
                     ),
                   ],
                 ),
               ),
+              SizedBox(height: h * 0.03),
 
-              SizedBox(height: h * 0.02),
-
-// Line 1 of Terms
               Text(
-                "By signing up or logging in, I accept the app's",
+                "By signing up or logging in, I accept the app’s",
                 style: getTextStyle(
-                  color: Colors.black,
                   fontSize: 12,
-                  fontWeight: FontWeight.w500, // Medium
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
                 ),
                 textAlign: TextAlign.center,
               ),
-
-              SizedBox(height: h * 0.01),
-
+              SizedBox(height: h * 0.015),
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
@@ -249,14 +248,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    TextSpan(
-                      text: " and ",
-                      style: getTextStyle(
-                        color: Colors.black,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    TextSpan(text: " and "),
                     TextSpan(
                       text: "Privacy Policy",
                       style: getTextStyle(
@@ -268,8 +260,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   ],
                 ),
               ),
-
-
               SizedBox(height: h * 0.05),
             ],
           ),
@@ -279,46 +269,70 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   Widget _buildTextField(
-    String label,
-    TextEditingController controller,
-    bool obscure,
-    double w,
-  ) {
-    return TextField(
-      controller: controller,
-      obscureText: obscure,
-      style: getTextStyle(),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: getTextStyle(),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      String label,
+      TextEditingController controller,
+      bool obscure,
+      ) {
+    return SizedBox(
+      width: 343,
+      height: 48,
+      child: TextField(
+        controller: controller,
+        obscureText: obscure,
+        style: getTextStyle(),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: getTextStyle(fontSize: 14),
+          filled: true,
+          fillColor: Colors.white,
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF9DA4AE), width: 1),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF9DA4AE), width: 1),
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildPasswordField(
-    String label,
-    TextEditingController controller,
-    bool obscure,
-    VoidCallback toggle,
-    Function(String)? onChanged,
-    double w,
-  ) {
-    return TextField(
-      controller: controller,
-      obscureText: obscure,
-      onChanged: onChanged,
-      style: getTextStyle(),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: getTextStyle(),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        suffixIcon: IconButton(
-          icon: Icon(
-            obscure ? Icons.visibility_off : Icons.visibility,
-            color: Colors.grey,
+      String label,
+      TextEditingController controller,
+      bool obscure,
+      VoidCallback toggle,
+      Function(String)? onChanged,
+      ) {
+    return SizedBox(
+      width: 343,
+      height: 48,
+      child: TextField(
+        controller: controller,
+        obscureText: obscure,
+        onChanged: onChanged,
+        style: getTextStyle(),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: getTextStyle(fontSize: 14),
+          filled: true,
+          fillColor: Colors.white,
+          suffixIcon: IconButton(
+            icon: Icon(
+              obscure ? Icons.visibility_off : Icons.visibility,
+              color: Colors.grey,
+            ),
+            onPressed: toggle,
           ),
-          onPressed: toggle,
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF9DA4AE), width: 1),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF9DA4AE), width: 1),
+          ),
         ),
       ),
     );
