@@ -6,6 +6,8 @@ class BasicInfoScreen extends StatelessWidget {
   BasicInfoScreen({super.key});
   final controller = Get.put(BasicInfoController());
 
+  static const Color pickerBgColor = Color(0xFFF6FCF8);
+
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
@@ -21,8 +23,7 @@ class BasicInfoScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(height: h * 0.02),
-
-                // Step Indicator (Only 1st step active)
+                // Step Indicator
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: List.generate(4, (index) {
@@ -39,15 +40,25 @@ class BasicInfoScreen extends StatelessWidget {
                   }),
                 ),
 
-                SizedBox(height: h * 0.03),
+                SizedBox(height: h * 0.045),
                 const Text(
-                  "Welcome to Embody!",
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  "Tell Us Who You Are",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Manrope',
+                    color: Color(0xFF18181B),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
                   "Tell us about yourself to personalize your journey.",
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: 'Manrope',
+                    color: Colors.grey,
+                  ),
                 ),
                 SizedBox(height: h * 0.03),
 
@@ -68,6 +79,19 @@ class BasicInfoScreen extends StatelessWidget {
                       initialDate: DateTime(2000),
                       firstDate: DateTime(1900),
                       lastDate: DateTime.now(),
+                      builder: (context, child) {
+                        return Theme(
+                          data: Theme.of(context).copyWith(
+                            colorScheme: ColorScheme.light(
+                              primary: const Color(0xFF57C773), // header background color
+                              onPrimary: Colors.white, // header text color
+                              onSurface: Colors.black, // body text color
+                            ),
+                            dialogBackgroundColor: pickerBgColor, // background color
+                          ),
+                          child: child!,
+                        );
+                      },
                     );
                     if (picked != null) controller.updateDate(picked);
                   },
@@ -80,35 +104,38 @@ class BasicInfoScreen extends StatelessWidget {
                   icon: Icons.person,
                   onTap: () async {
                     String? result = await showModalBottomSheet<String>(
+                      backgroundColor: pickerBgColor,
                       context: context,
-                      builder: (context) => ListView(
-                        shrinkWrap: true,
-                        children:
-                            [
-                              "Male",
-                              "Female",
-                              "Other",
-                              "Prefer not to say",
-                            ].map((e) {
-                              return ListTile(
-                                title: Text(e),
-                                onTap: () => Navigator.pop(context, e),
-                              );
-                            }).toList(),
+                      builder: (context) => Container(
+                        color: pickerBgColor,
+                        child: ListView(
+                          shrinkWrap: true,
+                          children: [
+                            "Male",
+                            "Female",
+                            "Other",
+                            "Prefer not to say",
+                          ].map((e) {
+                            return ListTile(
+                              title: Text(e),
+                              onTap: () => Navigator.pop(context, e),
+                            );
+                          }).toList(),
+                        ),
                       ),
                     );
                     if (result != null) controller.updateGender(result);
                   },
                 ),
 
-                SizedBox(height: h * 0.025),
+                SizedBox(height: h * 0.020),
                 _buildLabel("Height"),
                 Row(
                   children: [
                     Expanded(
                       child: _buildTextField("Feet", controller.feetController),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildTextField("Inch", controller.inchController),
                     ),
@@ -118,10 +145,11 @@ class BasicInfoScreen extends StatelessWidget {
                 SizedBox(height: h * 0.025),
                 _buildLabel("Weight"),
                 Container(
-                  height: 50,
+                  height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade400),
+                    color: Colors.white,
+                    border: Border.all(color: const Color(0xFFD2D6DB)),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
@@ -137,62 +165,85 @@ class BasicInfoScreen extends StatelessWidget {
                           onChanged: (_) => controller.update(),
                         ),
                       ),
+                      const SizedBox(width: 4),
                       const Text(
                         "KG",
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Manrope',
+                        ),
                       ),
+                      const SizedBox(width: 4),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           GestureDetector(
                             onTap: controller.incrementWeight,
-                            child: const Icon(Icons.arrow_drop_up),
+                            child: const Icon(Icons.arrow_drop_up, size: 18),
                           ),
                           GestureDetector(
                             onTap: controller.decrementWeight,
-                            child: const Icon(Icons.arrow_drop_down),
+                            child: const Icon(Icons.arrow_drop_down, size: 18),
                           ),
                         ],
                       ),
                     ],
                   ),
                 ),
-
                 SizedBox(height: h * 0.04),
                 Row(
                   children: [
-                    Expanded(
+                    SizedBox(
+                      width: 163.5,
+                      height: 40,
                       child: OutlinedButton(
                         onPressed: controller.goToGoalScreen,
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          side: BorderSide(color: Colors.grey.shade400),
+                          backgroundColor: const Color(0xFFF9FAFB),
+                          side: const BorderSide(color: Color(0xFFE5E7EB)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         child: const Text(
                           "Skip",
-                          style: TextStyle(fontSize: 16),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Manrope',
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF18181B),
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 16),
-                    Expanded(
+                    SizedBox(
+                      width: 163.5,
+                      height: 40,
                       child: ElevatedButton(
                         onPressed: controller.isFormValid
                             ? controller.goToGoalScreen
                             : () {
-                                Get.snackbar(
-                                  "Incomplete",
-                                  "Please fill all fields",
-                                  backgroundColor: Colors.red.shade100,
-                                );
-                              },
+                          Get.snackbar(
+                            "Incomplete",
+                            "Please fill all fields",
+                            backgroundColor: Colors.red.shade100,
+                          );
+                        },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          backgroundColor: const Color(0xFF57C773),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         child: const Text(
                           "Next",
-                          style: TextStyle(fontSize: 16, color: Colors.white),
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.white,
+                            fontFamily: 'Manrope',
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -209,17 +260,27 @@ class BasicInfoScreen extends StatelessWidget {
   }
 
   Widget _buildTextField(String hint, TextEditingController controller) {
-    return TextField(
-      controller: controller,
-      decoration: InputDecoration(
-        hintText: hint,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
+    return SizedBox(
+      height: 48,
+      child: TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(fontFamily: 'Manrope'),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 14,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Color(0xFFD2D6DB)),
+          ),
+          enabledBorder: const OutlineInputBorder(
+            borderSide: BorderSide(color: Color(0xFFD2D6DB)),
+          ),
         ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        onChanged: (_) => Get.find<BasicInfoController>().update(),
       ),
-      onChanged: (_) => Get.find<BasicInfoController>().update(),
     );
   }
 
@@ -231,16 +292,17 @@ class BasicInfoScreen extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 50,
+        height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade400),
+          color: Colors.white,
+          border: Border.all(color: const Color(0xFFD2D6DB)),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(text, style: TextStyle(color: Colors.grey[700])),
+            Text(text, style: const TextStyle(fontFamily: 'Manrope')),
             Icon(icon, color: Colors.grey[600]),
           ],
         ),
@@ -251,7 +313,15 @@ class BasicInfoScreen extends StatelessWidget {
   Widget _buildLabel(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontFamily: 'Manrope',
+          fontWeight: FontWeight.w500,
+          fontSize: 14,
+          color: Color(0xFF18181B),
+        ),
+      ),
     );
   }
 }

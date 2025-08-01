@@ -7,78 +7,85 @@ class LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
-    final double w = size.width;
-    final double h = size.height;
-
-    // ✅ Login Page UI
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: w * 0.06,
-            vertical: h * 0.02,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Align(
+              const Align(
                 alignment: Alignment.topLeft,
-                child: IconButton(
-                  icon: Icon(Icons.arrow_back, size: w * 0.07),
-                  onPressed: () => Get.back(),
-                ),
+                child: BackButton(),
               ),
-              SizedBox(height: h * 0.02),
-              Image.asset('assets/icons/logo1.png', height: h * 0.09),
-              SizedBox(height: h * 0.03),
+              const SizedBox(height: 16),
+              Image.asset('assets/icons/logo1.png', height: size.height * 0.09),
+              const SizedBox(height: 24),
               Text(
                 "Log In to Embody",
-                style: TextStyle(
-                  fontSize: w * 0.06,
+                style: const TextStyle(
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
+                  fontFamily: 'Manrope',
                 ),
               ),
-              SizedBox(height: h * 0.035),
+              const SizedBox(height: 28),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text("Email", style: TextStyle(fontSize: w * 0.04)),
-              ),
-              SizedBox(height: h * 0.008),
-              TextField(
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  hintText: 'your.email@example.com',
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: w * 0.04,
-                    vertical: h * 0.018,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+                child: Text(
+                  "Email",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: 'Manrope',
                   ),
                 ),
               ),
-              SizedBox(height: h * 0.025),
+              const SizedBox(height: 6),
+              SizedBox(
+                width: 343,
+                height: 48,
+                child: TextField(
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    hintText: 'your.email@example.com',
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text("Password", style: TextStyle(fontSize: w * 0.04)),
-              ),
-              SizedBox(height: h * 0.008),
-              TextField(
-                obscureText: true,
-                decoration: InputDecoration(
-                  hintText: 'Enter your password',
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: w * 0.04,
-                    vertical: h * 0.018,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+                child: Text(
+                  "Password",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: 'Manrope',
                   ),
                 ),
               ),
-              SizedBox(height: h * 0.015),
+              const SizedBox(height: 6),
+              SizedBox(
+                width: 343,
+                height: 48,
+                child: TextField(
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    hintText: 'Enter your password',
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -86,101 +93,118 @@ class LoginPage extends StatelessWidget {
                   child: Text(
                     "Forgot Password?",
                     style: TextStyle(
-                      fontSize: w * 0.035,
-                      color: Color(0xFF57C773),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: 'Manrope',
+                      color: const Color(0xFF57C773),
                     ),
                   ),
                 ),
               ),
-              SizedBox(height: h * 0.005),
-
-              /// ✅ Login Button — Navigate to InfoTooltipScreen
-              ElevatedButton(
-                onPressed: () {
-                  Get.toNamed('/info-tooltip');
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF57C773),
-                  minimumSize: Size(w, h * 0.065),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: 343,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () => Get.toNamed('/info-tooltip'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF57C773),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text(
+                    "Login",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontFamily: 'Manrope',
+                      color: Colors.white,
+                    ),
                   ),
                 ),
-                child: Text("Login", style: TextStyle(fontSize: w * 0.045,color: Color(0xFFFFFFFF))),
               ),
-
-              SizedBox(height: h * 0.025),
+              const SizedBox(height: 24),
               Row(
-                children: [
+                children: const [
                   Expanded(child: Divider()),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: w * 0.025),
-                    child: Text("or", style: TextStyle(fontSize: w * 0.04)),
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Text("or", style: TextStyle(fontSize: 14)),
                   ),
                   Expanded(child: Divider()),
                 ],
               ),
-              SizedBox(height: h * 0.025),
-              OutlinedButton(
-                onPressed: () {},
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF57C773)),
-                  minimumSize: Size(w, h * 0.065),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: 343,
+                height: 48,
+                child: OutlinedButton(
+                  onPressed: () {},
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFF57C773)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset('assets/icons/google_icon.png', height: 24),
+                      const SizedBox(width: 10),
+                      Text(
+                        "Continue with Google",
+                        style: TextStyle(
+                          color: const Color(0xFF09140B),
+                          fontFamily: 'Manrope',
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset(
-                      'assets/icons/google_icon.png',
-                      height: h * 0.03,
-                    ),
-                    SizedBox(width: w * 0.02),
-                    Text("Continue with Google",style: TextStyle(color: Color(0xFF09140B)),),
-                  ],
-                ),
               ),
-              SizedBox(height: h * 0.018),
+              const SizedBox(height: 18),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("Don’t have an account?"),
-                  GestureDetector(
-                    onTap: () => Get.toNamed('/signup'),
+                  const Text("Don’t have an account?"),
+                  TextButton(
+                    onPressed: () => Get.toNamed('/signup'),
                     child: Text(
                       "Join Now",
                       style: TextStyle(
-                        color: Color(0xFF57C773),
+                        color: const Color(0xFF57C773),
                         fontWeight: FontWeight.w600,
+                        fontFamily: 'Manrope',
                       ),
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: h * 0.02),
+              const SizedBox(height: 16),
               Text.rich(
                 TextSpan(
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontFamily: 'Manrope',
+                  ),
                   children: [
-                    TextSpan(
+                    const TextSpan(
                       text: "By signing up or logging in, I accept the app’s ",
                     ),
                     TextSpan(
                       text: "Terms of Service",
-                      style: TextStyle(color: Color(0xFF57C773)),
+                      style: const TextStyle(color: Color(0xFF57C773)),
                     ),
-                    TextSpan(text: " and "),
+                    const TextSpan(text: " and "),
                     TextSpan(
                       text: "Privacy Policy",
-                      style: TextStyle(color: Color(0xFF57C773)),
+                      style: const TextStyle(color: Color(0xFF57C773)),
                     ),
                   ],
                 ),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: w * 0.03),
               ),
-              SizedBox(height: h * 0.03),
+              const SizedBox(height: 24),
             ],
           ),
         ),

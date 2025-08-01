@@ -30,9 +30,10 @@ class ForgotOtpPage extends StatelessWidget {
                   const Divider(),
                   SizedBox(height: h * 0.02),
                   Text(
-                    "OTP Code Sent",
+                    "Send OTP Code",
                     style: TextStyle(
-                      fontSize: w * 0.07,
+                      fontFamily: 'Manrope',
+                      fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -40,17 +41,25 @@ class ForgotOtpPage extends StatelessWidget {
                   Text(
                     "Enter the 6-digit code sent to\n$email",
                     style: TextStyle(
-                      fontSize: w * 0.045,
-                      color: Colors.grey[700],
+                      fontFamily: 'Manrope',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black54,
                     ),
                   ),
                   SizedBox(height: h * 0.03),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(6, (index) {
-                      return SizedBox(
-                        width: w * 0.12,
-                        height: h * 0.075,
+                      return Container(
+                        width: 44.33,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF9FAFB),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFD2D6DB)),
+                        ),
+                        alignment: Alignment.center,
                         child: TextField(
                           controller: controller.controllers[index],
                           focusNode: controller.focusNodes[index],
@@ -59,12 +68,16 @@ class ForgotOtpPage extends StatelessWidget {
                           textAlign: TextAlign.center,
                           onChanged: (value) =>
                               controller.onChanged(value, index),
-                          style: TextStyle(fontSize: w * 0.05),
-                          decoration: InputDecoration(
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Manrope',
+                            fontWeight: FontWeight.w600,
+                          ),
+                          decoration: const InputDecoration(
                             counterText: "",
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
+                            border: InputBorder.none,
+                            isCollapsed: true,
+                            contentPadding: EdgeInsets.zero,
                           ),
                         ),
                       );
@@ -73,12 +86,19 @@ class ForgotOtpPage extends StatelessWidget {
                   SizedBox(height: h * 0.03),
                   Row(
                     children: [
-                      const Icon(Icons.access_time, color: Colors.blue),
+                      Image.asset(
+                        'assets/images/clockotp.png',
+                        width: 24,
+                        height: 24,
+                        fit: BoxFit.contain,
+                      ),
                       SizedBox(width: w * 0.02),
                       Text(
                         "00:${controller.secondsRemaining.toString().padLeft(2, '0')}",
                         style: TextStyle(
-                          fontSize: w * 0.045,
+                          fontFamily: 'Manrope',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
                           color: controller.secondsRemaining > 0
                               ? Colors.blue
                               : Colors.grey,
@@ -97,13 +117,15 @@ class ForgotOtpPage extends StatelessWidget {
                           child: Text(
                             "Resend Code",
                             style: TextStyle(
-                              fontSize: w * 0.045,
+                              fontFamily: 'Manrope',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
                               color: controller.secondsRemaining > 0
                                   ? Colors.grey
                                   : const Color(0xFF57C773),
                               decoration: controller.secondsRemaining > 0
-                                  ? TextDecoration.none
-                                  : TextDecoration.underline,
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
                             ),
                           ),
                         ),
@@ -124,7 +146,9 @@ class ForgotOtpPage extends StatelessWidget {
                           child: Text(
                             "Continue",
                             style: TextStyle(
-                              fontSize: w * 0.045,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Manrope',
                               color: Colors.white,
                             ),
                           ),

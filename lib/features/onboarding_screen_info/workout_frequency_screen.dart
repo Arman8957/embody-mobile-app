@@ -15,18 +15,14 @@ class _WorkoutFrequencyScreenState extends State<WorkoutFrequencyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final w = MediaQuery.of(context).size.width;
     final h = MediaQuery.of(context).size.height;
-    final textTheme = Theme.of(context).textTheme;
+    final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: w * 0.06,
-            vertical: h * 0.02,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -39,7 +35,7 @@ class _WorkoutFrequencyScreenState extends State<WorkoutFrequencyScreen> {
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       height: 4,
                       decoration: BoxDecoration(
-                        color: isActive ? Colors.green : Colors.grey[300],
+                        color: isActive ? const Color(0xFF57C773) : Colors.grey[300],
                         borderRadius: BorderRadius.circular(20),
                       ),
                     ),
@@ -47,86 +43,141 @@ class _WorkoutFrequencyScreenState extends State<WorkoutFrequencyScreen> {
                 }),
               ),
 
-              SizedBox(height: h * 0.1),
+              SizedBox(height: h * 0.08),
 
-              Text(
+              const Text(
                 "How Often Do You Train?",
-                style: textTheme.titleLarge?.copyWith(
+                style: TextStyle(
+                  fontFamily: 'Manrope',
                   fontWeight: FontWeight.bold,
+                  fontSize: 24,
+                  color: Colors.black,
                 ),
               ),
               const SizedBox(height: 10),
               Text(
                 "Select your typical workout days.",
-                style: textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                  color: Colors.grey[600],
+                ),
               ),
               const SizedBox(height: 30),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(7, (index) {
-                  final isSelected = selectedDays[index];
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedDays[index] = !selectedDays[index];
-                      });
-                    },
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: isSelected ? Colors.green : Colors.grey[200],
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        dayLabels[index],
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.black,
-                          fontWeight: FontWeight.bold,
+              // Days Row moved more left (no Center widget)
+              SizedBox(
+                width: screenWidth - 32, // full available width (16 padding each side)
+                height: 48,
+                child: Align(
+                  alignment: Alignment.centerLeft, // align row left inside box
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min, // take minimum width needed
+                    children: List.generate(7, (index) {
+                      final isSelected = selectedDays[index];
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              selectedDays[index] = !selectedDays[index];
+                            });
+                          },
+                          child: Container(
+                            width: 39,
+                            height: 39,
+                            decoration: BoxDecoration(
+                              color: isSelected ? const Color(0xFF57C773) : Colors.white,
+                              border: Border.all(
+                                color: isSelected
+                                    ? const Color(0xFF57C773)
+                                    : const Color(0xFFE5E7EB),
+                                width: 1,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              dayLabels[index],
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                color: isSelected ? Colors.white : Colors.black,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  );
-                }),
+                      );
+                    }),
+                  ),
+                ),
               ),
 
               const Spacer(),
 
-              ElevatedButton(
-                onPressed: selectedDays.contains(true)
-                    ? () {
-                        Get.to(() => const WorkoutTypeScreen());
-                      }
-                    : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: selectedDays.contains(true)
-                      ? Colors.green
-                      : Colors.grey,
-                  minimumSize: const Size.fromHeight(50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              // Continue Button
+              Center(
+                child: SizedBox(
+                  width: 343,
+                  height: 40,
+                  child: ElevatedButton(
+                    onPressed: selectedDays.contains(true)
+                        ? () => Get.to(() => const WorkoutTypeScreen())
+                        : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: selectedDays.contains(true)
+                          ? const Color(0xFF57C773)
+                          : Colors.grey,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: const Text(
+                      "Continue",
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
-                ),
-                child: Text(
-                  "Continue",
-                  style: textTheme.titleMedium?.copyWith(color: Colors.white),
                 ),
               ),
               const SizedBox(height: 10),
-              OutlinedButton(
-                onPressed: () {
-                  Get.to(() => const WorkoutTypeScreen());
-                },
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: Colors.grey.shade400),
-                  minimumSize: const Size.fromHeight(50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+
+              // Skip Button
+              Center(
+                child: SizedBox(
+                  width: 343,
+                  height: 40,
+                  child: OutlinedButton(
+                    onPressed: () => Get.to(() => const WorkoutTypeScreen()),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: const Color(0xFFF9FAFB),
+                      side: const BorderSide(
+                        color: Color(0xFFE5E7EB),
+                        width: 1,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: const Text(
+                      "Skip",
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
+                        color: Colors.black,
+                      ),
+                    ),
                   ),
                 ),
-                child: Text("Skip", style: textTheme.titleMedium),
               ),
             ],
           ),

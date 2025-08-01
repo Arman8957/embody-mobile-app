@@ -36,39 +36,55 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: w * 0.06),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: h * 0.015),
-              IconButton(
-                onPressed: () => Get.back(),
-                icon: const Icon(Icons.arrow_back),
-              ),
               SizedBox(height: h * 0.02),
+              GestureDetector(
+                onTap: (){
+                  Get.back();
+                },
+                child: Icon(
+                    Icons.arrow_back
+                ),
+              ),
+              SizedBox(height: h * 0.035),
+
+              // Title
               Text(
                 "Reset your password",
                 style: TextStyle(
-                  fontSize: w * 0.06,
+                  fontFamily: 'Manrope',
+                  fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              SizedBox(height: h * 0.01),
+              const SizedBox(height: 8),
+
+              // Subtitle
               Text(
                 "Please create a new password to get started",
-                style: TextStyle(fontSize: w * 0.04, color: Colors.black54),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black54,
+                ),
               ),
-              SizedBox(height: h * 0.04),
+              const SizedBox(height: 32),
 
-              // Label + Password Field
+              // Password Label
               Text(
                 "Password",
                 style: TextStyle(
-                  fontSize: w * 0.04,
+                  fontFamily: 'Manrope',
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              SizedBox(height: h * 0.008),
+              const SizedBox(height: 8),
+
               _buildPasswordField(
                 passwordController,
                 isVisible: passwordVisible,
@@ -78,38 +94,44 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   });
                 },
               ),
-              SizedBox(height: h * 0.012),
+              const SizedBox(height: 12),
 
-              // Strength bar
+              // Password Strength
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     "Strong",
-                    style: TextStyle(color: Color(0xFF57C773)),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      color: Color(0xFF57C773),
+                      fontSize: 14,
+                    ),
                   ),
                   Row(
                     children: [
-                      _buildStrengthBar(passwordStrength >= 1, w),
-                      _buildStrengthBar(passwordStrength >= 2, w),
-                      _buildStrengthBar(passwordStrength >= 3, w),
+                      _buildStrengthBar(passwordStrength >= 1),
+                      _buildStrengthBar(passwordStrength >= 2),
+                      _buildStrengthBar(passwordStrength >= 3),
                     ],
                   ),
                 ],
               ),
 
-              SizedBox(height: h * 0.03),
+              const SizedBox(height: 28),
 
-              // Label + Confirm Password Field
+              // Confirm Password Label
               Text(
                 "Confirm Password",
                 style: TextStyle(
-                  fontSize: w * 0.04,
+                  fontFamily: 'Manrope',
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              SizedBox(height: h * 0.008),
-              _buildConfirmField(
+              const SizedBox(height: 8),
+
+              _buildPasswordField(
                 confirmController,
                 isVisible: confirmVisible,
                 toggleVisibility: () {
@@ -119,12 +141,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 },
               ),
 
-              SizedBox(height: h * 0.035),
+              const SizedBox(height: 32),
 
               // Reset Button
               SizedBox(
-                width: double.infinity,
-                height: h * 0.065,
+                width: 343,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: () {
                     if (passwordController.text == confirmController.text &&
@@ -142,15 +164,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF57C773),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: Text(
+                  child: const Text(
                     "Reset password",
-                    style: TextStyle(fontSize: w * 0.045, color: Colors.white),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
+
               SizedBox(height: h * 0.04),
             ],
           ),
@@ -160,58 +188,47 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   }
 
   Widget _buildPasswordField(
-    TextEditingController controller, {
-    required bool isVisible,
-    required VoidCallback toggleVisibility,
-  }) {
-    return TextField(
-      controller: controller,
-      obscureText: !isVisible,
-      onChanged: (_) => setState(() {}),
-      decoration: InputDecoration(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 15,
-          vertical: 18,
+      TextEditingController controller, {
+        required bool isVisible,
+        required VoidCallback toggleVisibility,
+      }) {
+    return Container(
+      width: 343,
+      height: 48,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFF9DA4AE)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: TextField(
+        controller: controller,
+        obscureText: !isVisible,
+        onChanged: (_) => setState(() {}),
+        style: const TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: 14,
         ),
-        suffixIcon: IconButton(
-          icon: Icon(isVisible ? Icons.visibility : Icons.visibility_off),
-          onPressed: toggleVisibility,
+        decoration: InputDecoration(
+          contentPadding:
+          const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+          border: InputBorder.none,
+          suffixIcon: IconButton(
+            icon: Icon(isVisible ? Icons.visibility : Icons.visibility_off),
+            onPressed: toggleVisibility,
+          ),
         ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
 
-  Widget _buildConfirmField(
-    TextEditingController controller, {
-    required bool isVisible,
-    required VoidCallback toggleVisibility,
-  }) {
-    return TextField(
-      controller: controller,
-      obscureText: !isVisible,
-      decoration: InputDecoration(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 15,
-          vertical: 18,
-        ),
-        suffixIcon: IconButton(
-          icon: Icon(isVisible ? Icons.visibility : Icons.visibility_off),
-          onPressed: toggleVisibility,
-        ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
-  }
-
-  Widget _buildStrengthBar(bool filled, double width) {
+  Widget _buildStrengthBar(bool filled) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 2),
-      width: width * 0.07,
+      width: 24,
       height: 6,
       decoration: BoxDecoration(
         color: filled ? const Color(0xFF57C773) : Colors.grey[300],
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(4),
       ),
     );
   }
