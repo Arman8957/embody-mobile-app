@@ -10,14 +10,12 @@ class BodyStrengthCard extends StatelessWidget {
   const BodyStrengthCard({
     super.key,
     required this.workout,
-    this.onAddToPlan,
-    this.onStartNow,
+    required this.onAddToPlan,
+    required this.onStartNow,
   });
 
   @override
   Widget build(BuildContext context) {
-
-
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: EdgeInsets.all(16),

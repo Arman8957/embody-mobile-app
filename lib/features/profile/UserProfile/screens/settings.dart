@@ -1,9 +1,8 @@
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'package:michaelcurranmc/features/profile/widget/custom_appbar.dart';
 import 'package:michaelcurranmc/features/profile/widget/customdropdown.dart';
 
@@ -18,7 +17,7 @@ class ProfileSettings extends StatelessWidget {
 
         title: "Settings", // Title for the app bar
         onTap: () {
-          // Action when the back button is pressed
+       
           Navigator.pop(context);
         },
       ),
@@ -84,9 +83,9 @@ Widget _custom_container(BuildContext context) {
             ),
           ],
         ),
-        _buildrow(context, text: "Edit Profile", icon: IconPath.usersetting),
-        _buildrow(context, text: "Change Password", icon: IconPath.key),
-        _buildrow(context, text: "Delete Account", icon: IconPath.delete),
+        _buildrow(context, text: "Edit Profile", icon: "assets/icons/usersetting.svg"),
+        _buildrow(context, text: "Change Password", icon:"assets/icons/keys.svg"),
+        _buildrow(context, text: "Delete Account", icon: "assets/icons/delete.svg"),
 
         // ),
       ],

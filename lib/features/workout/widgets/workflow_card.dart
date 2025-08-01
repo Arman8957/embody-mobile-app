@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/route_manager.dart';
@@ -81,7 +83,7 @@ class WorkflowCard extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: _buildbutton(
               onTap: () {
-                Get.to(Addexercise());
+                Get.to(AddExercise());
               },
               iconcolor: AppColors.greenbutton,
               textColor: AppColors.greenbutton,

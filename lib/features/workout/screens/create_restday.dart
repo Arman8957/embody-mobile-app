@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: deprecated_member_use, library_private_types_in_public_api
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -17,16 +17,6 @@ class CreateRestday extends StatefulWidget {
 class _CreateRestdayState extends State<CreateRestday> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-
-  List<Map<String, dynamic>> exercises = [
-    {
-      'name': 'Barbell Bench Press',
-      'sets': [
-        {'set': 1, 'km': '10 KM', 'time': '1:00:00', 'completed': true},
-        {'set': 2, 'km': '10 KM', 'time': '1:00:00', 'completed': false},
-      ],
-    },
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -51,9 +41,7 @@ class _CreateRestdayState extends State<CreateRestday> {
                 itemBuilder: (context, index) {
                   return Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: WorkflowCard(
-                     
-                    ),
+                    child: WorkflowCard(),
                   );
                 },
               ),
@@ -70,7 +58,7 @@ class _CreateRestdayState extends State<CreateRestday> {
     leading: IconButton(
       icon: Icon(Icons.close, color: AppColors.textPrimary),
       onPressed: () {
-        Get.back(); 
+        Get.back();
       },
     ),
     title: Text(
@@ -91,19 +79,19 @@ class _CreateRestdayState extends State<CreateRestday> {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
-        child: TextButton(
-          onPressed: () {
-          showCongratulationsDialog(context);
-          },
-          child: Text(
-            'Save plan',
-            style: getTextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
+          child: TextButton(
+            onPressed: () {
+              showCongratulationsDialog(context);
+            },
+            child: Text(
+              'Save plan',
+              style: getTextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
             ),
           ),
-        ),
         ),
       ),
     ],

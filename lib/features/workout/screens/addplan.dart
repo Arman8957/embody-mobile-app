@@ -1,9 +1,9 @@
-// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: library_private_types_in_public_api, deprecated_member_use
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/workout/screens/workoutplan_page.dart';
+
 
 class AddPlanScreen extends StatefulWidget {
   const AddPlanScreen({super.key});
@@ -63,10 +63,7 @@ class _AddPlanScreenState extends State<AddPlanScreen>
                   child: Container(
                     height: 36,
                     decoration: BoxDecoration(
-                      border: Border.all(
-                        color: Colors.grey[300]!,
-                        width: 1,
-                      ),
+                      border: Border.all(color: Colors.grey[300]!, width: 1),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: TextField(
@@ -98,10 +95,7 @@ class _AddPlanScreenState extends State<AddPlanScreen>
                   decoration: BoxDecoration(
                     color: AppColors.primaryBackground,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.greenbutton,
-                      width: 1,
-                    ),
+                    border: Border.all(color: AppColors.greenbutton, width: 1),
                   ),
                   child: Icon(
                     Icons.add,
@@ -112,32 +106,32 @@ class _AddPlanScreenState extends State<AddPlanScreen>
               ],
             ),
           ),
-          
+
           // Tab Bar
-    Container(
+          Container(
             color: Colors.white, // TabBar background color
             child: TabBar(
               controller: _tabController,
-               labelColor: AppColors.logoBg,
-                        unselectedLabelColor: AppColors.blackText,
-                        indicator: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          color: AppColors.primaryBackground,
-                          border: Border.all(color: AppColors.borderColor),
-                        ),
-                        indicatorPadding: EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 6,
-                        ),
-                        indicatorWeight: 2,
-                        indicatorSize: TabBarIndicatorSize.tab,
+              labelColor: AppColors.logoBg,
+              unselectedLabelColor: AppColors.blackText,
+              indicator: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: AppColors.primaryBackground,
+                border: Border.all(color: AppColors.borderColor),
+              ),
+              indicatorPadding: EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 6,
+              ),
+              indicatorWeight: 2,
+              indicatorSize: TabBarIndicatorSize.tab,
               tabs: [
                 Tab(text: 'Templates'), // First tab
                 Tab(text: 'My Plans'), // Second tab
               ],
             ),
           ),
-          
+
           // Content
           Expanded(
             child: TabBarView(
@@ -145,8 +139,8 @@ class _AddPlanScreenState extends State<AddPlanScreen>
               children: [
                 // Templates Tab
                 _buildTemplatesView(),
-                // My Plans Tab
-           WorkoutPlanScreen(),
+                _buildTemplatesView(),
+               
               ],
             ),
           ),
@@ -161,7 +155,7 @@ class _AddPlanScreenState extends State<AddPlanScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(height: 24),
-          
+
           // My Templates Section
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
@@ -175,16 +169,16 @@ class _AddPlanScreenState extends State<AddPlanScreen>
             ),
           ),
           SizedBox(height: 16),
-          
+
           _buildTemplateCard(
             title: 'Full Body Strength',
             exercises: '2 Exercises, 6 Sets, 50 Reps',
             duration: '60 mins',
             volume: '2,780 kg',
           ),
-          
+
           SizedBox(height: 32),
-          
+
           // Community Templates Section
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
@@ -198,14 +192,14 @@ class _AddPlanScreenState extends State<AddPlanScreen>
             ),
           ),
           SizedBox(height: 16),
-          
+
           _buildTemplateCard(
             title: 'Full Body Strength',
             exercises: '2 Exercises, 6 Sets, 50 Reps',
             duration: '60 mins',
             volume: '2,780 kg',
           ),
-          
+
           SizedBox(height: 24),
         ],
       ),
@@ -246,10 +240,7 @@ class _AddPlanScreenState extends State<AddPlanScreen>
           SizedBox(height: 8),
           Text(
             exercises,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
           ),
           SizedBox(height: 12),
           Row(

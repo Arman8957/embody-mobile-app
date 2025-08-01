@@ -1,8 +1,12 @@
 // ignore_for_file: library_private_types_in_public_api, deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/screens/complete_task.dart';
+import 'package:michaelcurranmc/features/workout/screens/due_task.dart';
+import 'package:michaelcurranmc/features/workout/screens/empty_task.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 enum TaskStatus { completed, ongoing, due, empty }
@@ -210,18 +214,31 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
   }
 
   Widget _buildIndicators(List<TaskStatus> tasks) => tasks.length == 1
-      ? Container(
-          width: 16,
-          height: 16,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: _getColor(tasks.first),
-            border: Border.all(color: AppColors.primaryBackground, width: 1),
+      ? InkWell(
+        onTap: (){
+          if(tasks.first == TaskStatus.empty){
+          Get.to(EmptyTask());
+          }
+           if(tasks.first == TaskStatus.completed){
+          Get.to(CompleteTask());
+          }
+           if(tasks.first == TaskStatus.due){
+          Get.to(DueTask());
+          }
+        },
+        child: Container(
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: _getColor(tasks.first),
+              border: Border.all(color: AppColors.primaryBackground, width: 1),
+            ),
+            child: tasks.first != TaskStatus.empty
+                ? Icon(_getIcon(tasks.first), size: 10, color: Colors.white)
+                : null,
           ),
-          child: tasks.first != TaskStatus.empty
-              ? Icon(_getIcon(tasks.first), size: 10, color: Colors.white)
-              : null,
-        )
+      )
       : SizedBox(
           width: 20,
           height: 16,
