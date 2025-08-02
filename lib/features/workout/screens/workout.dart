@@ -7,7 +7,6 @@ import 'package:michaelcurranmc/core/common/widgets/coustom_app_bar.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workoutcontroller.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_plan.dart';
-import 'package:michaelcurranmc/features/workout/screens/create_restday.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/custom_calender.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workout_tabbar.dart';

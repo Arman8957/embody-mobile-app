@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/auth/conctroller/forgot_otp_page_cpntroller.dart';
+import 'package:michaelcurranmc/features/auth/controller/forgot_otp_page_cpntroller.dart';
 
 class ForgotOtpPage extends StatelessWidget {
   final String email;

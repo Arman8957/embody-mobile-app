@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/auth/conctroller/basic_info_controllers.dart';
+import 'package:michaelcurranmc/features/auth/controller/basic_info_controllers.dart';
 import 'package:michaelcurranmc/features/auth/forgor_password_screen.dart';
 import 'package:michaelcurranmc/features/auth/password_change_succes.dart';
 import 'package:michaelcurranmc/features/auth/rest_password_screen.dart';
