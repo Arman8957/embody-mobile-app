@@ -93,21 +93,25 @@ class _SubscriptionState extends State<Subscription> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: const [
-                          Text(
-                            '\$49.99 ',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textSecondary,
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                          ),
-                          Text(
-                            '\$24.99/year (50% OFF)',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.blackColor,
-                            ),
+                          Row(
+                            children: [
+                              Text(
+                                '\$49.9 ',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.textSecondary,
+                                  decoration: TextDecoration.lineThrough,
+                                ),
+                              ),
+                              Text(
+                                '\$24.99/year (50% OFF)',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.blackColor,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -178,7 +182,7 @@ class _SubscriptionState extends State<Subscription> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primaryBackground : Colors.grey[50],
+          color: selected ? AppColors.cardColor : Colors.grey[50],
           border: Border.all(
             color: selected ? AppColors.greenbutton : Colors.grey[300]!,
             width: selected ? 2 : 1,
