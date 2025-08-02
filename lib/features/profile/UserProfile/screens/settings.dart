@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/profile/widget/custom_appbar.dart';
+import 'package:michaelcurranmc/features/profile/widget/profile_appbar.dart';
 import 'package:michaelcurranmc/features/profile/widget/customdropdown.dart';
 
 class ProfileSettings extends StatelessWidget {
@@ -12,6 +12,7 @@ class ProfileSettings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.primaryBackground,
       // Pass the title and onTap callback to the CustomAppBar
       appBar: profileappbar(
 

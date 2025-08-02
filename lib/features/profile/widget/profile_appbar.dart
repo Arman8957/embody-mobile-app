@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-
 
 class profileappbar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -10,12 +10,16 @@ class profileappbar extends StatelessWidget implements PreferredSizeWidget {
 
   const profileappbar({super.key, required this.title, required this.onTap});
 
-
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      excludeHeaderSemantics: false,
+      forceMaterialTransparency: false,
+      automaticallyImplyLeading: false,
+      useDefaultSemanticsOrder: false,
+
       centerTitle: true,
-      backgroundColor: AppColors.backgroundLight,
+      backgroundColor: AppColors.primaryBackground,
       elevation: 0.5,
       title: Text(
         title,

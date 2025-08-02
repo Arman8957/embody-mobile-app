@@ -11,6 +11,7 @@ class CoustomAppbar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+         excludeHeaderSemantics: false,
       backgroundColor: AppColors.primaryBackground,
       title: Text(
         title,

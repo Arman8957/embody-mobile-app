@@ -6,7 +6,6 @@ import 'package:michaelcurranmc/core/common/widgets/coustom_app_bar.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/editprofile.dart';
-import 'package:michaelcurranmc/features/profile/FriendsProfile/screens/friends_profile.dart';
 import 'package:michaelcurranmc/features/profile/widget/tab_bar_item.dart';
 
 class ProfileOverview extends StatelessWidget {
