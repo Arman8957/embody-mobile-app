@@ -67,50 +67,53 @@ class _WorkoutFrequencyScreenState extends State<WorkoutFrequencyScreen> {
               const SizedBox(height: 30),
 
               // Days Row moved more left (no Center widget)
-              SizedBox(
-                width: screenWidth - 32, // full available width (16 padding each side)
-                height: 48,
-                child: Align(
-                  alignment: Alignment.centerLeft, // align row left inside box
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min, // take minimum width needed
-                    children: List.generate(7, (index) {
-                      final isSelected = selectedDays[index];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              selectedDays[index] = !selectedDays[index];
-                            });
-                          },
-                          child: Container(
-                            width: 39,
-                            height: 39,
-                            decoration: BoxDecoration(
-                              color: isSelected ? const Color(0xFF57C773) : Colors.white,
-                              border: Border.all(
-                                color: isSelected
-                                    ? const Color(0xFF57C773)
-                                    : const Color(0xFFE5E7EB),
-                                width: 1,
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: screenWidth, // full available width (16 padding each side)
+                  height: 48,
+                  child: Align(
+                    alignment: Alignment.centerLeft, // align row left inside box
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min, // take minimum width needed
+                      children: List.generate(7, (index) {
+                        final isSelected = selectedDays[index];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          child: GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                selectedDays[index] = !selectedDays[index];
+                              });
+                            },
+                            child: Container(
+                              width: 39,
+                              height: 39,
+                              decoration: BoxDecoration(
+                                color: isSelected ? const Color(0xFF57C773) : Colors.white,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? const Color(0xFF57C773)
+                                      : const Color(0xFFE5E7EB),
+                                  width: 1,
+                                ),
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              dayLabels[index],
-                              style: TextStyle(
-                                fontFamily: 'Manrope',
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                color: isSelected ? Colors.white : Colors.black,
+                              alignment: Alignment.center,
+                              child: Text(
+                                dayLabels[index],
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: isSelected ? Colors.white : Colors.black,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    }),
+                        );
+                      }),
+                    ),
                   ),
                 ),
               ),

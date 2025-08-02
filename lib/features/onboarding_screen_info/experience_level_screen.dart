@@ -152,64 +152,70 @@ class _ExperienceLevelScreenState extends State<ExperienceLevelScreen> {
 
               const Spacer(),
 
-              // Continue Button
-              SizedBox(
-                width: 343,
-                height: 40,
-                child: ElevatedButton(
-                  onPressed: selectedIndex != null
-                      ? () {
-                    Get.to(() => const WorkoutFrequencyScreen());
-                  }
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: selectedIndex != null
-                        ? const Color(0xFF57C773)
-                        : Colors.grey,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 343,
+                    height: 40,
+                    child: ElevatedButton(
+                      onPressed: selectedIndex != null
+                          ? () {
+                        Get.to(() => const WorkoutFrequencyScreen());
+                      }
+                          : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: selectedIndex != null
+                            ? const Color(0xFF57C773)
+                            : Colors.grey,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        "Continue",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: 'Manrope',
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
-                  child: const Text(
-                    "Continue",
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: 'Manrope',
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
 
-              const SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
-              // Skip Button
-              SizedBox(
-                width: 343,
-                height: 40,
-                child: OutlinedButton(
-                  onPressed: () {
-                    Get.to(() => const WorkoutFrequencyScreen());
-                  },
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF9FAFB),
-                    side: const BorderSide(color: Color(0xFFE5E7EB)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  // Skip Button
+                  SizedBox(
+                    width: 343,
+                    height: 40,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Get.to(() => const WorkoutFrequencyScreen());
+                      },
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0xFFF9FAFB),
+                        side: const BorderSide(color: Color(0xFFE5E7EB)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        "Skip",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: 'Manrope',
+                          color: Colors.black,
+                        ),
+                      ),
                     ),
                   ),
-                  child: const Text(
-                    "Skip",
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: 'Manrope',
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ),
+                ],
+              )
+
+
             ],
           ),
         ),

@@ -88,6 +88,7 @@ class _BarGraphSectionState extends State<BarGraphSection> {
   }
   Widget _buildTabBar() {
     return Container(
+
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: const Color(0xFFF2FDF6),
@@ -101,6 +102,7 @@ class _BarGraphSectionState extends State<BarGraphSection> {
           return GestureDetector(
             onTap: () => setState(() => selectedTab = index),
             child: Container(
+
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
                 color: isActive ? Colors.white : Colors.transparent,

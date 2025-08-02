@@ -109,7 +109,7 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
                     // Continue Button
                     SizedBox(
                       width: w,
-                      height: 48,
+                      height: 46,
                       child: ElevatedButton(
                         onPressed: () {
                           print("Selected Workout Types: ${selectedOptions.toList()}");
@@ -136,7 +136,7 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
                     // Skip Button
                     SizedBox(
                       width: w,
-                      height: 48,
+                      height: 46,
                       child: OutlinedButton(
                         onPressed: () {
                           Get.to(() => const FinalPage());
