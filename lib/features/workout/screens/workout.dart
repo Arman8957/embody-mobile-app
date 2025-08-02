@@ -17,7 +17,6 @@ class Workout_page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -30,7 +29,7 @@ class Workout_page extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _CalendarHeaderWidget(context),
+                  SingleChildScrollView(child: _CalendarHeaderWidget(context)),
                   Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Divider(color: Colors.grey.shade300, height: 1),
@@ -93,7 +92,11 @@ class Workout_page extends StatelessWidget {
                   ),
                 ],
               ),
-              WorkoutTabbar(),
+              SizedBox(
+                height: MediaQuery.of(context).size.height * 0.50,
+
+                child: WorkoutTabbar(),
+              ),
             ],
           ),
         ),
@@ -103,8 +106,7 @@ class Workout_page extends StatelessWidget {
 }
 
 Widget _CalendarHeaderWidget(BuildContext context) {
-
-    final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
+  final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
   return Container(
     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     decoration: BoxDecoration(
@@ -202,8 +204,8 @@ Widget _CalendarHeaderWidget(BuildContext context) {
                   ),
                   PopupMenuItem(
                     child: InkWell(
-                      onTap: (){
-                    workoutcontroller.showRestDayDialog(context);
+                      onTap: () {
+                        workoutcontroller.showRestDayDialog(context);
                       },
                       child: Container(
                         width: double.infinity,

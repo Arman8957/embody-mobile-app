@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/route_manager.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/profile/FriendsProfile/screens/friends_profile.dart';
 import 'package:michaelcurranmc/features/profile/widget/profile_list.dart';
 
 class ProfileListScreen extends StatelessWidget {
@@ -35,6 +38,9 @@ class ProfileListScreen extends StatelessWidget {
         itemCount: profiles.length,
         itemBuilder: (context, index) {
           return ProfileListTile(
+            onTap: () {
+              Get.to(FriendsProfile());
+            },
             name: profiles[index]['name']!,
             status: profiles[index]['status']!,
             friends: profiles[index]['friends']!,

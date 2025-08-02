@@ -19,6 +19,7 @@ class TabBarItem extends StatelessWidget {
       child: TabBarView(
         children: [
           ListView(
+            physics: NeverScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
             children: [
               Row(
@@ -44,6 +45,7 @@ class TabBarItem extends StatelessWidget {
                   ),
                 ],
               ),
+
               // Padding(
               //   padding: const EdgeInsets.all(16),
               //   child: Column(
@@ -59,7 +61,6 @@ class TabBarItem extends StatelessWidget {
               //     ],
               //   ),
               // ),
-
               Padding(
                 padding: const EdgeInsets.only(top: 20),
                 child: Row(
@@ -77,23 +78,30 @@ class TabBarItem extends StatelessWidget {
                   ],
                 ),
               ),
-              ListView.builder(
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemCount: 15,
-                itemBuilder: (context, index) {
-                  return ListTile(
-                    leading: Image.asset(ImagePath.done, width: 24, height: 24),
-                    title: Text(
-                      'Achievements',
-                      style: getTextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xff27272A),
+              SizedBox(
+                height: MediaQuery.of(context).size.height * 0.25,
+                child: ListView.builder(
+                  shrinkWrap: true,
+
+                  itemCount: 15,
+                  itemBuilder: (context, index) {
+                    return ListTile(
+                      leading: Image.asset(
+                        ImagePath.done,
+                        width: 24,
+                        height: 24,
                       ),
-                    ),
-                  );
-                },
+                      title: Text(
+                        'Achievements',
+                        style: getTextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xff27272A),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

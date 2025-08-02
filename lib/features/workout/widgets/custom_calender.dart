@@ -51,86 +51,89 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [_buildLegend()],
           ),
-          TableCalendar<TaskStatus>(
-            firstDay: DateTime.utc(2020, 1, 1),
-            lastDay: DateTime.utc(2030, 12, 31),
-            focusedDay: _focusedDay,
-            selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-            calendarFormat: CalendarFormat.month,
-            startingDayOfWeek: StartingDayOfWeek.sunday,
-            headerStyle: HeaderStyle(
-              formatButtonVisible: false,
-              titleCentered: false,
-              leftChevronIcon: Icon(
-                Icons.chevron_left,
-                color: AppColors.textSecondary,
+          SingleChildScrollView(
+            physics: NeverScrollableScrollPhysics(),
+            child: TableCalendar<TaskStatus>(
+              firstDay: DateTime.utc(2020, 1, 1),
+              lastDay: DateTime.utc(2030, 12, 31),
+              focusedDay: _focusedDay,
+              selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+              calendarFormat: CalendarFormat.month,
+              startingDayOfWeek: StartingDayOfWeek.sunday,
+              headerStyle: HeaderStyle(
+                formatButtonVisible: false,
+                titleCentered: false,
+                leftChevronIcon: Icon(
+                  Icons.chevron_left,
+                  color: AppColors.textSecondary,
+                ),
+                rightChevronIcon: Icon(
+                  Icons.chevron_right,
+                  color: AppColors.textPrimary,
+                ),
+                titleTextStyle: getTextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
               ),
-              rightChevronIcon: Icon(
-                Icons.chevron_right,
-                color: AppColors.textPrimary,
+              daysOfWeekStyle: DaysOfWeekStyle(
+                weekdayStyle: getTextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
+                ),
+                weekendStyle: getTextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
+                ),
               ),
-              titleTextStyle: getTextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            daysOfWeekStyle: DaysOfWeekStyle(
-              weekdayStyle: getTextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
-              ),
-              weekendStyle: getTextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            calendarStyle: CalendarStyle(
-              weekendTextStyle: getTextStyle(
-                fontSize: 14,
-                color: AppColors.textPrimary,
-              ),
-              defaultTextStyle: getTextStyle(
-                fontSize: 14,
-                color: AppColors.textPrimary,
-              ),
-              selectedTextStyle: getTextStyle(
-                fontSize: 14,
-                color: AppColors.textWhite,
-              ),
-              todayTextStyle: getTextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-              outsideDaysVisible: false,
-              cellMargin: EdgeInsets.all(2),
-              rowDecoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: AppColors.textSecondary.withOpacity(0.2),
-                    width: 1,
+              calendarStyle: CalendarStyle(
+                weekendTextStyle: getTextStyle(
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
+                ),
+                defaultTextStyle: getTextStyle(
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
+                ),
+                selectedTextStyle: getTextStyle(
+                  fontSize: 14,
+                  color: AppColors.textWhite,
+                ),
+                todayTextStyle: getTextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+                outsideDaysVisible: false,
+                cellMargin: EdgeInsets.all(2),
+                rowDecoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: AppColors.textSecondary.withOpacity(0.2),
+                      width: 1,
+                    ),
                   ),
                 ),
               ),
+              eventLoader: (day) => taskData[day] ?? [],
+              calendarBuilders: CalendarBuilders<TaskStatus>(
+                defaultBuilder: (context, day, focusedDay) =>
+                    _buildDay(day, false, false),
+                todayBuilder: (context, day, focusedDay) =>
+                    _buildDay(day, true, false),
+                selectedBuilder: (context, day, focusedDay) =>
+                    _buildDay(day, false, true),
+              ),
+              onDaySelected: (selectedDay, focusedDay) => setState(() {
+                _selectedDay = selectedDay;
+                _focusedDay = focusedDay;
+              }),
+              onPageChanged: (focusedDay) =>
+                  setState(() => _focusedDay = focusedDay),
             ),
-            eventLoader: (day) => taskData[day] ?? [],
-            calendarBuilders: CalendarBuilders<TaskStatus>(
-              defaultBuilder: (context, day, focusedDay) =>
-                  _buildDay(day, false, false),
-              todayBuilder: (context, day, focusedDay) =>
-                  _buildDay(day, true, false),
-              selectedBuilder: (context, day, focusedDay) =>
-                  _buildDay(day, false, true),
-            ),
-            onDaySelected: (selectedDay, focusedDay) => setState(() {
-              _selectedDay = selectedDay;
-              _focusedDay = focusedDay;
-            }),
-            onPageChanged: (focusedDay) =>
-                setState(() => _focusedDay = focusedDay),
           ),
         ],
       ),
