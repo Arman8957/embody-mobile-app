@@ -6,6 +6,7 @@ import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/friends.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/posts.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/settings.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/screens/subscription.dart';
 import 'package:michaelcurranmc/features/profile/widget/coustom_card.dart';
 
 class TabBarItem extends StatelessWidget {
@@ -142,12 +143,17 @@ class TabBarItem extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Text(
-                      'Upgrade to Premium',
-                      style: getTextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xffE04F16),
+                    TextButton(
+                      onPressed: () {
+               Get.to(Subscription());
+                      },
+                      child: Text(
+                        'Upgrade to Premium',
+                        style: getTextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xffE04F16),
+                        ),
                       ),
                     ),
                   ],
