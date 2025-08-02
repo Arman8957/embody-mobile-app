@@ -167,19 +167,22 @@ void showSavePlanDialog(BuildContext context) {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    ElevatedButton(
-                      onPressed: () {
-                       Get.to(Restday());
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black, // Background color
-                        foregroundColor: Colors.white, // Text color
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.0),
+                    SizedBox(width: 8.0),
+                    Flexible(
+                      child: ElevatedButton(
+                        onPressed: () {
+                         Get.to(Restday());
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black, // Background color
+                          foregroundColor: Colors.white, // Text color
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        child: FittedBox(child: const Text('Save Rest Day',)),
                       ),
-                      child: const Text('Save Rest Day'),
                     ),
                   ],
                 ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/auth/conctroller/basic_info_controllers.dart';
+import 'package:michaelcurranmc/features/auth/controller/basic_info_controllers.dart';
 
 class BasicInfoScreen extends StatelessWidget {
   BasicInfoScreen({super.key});

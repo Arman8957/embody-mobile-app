@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'package:michaelcurranmc/features/home/home_search/widget/search_widgets.dart';
@@ -13,7 +15,7 @@ class _HomeSearchPageState extends State<HomeSearchPage> with TickerProviderStat
   final TextEditingController _searchController = TextEditingController();
   bool _showTabs = false;
 
-  List<String> _searchHistory = ['Neha Mayumi', 'Jane Fisher', 'Emma White'];
+  final List<String> _searchHistory = ['Neha Mayumi', 'Jane Fisher', 'Emma White'];
 
   void _removeFromHistory(int index) {
     setState(() {

@@ -117,7 +117,7 @@ class _SubscriptionState extends State<Subscription> {
                       ),
                     ),
 
-                    const Spacer(),
+                 SizedBox(height: 24),
 
                     // Continue Button
                     SizedBox(
