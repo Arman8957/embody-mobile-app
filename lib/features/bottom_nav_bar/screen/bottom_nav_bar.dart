@@ -1,3 +1,4 @@
+// bottom_nav_bar.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
@@ -51,15 +52,17 @@ class BottomNavbar extends StatelessWidget {
               AppColors.primaryBackground.withOpacity(0.1),
             ),
             indicatorColor: AppColors.primaryBackground,
-            labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
-              return getTextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                color: states.contains(WidgetState.selected)
-                    ? AppColors.logoBg
-                    : AppColors.unselected,
-              );
-            }),
+            labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
+                  (states) {
+                return getTextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  color: states.contains(WidgetState.selected)
+                      ? AppColors.logoBg
+                      : AppColors.unselected,
+                );
+              },
+            ),
           ),
           child: NavigationBar(
             elevation: 9,
@@ -67,12 +70,11 @@ class BottomNavbar extends StatelessWidget {
             selectedIndex: controller.selectedIndex.value,
             onDestinationSelected: (int index) {
               if (index == 2) {
-                // Show the Create popup instead of navigating
-                showModalBottomSheet(
+                showDialog(
                   context: context,
-                  backgroundColor: Colors.transparent,
-                  isScrollControlled: true,
-                  builder: (context) => const Center(child: CreateNewTabBar()),
+                  builder: (context) => const Center(
+                    child: CreateNewTabBar(), // Your floating popup
+                  ),
                 );
               } else {
                 controller.changeIndex(index);
