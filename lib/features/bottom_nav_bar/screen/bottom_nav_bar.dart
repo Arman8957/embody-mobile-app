@@ -4,11 +4,11 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
 import 'package:michaelcurranmc/features/bottom_nav_bar/controller/bottom_nav_bar_controller.dart';
-import 'package:michaelcurranmc/features/create/create.dart';
 import 'package:michaelcurranmc/features/home/home.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/profile_overview.dart';
 import 'package:michaelcurranmc/features/progress/progress.dart';
 import 'package:michaelcurranmc/features/workout/screens/workout.dart';
+import '../../create/screen/threetabbar.dart';
 
 class BottomNavbar extends StatelessWidget {
   BottomNavbar({super.key});
@@ -18,7 +18,7 @@ class BottomNavbar extends StatelessWidget {
   final List<Widget> screens = [
     Home(),
     Workout_page(),
-    Create(),
+    const SizedBox(), // Placeholder for Create
     Progres(),
     ProfileOverview(),
   ];
@@ -45,68 +45,81 @@ class BottomNavbar extends StatelessWidget {
       body: Obx(() => screens[controller.selectedIndex.value]),
       backgroundColor: AppColors.primaryBackground,
       bottomNavigationBar: Obx(
-        () => NavigationBarTheme(
+            () => NavigationBarTheme(
           data: NavigationBarThemeData(
             overlayColor: WidgetStatePropertyAll(
-              AppColors.primaryBackground.withValues(alpha: 0.1),
+              AppColors.primaryBackground.withOpacity(0.1),
             ),
-
             indicatorColor: AppColors.primaryBackground,
-            labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((
-              states,
-            ) {
-              if (states.contains(WidgetState.selected)) {
-                return getTextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                  color: AppColors.logoBg,
-                );
-              }
+            labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
               return getTextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: AppColors.unselected,
+                color: states.contains(WidgetState.selected)
+                    ? AppColors.logoBg
+                    : AppColors.unselected,
               );
             }),
           ),
           child: NavigationBar(
             elevation: 9,
-            indicatorColor: AppColors.primaryBackground,
-            shadowColor: Colors.black,
             backgroundColor: AppColors.primaryBackground,
             selectedIndex: controller.selectedIndex.value,
             onDestinationSelected: (int index) {
-              controller.changeIndex(index);
+              if (index == 2) {
+                // Show the Create popup instead of navigating
+                showModalBottomSheet(
+                  context: context,
+                  backgroundColor: Colors.transparent,
+                  isScrollControlled: true,
+                  builder: (context) => const Center(child: CreateNewTabBar()),
+                );
+              } else {
+                controller.changeIndex(index);
+              }
             },
             destinations: [
               NavigationDestination(
-                icon: controller.selectedIndex.value == 0
-                    ? Image.asset(activeIcons[0], width: 24)
-                    : Image.asset(inactiveIcons[0], width: 24),
+                icon: Image.asset(
+                  controller.selectedIndex.value == 0
+                      ? activeIcons[0]
+                      : inactiveIcons[0],
+                  width: 24,
+                ),
                 label: 'Home',
               ),
               NavigationDestination(
-                icon: controller.selectedIndex.value == 1
-                    ? Image.asset(activeIcons[1], width: 24)
-                    : Image.asset(inactiveIcons[1], width: 24),
+                icon: Image.asset(
+                  controller.selectedIndex.value == 1
+                      ? activeIcons[1]
+                      : inactiveIcons[1],
+                  width: 24,
+                ),
                 label: 'Workout',
               ),
               NavigationDestination(
-                icon: controller.selectedIndex.value == 2
-                    ? Image.asset(activeIcons[2], width: 24)
-                    : Image.asset(inactiveIcons[2], width: 24),
+                icon: Image.asset(
+                  activeIcons[2],
+                  width: 24,
+                ),
                 label: 'Create',
               ),
               NavigationDestination(
-                icon: controller.selectedIndex.value == 3
-                    ? Image.asset(activeIcons[3], width: 24)
-                    : Image.asset(inactiveIcons[3], width: 24),
+                icon: Image.asset(
+                  controller.selectedIndex.value == 3
+                      ? activeIcons[3]
+                      : inactiveIcons[3],
+                  width: 24,
+                ),
                 label: 'Progress',
               ),
               NavigationDestination(
-                icon: controller.selectedIndex.value == 4
-                    ? Image.asset(activeIcons[4], width: 24)
-                    : Image.asset(inactiveIcons[4], width: 24),
+                icon: Image.asset(
+                  controller.selectedIndex.value == 4
+                      ? activeIcons[4]
+                      : inactiveIcons[4],
+                  width: 24,
+                ),
                 label: 'Profile',
               ),
             ],
