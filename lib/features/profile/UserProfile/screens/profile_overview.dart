@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/route_manager.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
@@ -24,6 +25,8 @@ class ProfileOverview extends StatelessWidget {
         ),
 
         body: SingleChildScrollView(
+        
+          dragStartBehavior: DragStartBehavior.down,
           child: Column(
             children: [
               SizedBox(height: 4),
@@ -75,63 +78,31 @@ class ProfileOverview extends StatelessWidget {
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.only(left: 16, right: 16, top: 82),
+                padding: const EdgeInsets.only(top: 82),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              'James David',
-                              style: getTextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.blackColor,
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 10),
-                              child: Image.asset(
-                                ImagePath.check,
-                                width: 16,
-                                height: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            OutlinedButton(
-                              onPressed: () {
-                                Get.to(EditProfileScreen());
-                                Get.to(FriendsProfile());
-                              },
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColors.backgroundLight,
-                                side: BorderSide(color: AppColors.borderColor),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                              child: FittedBox(
-                                child: Text(
-                                  'Edit Profile',
-                                  style: getTextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.blackColor,
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'James David',
+                                    style: getTextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.blackColor,
+                                    ),
                                   ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Text(
+                                  SizedBox(height: 8),
+                                   Text(
                       '@jamesfisher',
                       style: getTextStyle(
                         fontSize: 15,
@@ -139,8 +110,51 @@ class ProfileOverview extends StatelessWidget {
                         color: AppColors.blackColor,
                       ),
                     ),
+                                ],
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 10),
+                                child: Image.asset(
+                                  ImagePath.check,
+                                  width: 16,
+                                  height: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              OutlinedButton(
+                                onPressed: () {
+                                  Get.to(EditProfileScreen());
+                                       
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: AppColors.backgroundLight,
+                                  side: BorderSide(color: AppColors.borderColor),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
+                                child: FittedBox(
+                                  child: Text(
+                                    'Edit Profile',
+                                    style: getTextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.blackColor,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                   
                     Padding(
-                      padding: const EdgeInsets.only(top: 16, bottom: 24),
+                      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
                       child: Text(
                         'Fitness enthusiast. Lover of heavy lifts and morning runs. Join my journey! ',
                         style: getTextStyle(
