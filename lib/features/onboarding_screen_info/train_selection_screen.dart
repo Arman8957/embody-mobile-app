@@ -104,7 +104,7 @@ class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
                       ),
                     ),
 
-                    SizedBox(height: h * 0.18), // Added space before buttons
+                    SizedBox(height: h * 0.155), // Added space before buttons
 
                     // Continue Button
                     SizedBox(
