@@ -1,0 +1,261 @@
+// ignore_for_file: avoid_print
+
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
+import 'package:michaelcurranmc/core/models/signup_response_nodel.dart';
+import 'package:michaelcurranmc/core/models/user_model.dart';
+import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
+
+class Authcontroller extends GetxController {
+  // 🎛️ Form Controllers
+  final nameController = TextEditingController(); // 👤 Name input
+  final emailController = TextEditingController(); // 📧 Email input
+  final passwordController = TextEditingController();
+  final confirmController = TextEditingController();
+  // 🌐 API Configuration
+  // static const String baseUrl = 'https://embody-michaelcurranmc.onrender.com';
+  static const String signupEndpoint = '/auth/signup';
+  static const String loginEndpoint = '/auth/login';
+  RxBool isloading = false.obs;
+  final RxString errorMessage = ''.obs; // ❌ Error message
+  final Rx<User?> currentUser = Rx<User?>(null); // 👤 Current user data
+  final RxString accessToken = ''.obs; // 🔑 JWT token
+
+
+
+
+  
+
+  // Signup Function
+  Future<void> signup() async {
+    // if (!_validateForm()) return; // 🚫 Stop if validation fails
+    try {
+      isloading.value = true; // ⏳ Start loading
+      // clearError();
+      // 📦 Prepare request body
+      final requestBody = {
+        'name': "JihadMugdho",
+        'email': emailController.text.trim().toLowerCase(),
+        'password': passwordController.text.trim(),
+        'displayName':"Mugdho",
+        'role': 'user', // 👔 Default role
+      };
+      print('🚀 Sending signup request...');
+      print('📦 Request body: $requestBody');
+
+      // 🌐 Make HTTP POST request
+      final response = await http
+          .post(
+            Uri.parse('$baseurl$signupEndpoint'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode(requestBody),
+          )
+          .timeout(
+            const Duration(seconds: 30), // ⏱️ 30 second timeout
+            onTimeout: () {
+              throw Exception('⏱️ Request timeout. Please try again.');
+            },
+          );
+
+      print('📡 Response status: ${response.statusCode}');
+      print('📋 Response body: ${response.body}');
+
+      // ✅ Handle successful response
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final jsonResponse = jsonDecode(response.body);
+        final signupResponse = SignupResponse.fromJson(jsonResponse);
+
+        // 💾 Store user data and token
+        currentUser.value = signupResponse.user;
+        accessToken.value = signupResponse.accessToken;
+
+        print('✅ Signup successful: ${signupResponse.message}');
+
+        // 🎉 Show success message
+        Get.snackbar(
+          '🎉 Success',
+          signupResponse.message,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+          icon: const Icon(Icons.check_circle, color: Colors.white),
+        );
+
+        // // 🧹 Clear form
+        // _clearForm();
+
+        // 🔄 Navigate or perform next action
+        Get.toNamed('/login'); // Navigate to login screen();
+      } else {
+        // ❌ Handle error response
+        final errorResponse = jsonDecode(response.body);
+        final errorMsg = errorResponse['message'] ?? 'Signup failed';
+
+        errorMessage.value = '❌ $errorMsg';
+        print('❌ Signup failed: $errorMsg');
+
+        // 🚨 Show error snackbar
+        Get.snackbar(
+          '❌ Error',
+          errorMsg,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+          icon: const Icon(Icons.error, color: Colors.white),
+        );
+      }
+    } catch (e) {
+      // 💥 Handle exceptions
+      print('💥 Signup error: $e');
+      errorMessage.value = '💥 ${e.toString()}';
+
+      Get.snackbar(
+        '💥 Error',
+        e.toString(),
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        icon: const Icon(Icons.warning, color: Colors.white),
+      );
+    } finally {
+      isloading.value = false; // ⏳❌ Stop loading
+    }
+  }
+
+
+// 🔑 Login API call
+  Future<void> login() async {
+   
+    
+    try {
+      isloading.value = true; // ⏳ Start loading
+    
+      
+      // 📦 Prepare request body (only email and password)
+      final requestBody = {
+        'email': emailController.text.trim().toLowerCase(),
+        'password': passwordController.text.trim(),
+      };
+      
+      print('🔑 Sending login request...');
+      print('📦 Request body: ${requestBody['email']} + password'); // 🔐 Don't log password
+      
+      // 🌐 Make HTTP POST request
+      final response = await http.post(
+        Uri.parse('$baseurl$loginEndpoint'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode(requestBody),
+      ).timeout(
+        const Duration(seconds: 30), // ⏱️ 30 second timeout
+        onTimeout: () {
+          throw Exception('⏱️ Request timeout. Please try again.');
+        },
+      );
+      
+      print('📡 Response status: ${response.statusCode}');
+      print('📋 Response body: ${response.body}');
+      
+      // ✅ Handle successful response
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final jsonResponse = jsonDecode(response.body);
+        final loginResponse = LoginResponse.fromJson(jsonResponse);
+        
+        // 💾 Store user data and token
+        currentUser.value = loginResponse.user;
+        accessToken.value = loginResponse.accessToken;
+        
+        print('✅ Login successful: ${loginResponse.message}');
+        
+        // 🎉 Show success message
+        Get.snackbar(
+          '🎉 Welcome Back!',
+          'Login successful',
+    
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+          icon: const Icon(Icons.check_circle, color: Colors.white),
+          duration: const Duration(seconds: 3),
+        );
+        
+        // // 💾 Save credentials if remember me is checked
+        // if (rememberMe.value) {
+        //   _saveCredentials();
+        // }
+        
+        // 🧹 Clear password (keep email if remember me)
+        passwordController.clear();
+       
+          emailController.clear();
+        // }
+        
+        // 🔄 Navigate to dashboard
+    
+        
+      } else {
+        // ❌ Handle error response
+        final errorResponse = jsonDecode(response.body);
+        final errorMsg = errorResponse['message'] ?? 'Login failed';
+        
+        errorMessage.value = '❌ $errorMsg';
+        print('❌ Login failed: $errorMsg');
+        
+        // 🚨 Show error snackbar
+        Get.snackbar(
+          '❌ Login Failed',
+          errorMsg,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+          icon: const Icon(Icons.error, color: Colors.white),
+          duration: const Duration(seconds: 4),
+        );
+      }
+      
+    } catch (e) {
+      // 💥 Handle exceptions
+      print('💥 Login error: $e');
+     
+      Get.snackbar(
+        '💥 Connection Error',
+        e.toString(),
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        icon: const Icon(Icons.warning, color: Colors.white),
+        duration: const Duration(seconds: 4),
+      );
+      
+    } finally {
+      isloading.value = false; // ⏳❌ Stop loading
+    }
+  }
+
+
+
+}
+
+
+// 📋 Login Response Model
+class LoginResponse {
+  final String message;      // 💬 Response message
+  final String accessToken;  // 🔑 JWT access token
+  final User user;          // 👤 User data
+
+  LoginResponse({
+    required this.message,
+    required this.accessToken,
+    required this.user,
+  });
+
+  // 📥 Create from JSON response
+  factory LoginResponse.fromJson(Map<String, dynamic> json) {
+    return LoginResponse(
+      message: json['message'] ?? '',
+      accessToken: json['access_token'] ?? '',
+      user: User.fromJson(json['user'] ?? {}),
+    );
+  }
+}

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final Authcontroller authcontroller = Get.put(Authcontroller());
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -57,7 +59,9 @@ class LoginPage extends StatelessWidget {
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
                         hintText: 'your.email@example.com',
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -84,7 +88,9 @@ class LoginPage extends StatelessWidget {
                       obscureText: true,
                       decoration: InputDecoration(
                         hintText: 'Enter your password',
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -112,7 +118,10 @@ class LoginPage extends StatelessWidget {
                     width: w,
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: () => Get.toNamed('/info-tooltip'),
+                      onPressed: () {
+                        authcontroller.login();
+                      },
+
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF57C773),
                         shape: RoundedRectangleBorder(
@@ -155,7 +164,10 @@ class LoginPage extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Image.asset('assets/icons/google_icon.png', height: 24),
+                          Image.asset(
+                            'assets/icons/google_icon.png',
+                            height: 24,
+                          ),
                           const SizedBox(width: 10),
                           Text(
                             "Continue with Google",
@@ -189,13 +201,11 @@ class LoginPage extends StatelessWidget {
                   SizedBox(height: h * 0.02),
                   Text.rich(
                     TextSpan(
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontFamily: 'Manrope',
-                      ),
+                      style: TextStyle(fontSize: 12, fontFamily: 'Manrope'),
                       children: [
                         const TextSpan(
-                          text: "By signing up or logging in, I accept the app’s ",
+                          text:
+                              "By signing up or logging in, I accept the app’s ",
                         ),
                         TextSpan(
                           text: "Terms of Service",

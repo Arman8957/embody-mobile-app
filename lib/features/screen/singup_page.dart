@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
+import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
 import 'otp_screen.dart';
 import 'package:flutter/gestures.dart';
 import 'package:michaelcurranmc/features/auth/login_page.dart';
@@ -12,9 +15,11 @@ class RegistrationScreen extends StatefulWidget {
 }
 
 class _RegistrationScreenState extends State<RegistrationScreen> {
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmController = TextEditingController();
+  // final _emailController = TextEditingController();
+  // final _passwordController = TextEditingController();
+  // final _confirmController = TextEditingController();
+
+  final Authcontroller authController = Get.put(Authcontroller());
 
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
@@ -33,16 +38,18 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   void _validateAndGoToOTP() {
-    final email = _emailController.text.trim();
-    final pass = _passwordController.text;
-    final confirm = _confirmController.text;
+    final email = authController.emailController.text.trim();
+    final pass = authController.passwordController.text;
+    authController.confirmController.text;
 
-    if (email.isEmpty || pass.isEmpty || confirm.isEmpty) {
+    if (email.isEmpty ||
+        pass.isEmpty ||
+        authController.confirmController.text.isEmpty) {
       _showError("Please fill all fields.");
       return;
     }
 
-    if (pass != confirm) {
+    if (pass != authController.confirmController.text) {
       _showError("Passwords do not match.");
       return;
     }
@@ -101,13 +108,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ),
                   ),
                   SizedBox(height: h * 0.03),
-                  _buildTextField("Email", _emailController, false),
+                  _buildTextField(
+                    "Email",
+                    authController.emailController,
+                    false,
+                  ),
                   SizedBox(height: h * 0.02),
                   _buildPasswordField(
                     "Password",
-                    _passwordController,
+                    authController.passwordController,
                     _obscurePassword,
-                        () => setState(() => _obscurePassword = !_obscurePassword),
+                    () => setState(() => _obscurePassword = !_obscurePassword),
                     _checkStrength,
                   ),
                   SizedBox(height: h * 0.01),
@@ -128,29 +139,37 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   SizedBox(height: h * 0.02),
                   _buildPasswordField(
                     "Confirm Password",
-                    _confirmController,
+                    authController.confirmController,
                     _obscureConfirm,
-                        () => setState(() => _obscureConfirm = !_obscureConfirm),
+                    () => setState(() => _obscureConfirm = !_obscureConfirm),
                     null,
                   ),
                   SizedBox(height: h * 0.03),
-                  ElevatedButton(
-                    onPressed: _validateAndGoToOTP,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF57C773),
-                      minimumSize: Size(w, 48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      "Register",
-                      style: getTextStyle(
-                        fontSize: 16,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                  Obx(
+                    () => (authController.isloading.value)
+                        ? Center(child: CircularProgressIndicator())
+                        : ElevatedButton(
+                            onPressed: () {
+                              //sign up function
+
+                              authController.signup();
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF57C773),
+                              minimumSize: Size(w, 48),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              "Register",
+                              style: getTextStyle(
+                                fontSize: 16,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
                   ),
                   SizedBox(height: h * 0.02),
                   Row(
@@ -158,7 +177,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       const Expanded(child: Divider(color: Colors.black)),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text("or", style: getTextStyle(color: Colors.black)),
+                        child: Text(
+                          "or",
+                          style: getTextStyle(color: Colors.black),
+                        ),
                       ),
                       const Expanded(child: Divider(color: Colors.black)),
                     ],
@@ -166,7 +188,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   SizedBox(height: h * 0.04),
                   OutlinedButton.icon(
                     onPressed: () {},
-                    icon: Image.asset('assets/icons/google_icon.png', height: 24),
+                    icon: Image.asset(
+                      'assets/icons/google_icon.png',
+                      height: 24,
+                    ),
                     label: Text(
                       "Continue with Google",
                       style: getTextStyle(fontSize: 14),
@@ -202,7 +227,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                    builder: (_) => const LoginPage()),
+                                  builder: (_) => const LoginPage(),
+                                ),
                               );
                             },
                         ),
@@ -260,10 +286,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   Widget _buildTextField(
-      String label,
-      TextEditingController controller,
-      bool obscure,
-      ) {
+    String label,
+    TextEditingController controller,
+    bool obscure,
+  ) {
     return TextField(
       controller: controller,
       obscureText: obscure,
@@ -290,12 +316,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   Widget _buildPasswordField(
-      String label,
-      TextEditingController controller,
-      bool obscure,
-      VoidCallback toggle,
-      Function(String)? onChanged,
-      ) {
+    String label,
+    TextEditingController controller,
+    bool obscure,
+    VoidCallback toggle,
+    Function(String)? onChanged,
+  ) {
     return TextField(
       controller: controller,
       obscureText: obscure,
@@ -337,7 +363,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             height: 6,
             margin: const EdgeInsets.symmetric(horizontal: 2),
             decoration: BoxDecoration(
-              color: i < _strength ? const Color(0xFF57C773) : Colors.grey.shade300,
+              color: i < _strength
+                  ? const Color(0xFF57C773)
+                  : Colors.grey.shade300,
               borderRadius: BorderRadius.circular(4),
             ),
           ),
