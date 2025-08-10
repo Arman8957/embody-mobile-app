@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:michaelcurranmc/core/models/signup_response_nodel.dart';
 import 'package:michaelcurranmc/core/models/user_model.dart';
 import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
+import 'package:michaelcurranmc/routes/app_routes.dart';
 
 class Authcontroller extends GetxController {
   // 🎛️ Form Controllers
@@ -17,16 +18,12 @@ class Authcontroller extends GetxController {
   // 🌐 API Configuration
   // static const String baseUrl = 'https://embody-michaelcurranmc.onrender.com';
   static const String signupEndpoint = '/auth/signup';
-  static const String loginEndpoint = '/auth/login';
+  static const String loginEndpoint = '/auth/signin';
   RxBool isloading = false.obs;
   final RxString errorMessage = ''.obs; // ❌ Error message
   final Rx<User?> currentUser = Rx<User?>(null); // 👤 Current user data
   final RxString accessToken = ''.obs; // 🔑 JWT token
-
-
-
-
-  
+  final RxString refreshtoken = ''.obs;
 
   // Signup Function
   Future<void> signup() async {
@@ -39,7 +36,7 @@ class Authcontroller extends GetxController {
         'name': "JihadMugdho",
         'email': emailController.text.trim().toLowerCase(),
         'password': passwordController.text.trim(),
-        'displayName':"Mugdho",
+        'displayName': "Mugdho",
         'role': 'user', // 👔 Default role
       };
       print('🚀 Sending signup request...');
@@ -124,86 +121,88 @@ class Authcontroller extends GetxController {
     }
   }
 
-
-// 🔑 Login API call
+  // 🔑 Login API call
   Future<void> login() async {
-   
-    
     try {
       isloading.value = true; // ⏳ Start loading
-    
-      
+
       // 📦 Prepare request body (only email and password)
       final requestBody = {
         'email': emailController.text.trim().toLowerCase(),
         'password': passwordController.text.trim(),
       };
-      
+
       print('🔑 Sending login request...');
-      print('📦 Request body: ${requestBody['email']} + password'); // 🔐 Don't log password
-      
+      print(
+        '📦 Request body: ${requestBody['email']} + password',
+      ); // 🔐 Don't log password
+
       // 🌐 Make HTTP POST request
-      final response = await http.post(
-        Uri.parse('$baseurl$loginEndpoint'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode(requestBody),
-      ).timeout(
-        const Duration(seconds: 30), // ⏱️ 30 second timeout
-        onTimeout: () {
-          throw Exception('⏱️ Request timeout. Please try again.');
-        },
-      );
-      
+      final response = await http
+          .post(
+            Uri.parse('$baseurl$loginEndpoint'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode(requestBody),
+          )
+          .timeout(
+            const Duration(seconds: 30), // ⏱️ 30 second timeout
+            onTimeout: () {
+              throw Exception('⏱️ Request timeout. Please try again.');
+            },
+          );
+
       print('📡 Response status: ${response.statusCode}');
       print('📋 Response body: ${response.body}');
-      
+
       // ✅ Handle successful response
       if (response.statusCode == 200 || response.statusCode == 201) {
         final jsonResponse = jsonDecode(response.body);
         final loginResponse = LoginResponse.fromJson(jsonResponse);
-        
+
         // 💾 Store user data and token
         currentUser.value = loginResponse.user;
         accessToken.value = loginResponse.accessToken;
-        
+        // refreshtoken.value = loginResponse.;
+
         print('✅ Login successful: ${loginResponse.message}');
-        
+        print("Access token: ${loginResponse.accessToken}");
+        // print("Refresh Token : ${loginResponse.}");
+
         // 🎉 Show success message
         Get.snackbar(
           '🎉 Welcome Back!',
           'Login successful',
-    
+
           backgroundColor: Colors.green,
           colorText: Colors.white,
           icon: const Icon(Icons.check_circle, color: Colors.white),
           duration: const Duration(seconds: 3),
         );
-        
+
         // // 💾 Save credentials if remember me is checked
         // if (rememberMe.value) {
         //   _saveCredentials();
         // }
-        
+
         // 🧹 Clear password (keep email if remember me)
         passwordController.clear();
-       
-          emailController.clear();
+
+        emailController.clear();
         // }
-        
+
         // 🔄 Navigate to dashboard
-    
-        
+        Get.toNamed(AppRoute.basicInfo);
       } else {
         // ❌ Handle error response
         final errorResponse = jsonDecode(response.body);
         final errorMsg = errorResponse['message'] ?? 'Login failed';
-        
+
         errorMessage.value = '❌ $errorMsg';
         print('❌ Login failed: $errorMsg');
-        
+
         // 🚨 Show error snackbar
         Get.snackbar(
           '❌ Login Failed',
@@ -214,11 +213,10 @@ class Authcontroller extends GetxController {
           duration: const Duration(seconds: 4),
         );
       }
-      
     } catch (e) {
       // 💥 Handle exceptions
       print('💥 Login error: $e');
-     
+
       Get.snackbar(
         '💥 Connection Error',
         e.toString(),
@@ -227,22 +225,17 @@ class Authcontroller extends GetxController {
         icon: const Icon(Icons.warning, color: Colors.white),
         duration: const Duration(seconds: 4),
       );
-      
     } finally {
       isloading.value = false; // ⏳❌ Stop loading
     }
   }
-
-
-
 }
-
 
 // 📋 Login Response Model
 class LoginResponse {
-  final String message;      // 💬 Response message
-  final String accessToken;  // 🔑 JWT access token
-  final User user;          // 👤 User data
+  final String message; // 💬 Response message
+  final String accessToken; // 🔑 JWT access token
+  final User user; // 👤 User data
 
   LoginResponse({
     required this.message,

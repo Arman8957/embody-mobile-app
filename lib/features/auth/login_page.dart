@@ -56,6 +56,7 @@ class LoginPage extends StatelessWidget {
                     width: w,
                     height: 48,
                     child: TextField(
+                      controller: authcontroller.emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
                         hintText: 'your.email@example.com',
@@ -85,6 +86,7 @@ class LoginPage extends StatelessWidget {
                     width: w,
                     height: 48,
                     child: TextField(
+                      controller: authcontroller.passwordController,
                       obscureText: true,
                       decoration: InputDecoration(
                         hintText: 'Enter your password',
@@ -114,26 +116,32 @@ class LoginPage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: h * 0.005),
-                  SizedBox(
-                    width: w,
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        authcontroller.login();
-                      },
-
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF57C773),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                  Obx(
+                    ()=> 
+                    authcontroller.isloading.value?
+                    Center(child: const CircularProgressIndicator()):
+                    
+                    SizedBox(
+                      width: w,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          authcontroller.login();
+                        },
+                    
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF57C773),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                      ),
-                      child: const Text(
-                        "Login",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontFamily: 'Manrope',
-                          color: Colors.white,
+                        child: const Text(
+                          "Login",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Manrope',
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
