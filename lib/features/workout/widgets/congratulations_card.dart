@@ -122,6 +122,7 @@ class _CongratulationsDialogState extends State<CongratulationsDialog>
                     ],
                   ),
                 ),
+
               ],
             ),
           ),
