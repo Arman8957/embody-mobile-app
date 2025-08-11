@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
 
@@ -119,7 +120,7 @@ class LoginPage extends StatelessWidget {
                   Obx(
                     ()=> 
                     authcontroller.isloading.value?
-                    Center(child: const CircularProgressIndicator()):
+            Center(child:  CircularProgressIndicator()):
                     
                     SizedBox(
                       width: w,

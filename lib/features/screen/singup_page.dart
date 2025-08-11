@@ -56,7 +56,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => OTPScreen(email: email)),
+      MaterialPageRoute(builder: (_) => OTPScreen()),
     );
   }
 

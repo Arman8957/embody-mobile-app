@@ -52,5 +52,6 @@ class AppPages {
       page: () => const WorkoutTypeScreen(),
     ),
     GetPage(name: AppRoute.bottomNavBar, page: () => BottomNavbar()),
+    GetPage(name: AppRoute.emailsent, page: ()=> const OTPScreen()),
   ];
 }

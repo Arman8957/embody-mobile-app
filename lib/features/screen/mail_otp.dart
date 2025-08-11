@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:get/get.dart';
 
 class OTPScreen extends StatefulWidget {
-  const OTPScreen({super.key, required email});
+  const OTPScreen({super.key,});
 
   @override
   State<OTPScreen> createState() => _OTPScreenState();
