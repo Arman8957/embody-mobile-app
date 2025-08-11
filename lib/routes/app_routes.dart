@@ -1,7 +1,7 @@
 import 'package:get/get_navigation/src/routes/get_route.dart';
 import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/settings.dart';
-import 'package:michaelcurranmc/features/screen/otp_screen.dart';
+import 'package:michaelcurranmc/features/screen/mail_otp.dart';
 import 'package:michaelcurranmc/features/screen/wellcome_page.dart';
 import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart';
 

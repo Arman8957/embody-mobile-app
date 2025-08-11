@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
-import 'otp_screen.dart';
+import 'mail_otp.dart';
 import 'package:flutter/gestures.dart';
 import 'package:michaelcurranmc/features/auth/login_page.dart';
 
