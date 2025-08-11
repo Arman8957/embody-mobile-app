@@ -12,6 +12,7 @@ import 'package:michaelcurranmc/features/onboarding_screen_info/experience_level
 import 'package:michaelcurranmc/features/onboarding_screen_info/onboarding_skills_screen.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/train_selection_screen.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/workout_frequency_screen.dart';
+import 'package:michaelcurranmc/features/screen/otp_screen.dart';
 import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 
