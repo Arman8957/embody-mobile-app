@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/screen/otp_screen.dart';
+import 'package:michaelcurranmc/features/screen/mail_otp.dart';
 
 class RegistrationController extends GetxController {
   final emailController = TextEditingController();

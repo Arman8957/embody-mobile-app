@@ -15,7 +15,7 @@ class _OTPScreenState extends State<OTPScreen> {
 
   final List<TextEditingController> _controllers = List.generate(
     6,
-    (_) => TextEditingController(),
+        (_) => TextEditingController(),
   );
 
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
@@ -83,7 +83,7 @@ class _OTPScreenState extends State<OTPScreen> {
               const Divider(color: Colors.grey),
               const SizedBox(height: 24),
               Text(
-                "OTP Code Sent",
+                "The confirmation code has been sent",
                 style: TextStyle(
                   fontSize: w * 0.07,
                   fontWeight: FontWeight.bold,
@@ -91,35 +91,8 @@ class _OTPScreenState extends State<OTPScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                "Enter the 6-digit code sent to\nyour email@example.com",
+                "Click the link sent to email@example.com to confirm your account and be redirected to the login page.",
                 style: TextStyle(fontSize: w * 0.045, color: Colors.grey[700]),
-              ),
-              const SizedBox(height: 28),
-
-              // OTP Fields
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(6, (index) {
-                  return SizedBox(
-                    width: w * 0.12,
-                    height: h * 0.075,
-                    child: TextField(
-                      controller: _controllers[index],
-                      focusNode: _focusNodes[index],
-                      keyboardType: TextInputType.number,
-                      textAlign: TextAlign.center,
-                      maxLength: 1,
-                      onChanged: (value) => _onChanged(value, index),
-                      style: TextStyle(fontSize: w * 0.05),
-                      decoration: InputDecoration(
-                        counterText: "",
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
               ),
 
               const SizedBox(height: 24),
@@ -145,41 +118,59 @@ class _OTPScreenState extends State<OTPScreen> {
               Center(
                 child: Column(
                   children: [
-                    GestureDetector(
-                      onTap: _secondsRemaining == 0 ? _startCountdown : null,
-                      child: Text(
-                        "Resend Code",
-                        style: TextStyle(
-                          fontSize: w * 0.045,
-                          color: _secondsRemaining > 0
-                              ? Colors.grey
-                              : const Color(0xFF57C773),
-                          decoration: _secondsRemaining > 0
-                              ? TextDecoration.none
-                              : TextDecoration.underline,
+                    SizedBox(
+                      width: 343,
+                      height: 48,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: const Color(0xFFD2D6DB),
+                            width: 1.0,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: GestureDetector(
+                          onTap: _secondsRemaining == 0 ? _startCountdown : null,
+                          child: Center(
+                            child: Text(
+                              "Resend Mail",
+                              style: TextStyle(
+                                fontSize: w * 0.045,
+                                color: _secondsRemaining > 0
+                                    ? Colors.grey
+                                    : const Color(0xFF57C773),
+                                decoration: _secondsRemaining > 0
+                                    ? TextDecoration.none
+                                    : TextDecoration.underline,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 24),
-                    ElevatedButton(
-                      onPressed: _isOtpComplete
-                          ? () {
-                              Get.toNamed('/login');
-                            }
-                          : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _isOtpComplete
-                            ? const Color(0xFF57C773)
-                            : Colors.grey,
-                        foregroundColor: Colors.white,
-                        minimumSize: Size(w * 0.8, h * 0.07),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                    SizedBox(
+                      width: 343,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: _isOtpComplete
+                            ? () {
+                          Get.toNamed('/login');
+                        }
+                            : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _isOtpComplete
+                              ? const Color(0xFF57C773)
+                              : Colors.grey,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        "Continue",
-                        style: TextStyle(fontSize: w * 0.045),
+                        child: Text(
+                          "Continue",
+                          style: TextStyle(fontSize: w * 0.045),
+                        ),
                       ),
                     ),
                   ],
