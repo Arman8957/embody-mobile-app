@@ -84,9 +84,8 @@ class Authcontroller extends GetxController {
 
         // // 🧹 Clear form
         // _clearForm();
-
-        // 🔄 Navigate or perform next action
-        Get.toNamed('/login'); // Navigate to login screen();
+     // 🔄 Navigate to dashboard
+        Get.toNamed(AppRoute.emailsent);
       } else {
         // ❌ Handle error response
         final errorResponse = jsonDecode(response.body);

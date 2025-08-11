@@ -38,7 +38,7 @@ class RegistrationController extends GetxController {
       return;
     }
 
-    Get.to(() => const OTPScreen(email: null));
+    Get.to(() => const OTPScreen());
   }
 
   void _showError(String message) {
