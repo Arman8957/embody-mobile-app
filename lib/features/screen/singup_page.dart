@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
+import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'mail_otp.dart';
 import 'package:flutter/gestures.dart';
 import 'package:michaelcurranmc/features/auth/login_page.dart';
@@ -54,10 +55,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       return;
     }
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => OTPScreen()),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (_) => OTPScreen()));
   }
 
   void _showError(String message) {
@@ -151,8 +149,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         : ElevatedButton(
                             onPressed: () {
                               //sign up function
-
+                           
                               authController.signup();
+                              
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF57C773),

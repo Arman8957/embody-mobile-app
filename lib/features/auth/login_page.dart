@@ -118,34 +118,32 @@ class LoginPage extends StatelessWidget {
                   ),
                   SizedBox(height: h * 0.005),
                   Obx(
-                    ()=> 
-                    authcontroller.isloading.value?
-            Center(child:  CircularProgressIndicator()):
-                    
-                    SizedBox(
-                      width: w,
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          authcontroller.login();
-                        },
-                    
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF57C773),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                    () => authcontroller.isloading.value
+                        ? Center(child: CircularProgressIndicator())
+                        : SizedBox(
+                            width: w,
+                            height: 48,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                authcontroller.login();
+                              },
+
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF57C773),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              child: const Text(
+                                "Login",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontFamily: 'Manrope',
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                        child: const Text(
-                          "Login",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontFamily: 'Manrope',
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
                   ),
                   SizedBox(height: h * 0.03),
                   Row(

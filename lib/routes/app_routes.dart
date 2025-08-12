@@ -23,11 +23,11 @@ class AppRoute {
   static const experienceLevel = '/experience-level';
   static const workoutFrequency = '/workout-frequency';
   static const workoutType = '/workout-type';
-  static const emailsent = '/emailsent';
+  // static const emailsent = '/emailsent';
 
   static String getLoginScreen() => loginScreen;
   static String getSplashoScreen() => splashoScreen;
-  static String getemailsent() => emailsent;
+  // static String getemailsent() => emailsent;
   static String getBottomNavBar() => bottomNavBar;
 
   static List<GetPage> routes = [

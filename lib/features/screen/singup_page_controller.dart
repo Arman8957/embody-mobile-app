@@ -38,7 +38,7 @@ class RegistrationController extends GetxController {
       return;
     }
 
-    Get.to(() => const OTPScreen());
+    Get.to(() =>  OTPScreen());
   }
 
   void _showError(String message) {

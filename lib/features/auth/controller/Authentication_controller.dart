@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:michaelcurranmc/core/models/signup_response_nodel.dart';
 import 'package:michaelcurranmc/core/models/user_model.dart';
 import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
+import 'package:michaelcurranmc/features/screen/mail_otp.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 
 class Authcontroller extends GetxController {
@@ -24,6 +25,7 @@ class Authcontroller extends GetxController {
   final Rx<User?> currentUser = Rx<User?>(null); // 👤 Current user data
   final RxString accessToken = ''.obs; // 🔑 JWT token
   final RxString refreshtoken = ''.obs;
+  RxBool isEmailVerified = false.obs;
 
   // Signup Function
   Future<void> signup() async {
@@ -68,8 +70,9 @@ class Authcontroller extends GetxController {
         final signupResponse = SignupResponse.fromJson(jsonResponse);
 
         // 💾 Store user data and token
-        currentUser.value = signupResponse.user;
+        // currentUser.value = signupResponse.user;
         accessToken.value = signupResponse.accessToken;
+        isEmailVerified = signupResponse.user.isVerified.obs;
 
         print('✅ Signup successful: ${signupResponse.message}');
 
@@ -84,8 +87,13 @@ class Authcontroller extends GetxController {
 
         // // 🧹 Clear form
         // _clearForm();
-     // 🔄 Navigate to dashboard
-        Get.toNamed(AppRoute.emailsent);
+        // 🔄 Navigate to dashboard
+        Get.to(
+          OTPScreen(
+            email: emailController.text,
+            password: passwordController.text,
+          ),
+        );
       } else {
         // ❌ Handle error response
         final errorResponse = jsonDecode(response.body);
@@ -118,6 +126,7 @@ class Authcontroller extends GetxController {
     } finally {
       isloading.value = false; // ⏳❌ Stop loading
     }
+    update();
   }
 
   // 🔑 Login API call
@@ -164,36 +173,29 @@ class Authcontroller extends GetxController {
         // 💾 Store user data and token
         currentUser.value = loginResponse.user;
         accessToken.value = loginResponse.accessToken;
+        isEmailVerified =
+            loginResponse.user.isVerified.obs; // Changed from user1 to user
+
         // refreshtoken.value = loginResponse.;
 
         print('✅ Login successful: ${loginResponse.message}');
         print("Access token: ${loginResponse.accessToken}");
         // print("Refresh Token : ${loginResponse.}");
+        print("email verify :${loginResponse.isEmailVerified}");
+        if (isEmailVerified.value == true) {
+          Get.snackbar(
+            '🎉 Welcome Back!',
+            'Login successful',
 
-        // 🎉 Show success message
-        Get.snackbar(
-          '🎉 Welcome Back!',
-          'Login successful',
-
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
-          icon: const Icon(Icons.check_circle, color: Colors.white),
-          duration: const Duration(seconds: 3),
-        );
-
-        // // 💾 Save credentials if remember me is checked
-        // if (rememberMe.value) {
-        //   _saveCredentials();
-        // }
-
-        // 🧹 Clear password (keep email if remember me)
-        passwordController.clear();
-
-        emailController.clear();
-        // }
-
-        // 🔄 Navigate to dashboard
-        Get.toNamed(AppRoute.basicInfo);
+            backgroundColor: Colors.green,
+            colorText: Colors.white,
+            icon: const Icon(Icons.check_circle, color: Colors.white),
+            duration: const Duration(seconds: 3),
+          );
+          Get.toNamed(AppRoute.basicInfo);
+          passwordController.clear();
+          emailController.clear();
+        }
       } else {
         // ❌ Handle error response
         final errorResponse = jsonDecode(response.body);
@@ -227,6 +229,7 @@ class Authcontroller extends GetxController {
     } finally {
       isloading.value = false; // ⏳❌ Stop loading
     }
+    update();
   }
 }
 
@@ -235,8 +238,10 @@ class LoginResponse {
   final String message; // 💬 Response message
   final String accessToken; // 🔑 JWT access token
   final User user; // 👤 User data
+  final RxBool isEmailVerified;
 
   LoginResponse({
+    required this.isEmailVerified,
     required this.message,
     required this.accessToken,
     required this.user,
@@ -245,9 +250,33 @@ class LoginResponse {
   // 📥 Create from JSON response
   factory LoginResponse.fromJson(Map<String, dynamic> json) {
     return LoginResponse(
+      isEmailVerified: json['isVerified'] ?? false,
       message: json['message'] ?? '',
       accessToken: json['access_token'] ?? '',
-      user: User.fromJson(json['user'] ?? {}),
+      user:   User(
+      id: json['id'] ?? '',
+      email: json['email'] ?? '',
+      displayName: json['displayName'] ?? '',
+      role: json['role'] ?? 'user',
+      isVerified: json['isVerified'] ?? false,
+      createdAt: json['createdAt'] ?? '',
+    ),
     );
   }
 }
+class User {
+  final String id; // 🆔 User ID
+  final String email; // 📧 User email
+  final String displayName; // 👤 Display name
+  final String role; // 🎭 User role
+  final bool isVerified; // ✅ Email verification status
+  final String createdAt; // 📅 Account creation date
+
+  User({
+    required this.id,
+    required this.email,
+    required this.displayName,
+    required this.role,
+    required this.isVerified,
+    required this.createdAt,
+});}
