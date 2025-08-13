@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/screens/Addexercise.dart';
 import 'package:michaelcurranmc/features/workout/widgets/congratulations_card.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
 
@@ -47,6 +48,19 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                   );
                 },
               ),
+                 Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: _buildbutton(
+              onTap: () {
+                Get.to(AddExercise());
+              },
+              iconcolor: AppColors.greenbutton,
+              textColor: AppColors.greenbutton,
+
+              title: "Add Exercise",
+              color: AppColors.greenbutton,
+            ),
+          ),
             ],
           ),
         ),
@@ -180,6 +194,48 @@ class _CreateWorkoutState extends State<CreateWorkout> {
     ],
   );
 }
+
+
+
+
+Widget _buildbutton({
+  required String title,
+  required Color color,
+  required Color textColor,
+  required Color iconcolor,
+  required VoidCallback onTap
+}) {
+  return InkWell(
+    onTap: onTap,
+    child: Container(
+      height: 32,
+    
+      decoration: BoxDecoration(
+        color: AppColors.primaryBackground,
+        border: Border.all(color: color),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Center(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.add, color: iconcolor, size: 18),
+            SizedBox(width: 8),
+            Text(
+             title,
+              style: getTextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: textColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 
 void showCongratulationsDialog(BuildContext context) {
   showGeneralDialog(
