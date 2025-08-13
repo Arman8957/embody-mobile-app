@@ -8,15 +8,54 @@ import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
 import 'package:michaelcurranmc/features/workout/widgets/saveplan_dialog.dart';
 import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 
-class Workoutcontroller extends GetxController{
-    // Observable list of selected exercises
-  RxList<String> selectedExercises = <String>[].obs;
+class Workoutcontroller extends GetxController {
+
+
+  bool isSetCompleted(int index) => sets[index]['completed'] ?? false;
+  TextEditingController getKmController(int index) => sets[index]['km'];
+  TextEditingController getTimeController(int index) => sets[index]['time'];
+
+
+
+
+RxList<Map<String, dynamic>> sets = <Map<String, dynamic>>[
+    {'km': TextEditingController(), 'time': TextEditingController(), 'completed': false}
+  ].obs;
+
+  RxString exerciseName = 'Barbell Bench Press'.obs;
+  RxString restTimer = '0:30:00'.obs;
+
+  void addSet() {
+    sets.add({'km': TextEditingController(), 'time': TextEditingController(), 'completed': false});
+  }
+
+  bool deleteSet(int index) {
+    if (sets.length <= 1) {
+      Get.snackbar('Cannot Delete', 'At least one set is required', backgroundColor: Colors.orange, colorText: Colors.white);
+      return false;
+    }
+    sets[index]['km'].dispose();
+    sets[index]['time'].dispose();
+    sets.removeAt(index);
+    return true;
+  }
+
+  void toggleSetCompletion(int index) {
+    sets[index]['completed'] = !sets[index]['completed'];
+    sets.refresh();
+  }
+
   
+
+  RxList<String> selectedExercises = <String>[].obs;
+
   // Observable search query
   RxString searchQuery = ''.obs;
 
-      bool isplan = false;
-      // Mapping of muscle groups to exercises
+  bool isplan = false;
+
+
+  // Mapping of muscle groups to exercises
   final Map<String, List<String>> muscleGroups = {
     'Chest (Pectorals)': [
       'Barbell Bench Press',
@@ -84,31 +123,31 @@ class Workoutcontroller extends GetxController{
     },
   ];
 
-void showWorkoutSummaryDialog(BuildContext context) {
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    barrierColor: Colors.black54,
-    builder: (_) => ShareWorkout(),
-  );
-}
+  void showWorkoutSummaryDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => ShareWorkout(),
+    );
+  }
 
-void showPlanSummery(BuildContext context) {
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    barrierColor: Colors.black54,
-    builder: (_) => PlanSummery(),
-  );
-}
-void showSavePlanDialog(BuildContext context) {
-  showDialog(
-    context: context,
-    barrierDismissible: true,
-    builder: (_) => SavePlanDialog(),
-  );
-}
+  void showPlanSummery(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => PlanSummery(),
+    );
+  }
 
+  void showSavePlanDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => SavePlanDialog(),
+    );
+  }
 
   // Method to toggle selection of an exercise
   void toggleSelection(String exercise) {
@@ -123,7 +162,9 @@ void showSavePlanDialog(BuildContext context) {
   Map<String, List<String>> get filteredExercises {
     return muscleGroups.map((group, exercises) {
       final filtered = exercises
-          .where((ex) => ex.toLowerCase().contains(searchQuery.value.toLowerCase()))
+          .where(
+            (ex) => ex.toLowerCase().contains(searchQuery.value.toLowerCase()),
+          )
           .toList();
       return MapEntry(group, filtered);
     });
@@ -134,6 +175,17 @@ void showSavePlanDialog(BuildContext context) {
     searchQuery.value = query;
   }
 
+  //add workout set
+
+
+  @override
+  void onClose() {
+    for (var set in sets) {
+      set['km']?.dispose();
+      set['time']?.dispose();
+    }
+    super.onClose();
+  }
 
 
 
@@ -171,7 +223,7 @@ void showSavePlanDialog(BuildContext context) {
                     Flexible(
                       child: ElevatedButton(
                         onPressed: () {
-                         Get.to(Restday());
+                          Get.to(Restday());
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.black, // Background color
@@ -179,9 +231,12 @@ void showSavePlanDialog(BuildContext context) {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8.0),
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
                         ),
-                        child: FittedBox(child: const Text('Save Rest Day',)),
+                        child: FittedBox(child: const Text('Save Rest Day')),
                       ),
                     ),
                   ],
@@ -191,10 +246,7 @@ void showSavePlanDialog(BuildContext context) {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Date',
-                    style: TextStyle(
-                      fontSize: 16.0,
-                      color: Colors.grey[700],
-                    ),
+                    style: TextStyle(fontSize: 16.0, color: Colors.grey[700]),
                   ),
                 ),
                 const SizedBox(height: 8.0),
@@ -206,10 +258,12 @@ void showSavePlanDialog(BuildContext context) {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8.0),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12.0,
+                      vertical: 10.0,
+                    ),
                   ),
                   onTap: () async {
-                   
                     DateTime? pickedDate = await showDatePicker(
                       context: context,
                       initialDate: DateTime.now(),
@@ -219,7 +273,6 @@ void showSavePlanDialog(BuildContext context) {
                     if (pickedDate != null) {
                       // Update the text field with the selected date
                     }
-                    
                   },
                 ),
                 const SizedBox(height: 20.0),
@@ -233,10 +286,7 @@ void showSavePlanDialog(BuildContext context) {
                     ),
                     Text(
                       'Description (Optional)',
-                      style: TextStyle(
-                        fontSize: 16.0,
-                        color: Colors.grey[700],
-                      ),
+                      style: TextStyle(fontSize: 16.0, color: Colors.grey[700]),
                     ),
                   ],
                 ),
@@ -258,14 +308,6 @@ void showSavePlanDialog(BuildContext context) {
       },
     );
   }
-
-
-
-
-
-
-
-
-
-
 }
+
+
