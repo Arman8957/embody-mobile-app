@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+import 'package:michaelcurranmc/core/models/login_response.dart';
 import 'package:michaelcurranmc/core/models/signup_response_nodel.dart';
 import 'package:michaelcurranmc/core/models/user_model.dart';
 import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
@@ -26,6 +27,7 @@ class Authcontroller extends GetxController {
   final RxString accessToken = ''.obs; // 🔑 JWT token
   final RxString refreshtoken = ''.obs;
   RxBool isEmailVerified = false.obs;
+  RxString userid = ''.obs;
 
   // Signup Function
   Future<void> signup() async {
@@ -130,153 +132,48 @@ class Authcontroller extends GetxController {
   }
 
   // 🔑 Login API call
-  Future<void> login() async {
-    try {
-      isloading.value = true; // ⏳ Start loading
+ Future<void> login() async {
+  try {
+    isloading.value = true;
 
-      // 📦 Prepare request body (only email and password)
-      final requestBody = {
+    final response = await http.post(
+      Uri.parse('$baseurl$loginEndpoint'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
         'email': emailController.text.trim().toLowerCase(),
         'password': passwordController.text.trim(),
-      };
+      }),
+    );
 
-      print('🔑 Sending login request...');
-      print(
-        '📦 Request body: ${requestBody['email']} + password',
-      ); // 🔐 Don't log password
+    if (response.statusCode == 200) {
+      final loginResponse = LoginResponse.fromJson(jsonDecode(response.body));
+      
+      // Store data
+      currentUser.value = loginResponse.user;
+      accessToken.value = loginResponse.accessToken;
+      userid.value = loginResponse.user.id;
+      // refreshToken.value = loginResponse.refreshToken;
 
-      // 🌐 Make HTTP POST request
-      final response = await http
-          .post(
-            Uri.parse('$baseurl$loginEndpoint'),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
-            body: jsonEncode(requestBody),
-          )
-          .timeout(
-            const Duration(seconds: 30), // ⏱️ 30 second timeout
-            onTimeout: () {
-              throw Exception('⏱️ Request timeout. Please try again.');
-            },
-          );
-
-      print('📡 Response status: ${response.statusCode}');
-      print('📋 Response body: ${response.body}');
-
-      // ✅ Handle successful response
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final jsonResponse = jsonDecode(response.body);
-        final loginResponse = LoginResponse.fromJson(jsonResponse);
-
-        // 💾 Store user data and token
-        currentUser.value = loginResponse.user;
-        accessToken.value = loginResponse.accessToken;
-        isEmailVerified =
-            loginResponse.user.isVerified.obs; // Changed from user1 to user
-
-        // refreshtoken.value = loginResponse.;
-
-        print('✅ Login successful: ${loginResponse.message}');
-        print("Access token: ${loginResponse.accessToken}");
-        // print("Refresh Token : ${loginResponse.}");
-        print("email verify :${loginResponse.isEmailVerified}");
-        if (isEmailVerified.value == true) {
-          Get.snackbar(
-            '🎉 Welcome Back!',
-            'Login successful',
-
-            backgroundColor: Colors.green,
-            colorText: Colors.white,
-            icon: const Icon(Icons.check_circle, color: Colors.white),
-            duration: const Duration(seconds: 3),
-          );
-          Get.toNamed(AppRoute.basicInfo);
-          passwordController.clear();
-          emailController.clear();
-        }
+      // Check email verification
+      if (loginResponse.user.isVerified) {
+        Get.snackbar('✅ Email Verified', 'Welcome Back!', backgroundColor: Colors.green, colorText: Colors.white);
+        Get.toNamed(AppRoute.basicInfo);
+        emailController.clear();
+        passwordController.clear();
       } else {
-        // ❌ Handle error response
-        final errorResponse = jsonDecode(response.body);
-        final errorMsg = errorResponse['message'] ?? 'Login failed';
-
-        errorMessage.value = '❌ $errorMsg';
-        print('❌ Login failed: $errorMsg');
-
-        // 🚨 Show error snackbar
-        Get.snackbar(
-          '❌ Login Failed',
-          errorMsg,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-          icon: const Icon(Icons.error, color: Colors.white),
-          duration: const Duration(seconds: 4),
-        );
+        Get.snackbar('⚠️ Email Not Verified', 'Please check your email', backgroundColor: Colors.red, colorText: Colors.white);
       }
-    } catch (e) {
-      // 💥 Handle exceptions
-      print('💥 Login error: $e');
-
-      Get.snackbar(
-        '💥 Connection Error',
-        e.toString(),
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-        icon: const Icon(Icons.warning, color: Colors.white),
-        duration: const Duration(seconds: 4),
-      );
-    } finally {
-      isloading.value = false; // ⏳❌ Stop loading
+    } else {
+      final error = jsonDecode(response.body)['message'] ?? 'Login failed';
+      Get.snackbar('❌ Login Failed', error, backgroundColor: Colors.red, colorText: Colors.white);
     }
+  } catch (e) {
+    Get.snackbar('💥 Error', e.toString(), backgroundColor: Colors.red, colorText: Colors.white);
+  } finally {
+    isloading.value = false;
     update();
   }
-}
+}}
 
-// 📋 Login Response Model
-class LoginResponse {
-  final String message; // 💬 Response message
-  final String accessToken; // 🔑 JWT access token
-  final User user; // 👤 User data
-  final RxBool isEmailVerified;
 
-  LoginResponse({
-    required this.isEmailVerified,
-    required this.message,
-    required this.accessToken,
-    required this.user,
-  });
 
-  // 📥 Create from JSON response
-  factory LoginResponse.fromJson(Map<String, dynamic> json) {
-    return LoginResponse(
-      isEmailVerified: json['isVerified'] ?? false,
-      message: json['message'] ?? '',
-      accessToken: json['access_token'] ?? '',
-      user:   User(
-      id: json['id'] ?? '',
-      email: json['email'] ?? '',
-      displayName: json['displayName'] ?? '',
-      role: json['role'] ?? 'user',
-      isVerified: json['isVerified'] ?? false,
-      createdAt: json['createdAt'] ?? '',
-    ),
-    );
-  }
-}
-class User {
-  final String id; // 🆔 User ID
-  final String email; // 📧 User email
-  final String displayName; // 👤 Display name
-  final String role; // 🎭 User role
-  final bool isVerified; // ✅ Email verification status
-  final String createdAt; // 📅 Account creation date
-
-  User({
-    required this.id,
-    required this.email,
-    required this.displayName,
-    required this.role,
-    required this.isVerified,
-    required this.createdAt,
-});}
