@@ -1,9 +1,17 @@
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/routes/get_route.dart';
+import 'package:michaelcurranmc/features/auth/forgor_password_screen.dart';
+import 'package:michaelcurranmc/features/auth/forgot_otp_page.dart';
+import 'package:michaelcurranmc/features/auth/password_change_succes.dart';
+import 'package:michaelcurranmc/features/auth/rest_password_screen.dart';
 import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart';
-
-import 'package:michaelcurranmc/features/profile/UserProfile/screens/settings.dart';
-import 'package:michaelcurranmc/features/screen/mail_otp.dart';
-
+import 'package:michaelcurranmc/features/onboarding_screen_info/basic_info_screen.dart';
+import 'package:michaelcurranmc/features/onboarding_screen_info/experience_level_screen.dart';
+import 'package:michaelcurranmc/features/onboarding_screen_info/info_tooltip_screen.dart';
+import 'package:michaelcurranmc/features/onboarding_screen_info/onboarding_skills_screen.dart';
+import 'package:michaelcurranmc/features/onboarding_screen_info/train_selection_screen.dart';
+import 'package:michaelcurranmc/features/onboarding_screen_info/workout_frequency_screen.dart';
 import 'package:michaelcurranmc/features/screen/wellcome_page.dart';
 import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart';
 
@@ -30,10 +38,4 @@ class AppRoute {
   // static String getemailsent() => emailsent;
   static String getBottomNavBar() => bottomNavBar;
 
-  static List<GetPage> routes = [
-    GetPage(name: loginScreen, page: () => const LoginScreen()),
-    GetPage(name: splashoScreen, page: () => const SplashoScreen()),
-    GetPage(name: bottomNavBar, page: () => BottomNavbar()),
-    // GetPage(name: emailsent, page: () => OTPScreen()),
-  ];
 }

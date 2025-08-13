@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:michaelcurranmc/routes/app_routes.dart';
 
 class SuccessScreen extends StatelessWidget {
   const SuccessScreen({super.key});
@@ -48,7 +49,8 @@ class SuccessScreen extends StatelessWidget {
                           width: w,
                           height: 48,
                           child: ElevatedButton(
-                            onPressed: () => Get.offAllNamed('/login'),
+                            onPressed: () =>
+                                Get.offAllNamed(AppRoute.loginScreen),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF57C773),
                               shape: RoundedRectangleBorder(

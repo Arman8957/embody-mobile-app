@@ -1,30 +1,29 @@
-// 👤 User Model
 class User {
-  final String id;           // 🆔 User unique ID
-  final String name;         // 👤 User name
-  final String email;        // 📧 Email address
-  final String displayName;  // 🏷️ Display name
-  final String role;         // 👔 User role
-  final bool isVerified;     // ✅ Verification status
+  final String id;
+  final String email;
+  final String displayName;
+  final String role;
+  final bool isVerified;
+  final String createdAt;
 
   User({
     required this.id,
-    required this.name,
     required this.email,
     required this.displayName,
     required this.role,
     required this.isVerified,
+    required this.createdAt,
   });
 
-  // 📥 Create User from JSON response
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      email: json['email'] ?? '',
-      displayName: json['displayName'] ?? '',
-      role: json['role'] ?? 'user',
-      isVerified: json['isVerified'] ?? false,
+      id: json['id'],
+      email: json['email'],
+      displayName: json['displayName'],
+      role: json['role'],
+      isVerified: json['isVerified'],
+      createdAt: json['createdAt'],
     );
   }
+
 }
