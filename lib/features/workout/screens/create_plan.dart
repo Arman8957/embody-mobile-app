@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/workout/controllers/workoutcontroller.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
 
 class CreatePlan extends StatefulWidget {
@@ -16,7 +17,9 @@ class CreatePlan extends StatefulWidget {
 
 class _CreatePlanState extends State<CreatePlan> {
   final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
-
+ final CreateWorkflowController controller = Get.put(
+    CreateWorkflowController(),
+  );
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
 
@@ -53,7 +56,7 @@ class _CreatePlanState extends State<CreatePlan> {
                 itemBuilder: (context, index) {
                   return Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: WorkflowCard(),
+                    child: WorkflowCard(set: controller.sets,),
                   );
                 },
               ),

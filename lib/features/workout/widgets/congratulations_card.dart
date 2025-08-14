@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
-import 'package:michaelcurranmc/features/workout/controllers/workoutcontroller.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 
 
 class CongratulationsDialog extends StatefulWidget {
