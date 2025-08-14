@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/workout/controllers/workoutcontroller.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/body_strengthcard.dart';
 

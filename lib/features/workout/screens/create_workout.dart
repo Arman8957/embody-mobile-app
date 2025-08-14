@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 import 'package:michaelcurranmc/features/workout/screens/Addexercise.dart';
 import 'package:michaelcurranmc/features/workout/widgets/congratulations_card.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
@@ -18,6 +20,13 @@ class CreateWorkout extends StatefulWidget {
 class _CreateWorkoutState extends State<CreateWorkout> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
+  final CreateWorkflowController controller = Get.put(
+    CreateWorkflowController(),
+  );
+final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -38,29 +47,25 @@ class _CreateWorkoutState extends State<CreateWorkout> {
               ListView.builder(
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
-                itemCount: 5,
+                itemCount: 2,
                 itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: WorkflowCard(
-                     
-                    ),
-                  );
+                  return WorkflowCard(set: controller.sets);
                 },
               ),
-                 Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: _buildbutton(
-              onTap: () {
-                Get.to(AddExercise());
-              },
-              iconcolor: AppColors.greenbutton,
-              textColor: AppColors.greenbutton,
 
-              title: "Add Exercise",
-              color: AppColors.greenbutton,
-            ),
-          ),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: _buildbutton(
+                  onTap: () {
+                    Get.to(AddExercise());
+                  },
+                  iconcolor: AppColors.greenbutton,
+                  textColor: AppColors.greenbutton,
+
+                  title: "Add Exercise",
+                  color: AppColors.greenbutton,
+                ),
+              ),
             ],
           ),
         ),
@@ -74,7 +79,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
     leading: IconButton(
       icon: Icon(Icons.keyboard_arrow_down, color: AppColors.textPrimary),
       onPressed: () {
-        Get.back(); 
+        Get.back();
       },
     ),
     title: Text(
@@ -95,19 +100,19 @@ class _CreateWorkoutState extends State<CreateWorkout> {
           borderRadius: BorderRadius.circular(20),
         ),
         child: Center(
-        child: TextButton(
-          onPressed: () {
-         showCongratulationsDialog(context);
-          },
-          child: Text(
-            'Finish',
-            style: getTextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
+          child: TextButton(
+            onPressed: () {
+              showCongratulationsDialog(context);
+            },
+            child: Text(
+              'Finish',
+              style: getTextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
             ),
           ),
-        ),
         ),
       ),
     ],
@@ -195,21 +200,18 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   );
 }
 
-
-
-
 Widget _buildbutton({
   required String title,
   required Color color,
   required Color textColor,
   required Color iconcolor,
-  required VoidCallback onTap
+  required VoidCallback onTap,
 }) {
   return InkWell(
     onTap: onTap,
     child: Container(
       height: 32,
-    
+
       decoration: BoxDecoration(
         color: AppColors.primaryBackground,
         border: Border.all(color: color),
@@ -222,7 +224,7 @@ Widget _buildbutton({
             Icon(Icons.add, color: iconcolor, size: 18),
             SizedBox(width: 8),
             Text(
-             title,
+              title,
               style: getTextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
@@ -236,13 +238,13 @@ Widget _buildbutton({
   );
 }
 
-
 void showCongratulationsDialog(BuildContext context) {
   showGeneralDialog(
     context: context,
     barrierDismissible: false,
     barrierColor: Colors.transparent,
-    pageBuilder: (context, animation, secondaryAnimation) => CongratulationsDialog(),
+    pageBuilder: (context, animation, secondaryAnimation) =>
+        CongratulationsDialog(),
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       return FadeTransition(opacity: animation, child: child);
     },

@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/workout/controllers/workoutcontroller.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 
 class WorkoutSummaryDialog extends StatefulWidget {
   VoidCallback? ontap;

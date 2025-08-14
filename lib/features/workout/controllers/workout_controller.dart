@@ -3,69 +3,105 @@ import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:get/route_manager.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
+import 'package:michaelcurranmc/features/workout/models/set_model.dart';
 import 'package:michaelcurranmc/features/workout/screens/restday.dart';
 import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
 import 'package:michaelcurranmc/features/workout/widgets/saveplan_dialog.dart';
 import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 
 class Workoutcontroller extends GetxController {
-
-
-  bool isSetCompleted(int index) => sets[index]['completed'] ?? false;
-  TextEditingController getKmController(int index) => sets[index]['km'];
-  TextEditingController getTimeController(int index) => sets[index]['time'];
-
-
-
-
-RxList<Map<String, dynamic>> sets = <Map<String, dynamic>>[
-    {'km': TextEditingController(), 'time': TextEditingController(), 'completed': false}
-  ].obs;
-
-  RxString exerciseName = 'Barbell Bench Press'.obs;
-  RxString restTimer = '0:30:00'.obs;
-
-  void addSet() {
-    sets.add({'km': TextEditingController(), 'time': TextEditingController(), 'completed': false});
-  }
-
-  bool deleteSet(int index) {
-    if (sets.length <= 1) {
-      Get.snackbar('Cannot Delete', 'At least one set is required', backgroundColor: Colors.orange, colorText: Colors.white);
-      return false;
-    }
-    sets[index]['km'].dispose();
-    sets[index]['time'].dispose();
-    sets.removeAt(index);
-    return true;
-  }
-
-  void toggleSetCompletion(int index) {
-    sets[index]['completed'] = !sets[index]['completed'];
-    sets.refresh();
-  }
-
-  
-
   RxList<String> selectedExercises = <String>[].obs;
-
   // Observable search query
   RxString searchQuery = ''.obs;
 
   bool isplan = false;
-
-
-  // Mapping of muscle groups to exercises
-  final Map<String, List<String>> muscleGroups = {
-    'Chest (Pectorals)': [
-      'Barbell Bench Press',
-      'Close-Grip Barbell Bench Press',
-      'Dumbbell Bench Press',
-      'Dumbbell Flyes',
-      'Dumbbell Pullover',
-    ],
-    // Add more muscle groups if needed
-  };
+  final RxMap<String, RxList<ExerciseCreateModel>> exercisedata = {
+    'Chest (Pectorals)': <ExerciseCreateModel>[
+      ExerciseCreateModel(
+        name: 'Barbell Bench Press',
+        type: 'strength',
+        timerActive: false,
+        sets: [
+          SetCreateModel(setNumber: 1, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 2, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 3, distanceKm: 0.0, duration: ''),
+        ],
+      ),
+      ExerciseCreateModel(
+        name: 'Close-Grip Barbell Bench Press',
+        type: 'strength',
+        timerActive: false,
+        sets: [
+          SetCreateModel(setNumber: 1, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 2, distanceKm: 0.0, duration: ''),
+        ],
+      ),
+      ExerciseCreateModel(
+        name: 'Dumbbell Bench Press',
+        type: 'strength',
+        timerActive: false,
+        sets: [
+          SetCreateModel(setNumber: 1, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 2, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 3, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 4, distanceKm: 0.0, duration: ''),
+        ],
+      ),
+      ExerciseCreateModel(
+        name: 'Dumbbell Flyes',
+        type: 'isolation',
+        timerActive: false,
+        sets: [
+          SetCreateModel(setNumber: 1, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 2, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 3, distanceKm: 0.0, duration: ''),
+        ],
+      ),
+      ExerciseCreateModel(
+        name: 'Dumbbell Pullover',
+        type: 'compound',
+        timerActive: false,
+        sets: [
+          SetCreateModel(setNumber: 1, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 2, distanceKm: 0.0, duration: ''),
+        ],
+      ),
+    ].obs,
+    'Back': <ExerciseCreateModel>[
+      ExerciseCreateModel(
+        name: 'Pull-ups',
+        type: 'compound',
+        timerActive: false,
+        sets: [
+          SetCreateModel(setNumber: 1, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 2, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 3, distanceKm: 0.0, duration: ''),
+        ],
+      ),
+      ExerciseCreateModel(
+        name: 'Barbell Rows',
+        type: 'compound',
+        timerActive: false,
+        sets: [
+          SetCreateModel(setNumber: 1, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 2, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 3, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 4, distanceKm: 0.0, duration: ''),
+        ],
+      ),
+      ExerciseCreateModel(
+        name: 'Lat Pulldowns',
+        type: 'isolation',
+        timerActive: false,
+        sets: [
+          SetCreateModel(setNumber: 1, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 2, distanceKm: 0.0, duration: ''),
+          SetCreateModel(setNumber: 3, distanceKm: 0.0, duration: ''),
+        ],
+      ),
+    ].obs,
+  }.obs;
   final List<Map<String, dynamic>> workouts = [
     {
       'title': 'Full Body Strength',
@@ -149,7 +185,6 @@ RxList<Map<String, dynamic>> sets = <Map<String, dynamic>>[
     );
   }
 
-  // Method to toggle selection of an exercise
   void toggleSelection(String exercise) {
     if (selectedExercises.contains(exercise)) {
       selectedExercises.remove(exercise);
@@ -159,35 +194,41 @@ RxList<Map<String, dynamic>> sets = <Map<String, dynamic>>[
   }
 
   // Method to filter exercises based on search query
+
   Map<String, List<String>> get filteredExercises {
-    return muscleGroups.map((group, exercises) {
-      final filtered = exercises
+    // Use .map() to iterate through the entries of the exercisedata map
+    return exercisedata.map((group, exercises) {
+      // Filter the exercises within each group based on the search query
+      final filteredExerciseNames = exercises
           .where(
-            (ex) => ex.toLowerCase().contains(searchQuery.value.toLowerCase()),
+            (ex) =>
+                ex.name.toLowerCase().contains(searchQuery.value.toLowerCase()),
           )
+          .map(
+            (ex) => ex.name,
+          ) // Map the filtered objects to just their names (String)
           .toList();
-      return MapEntry(group, filtered);
+      print("filteredExerciseNames ${selectedExercises}");
+      // print("filteredExerciseNames ${filteredExercises.length}");
+      // Return a MapEntry with the group name and the new list of filtered names
+      return MapEntry(group, filteredExerciseNames);
     });
+  }
+
+  // Method to add a new exercise to a specific muscle group
+  void addExercise({required ExerciseCreateModel exercise}) {
+    if (exercisedata.isNotEmpty && exercisedata.isNotEmpty) {
+      exercisedata[exercise.name]!.add(exercise);
+      exercisedata[exercise.type]!.add(exercise);
+    }
+
+    // exercisedata.add(exercise);
   }
 
   // Method to update search query
   void updateSearchQuery(String query) {
     searchQuery.value = query;
   }
-
-  //add workout set
-
-
-  @override
-  void onClose() {
-    for (var set in sets) {
-      set['km']?.dispose();
-      set['time']?.dispose();
-    }
-    super.onClose();
-  }
-
-
 
   void showRestDayDialog(BuildContext context) {
     showDialog(
@@ -309,5 +350,3 @@ RxList<Map<String, dynamic>> sets = <Map<String, dynamic>>[
     );
   }
 }
-
-
