@@ -1,10 +1,10 @@
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/auth/controller/basic_info_controllers.dart';
-import 'package:michaelcurranmc/features/auth/forgor_password_screen.dart';
-import 'package:michaelcurranmc/features/auth/password_change_succes.dart';
-import 'package:michaelcurranmc/features/auth/rest_password_screen.dart';
-import 'package:michaelcurranmc/features/auth/login_page.dart';
-import 'package:michaelcurranmc/features/auth/forgot_otp_page.dart';
+import 'package:michaelcurranmc/features/auth/screen/forgor_password_screen.dart';
+import 'package:michaelcurranmc/features/auth/screen/password_change_succes.dart';
+import 'package:michaelcurranmc/features/auth/screen/rest_password_screen.dart';
+import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
+import 'package:michaelcurranmc/features/auth/screen/forgot_otp_page.dart';
 import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/info_tooltip_screen.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/basic_info_screen.dart';
@@ -12,7 +12,7 @@ import 'package:michaelcurranmc/features/onboarding_screen_info/experience_level
 import 'package:michaelcurranmc/features/onboarding_screen_info/onboarding_skills_screen.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/train_selection_screen.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/workout_frequency_screen.dart';
-import 'package:michaelcurranmc/features/screen/wellcome_page.dart';
+import 'package:michaelcurranmc/features/onboarding_screen_info/wellcome_page.dart';
 import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 

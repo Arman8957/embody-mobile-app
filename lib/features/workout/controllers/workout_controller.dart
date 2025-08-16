@@ -13,7 +13,6 @@ import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 class Workoutcontroller extends GetxController {
   // --- EDITED SECTION 1: Changed from RxList<String> to RxList<ExerciseCreateModel> ---
   RxList<ExerciseCreateModel> selectedExercises = <ExerciseCreateModel>[].obs;
-  // ------------------------------------------------------------------------------------
 
   // Observable search query
   RxString searchQuery = ''.obs;
@@ -192,8 +191,11 @@ class Workoutcontroller extends GetxController {
   void toggleSelection(ExerciseCreateModel exercise) {
     if (selectedExercises.contains(exercise)) {
       selectedExercises.remove(exercise);
+
+    
     } else {
       selectedExercises.add(exercise);
+      print("Selected exercises: ${selectedExercises}");
     }
   }
   // --------------------------------------------------------------------------

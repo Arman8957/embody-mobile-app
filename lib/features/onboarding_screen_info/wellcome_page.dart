@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:michaelcurranmc/features/auth/login_page.dart';
-import 'package:michaelcurranmc/features/screen/singup_page.dart';
+import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
+import 'package:michaelcurranmc/features/auth/screen/singup_page.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -113,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => RegistrationScreen()),
+                        MaterialPageRoute(builder: (_) => SingupPage()),
                       );
                     },
                     child: const Text(
