@@ -11,7 +11,10 @@ import 'package:michaelcurranmc/features/workout/widgets/saveplan_dialog.dart';
 import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 
 class Workoutcontroller extends GetxController {
-  RxList<String> selectedExercises = <String>[].obs;
+  // --- EDITED SECTION 1: Changed from RxList<String> to RxList<ExerciseCreateModel> ---
+  RxList<ExerciseCreateModel> selectedExercises = <ExerciseCreateModel>[].obs;
+  // ------------------------------------------------------------------------------------
+
   // Observable search query
   RxString searchQuery = ''.obs;
 
@@ -185,35 +188,32 @@ class Workoutcontroller extends GetxController {
     );
   }
 
-  void toggleSelection(String exercise) {
+  // --- EDITED SECTION 2: Changed parameter from String to ExerciseCreateModel ---
+  void toggleSelection(ExerciseCreateModel exercise) {
     if (selectedExercises.contains(exercise)) {
       selectedExercises.remove(exercise);
     } else {
       selectedExercises.add(exercise);
     }
   }
+  // --------------------------------------------------------------------------
 
-  // Method to filter exercises based on search query
-
-  Map<String, List<String>> get filteredExercises {
-    // Use .map() to iterate through the entries of the exercisedata map
+  // --- EDITED SECTION 3: Updated return type and logic to handle ExerciseCreateModel ---
+  Map<String, List<ExerciseCreateModel>> get filteredExercises {
+    if (searchQuery.value.isEmpty) {
+      return exercisedata.map((key, value) => MapEntry(key, value.toList()));
+    }
     return exercisedata.map((group, exercises) {
-      // Filter the exercises within each group based on the search query
-      final filteredExerciseNames = exercises
+      final filteredExerciseList = exercises
           .where(
             (ex) =>
                 ex.name.toLowerCase().contains(searchQuery.value.toLowerCase()),
           )
-          .map(
-            (ex) => ex.name,
-          ) // Map the filtered objects to just their names (String)
           .toList();
-      print("filteredExerciseNames ${selectedExercises}");
-      // print("filteredExerciseNames ${filteredExercises.length}");
-      // Return a MapEntry with the group name and the new list of filtered names
-      return MapEntry(group, filteredExerciseNames);
+      return MapEntry(group, filteredExerciseList);
     });
   }
+  // ------------------------------------------------------------------------------------
 
   // Method to add a new exercise to a specific muscle group
   void addExercise({required ExerciseCreateModel exercise}) {
@@ -221,8 +221,6 @@ class Workoutcontroller extends GetxController {
       exercisedata[exercise.name]!.add(exercise);
       exercisedata[exercise.type]!.add(exercise);
     }
-
-    // exercisedata.add(exercise);
   }
 
   // Method to update search query
