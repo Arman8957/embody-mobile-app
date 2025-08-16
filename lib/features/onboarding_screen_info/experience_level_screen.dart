@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:michaelcurranmc/features/onboarding_screen_info/train_selection_screen.dart';
 import 'workout_frequency_screen.dart';
 
 class ExperienceLevelScreen extends StatefulWidget {
@@ -161,7 +162,7 @@ class _ExperienceLevelScreenState extends State<ExperienceLevelScreen> {
                     child: ElevatedButton(
                       onPressed: selectedIndex != null
                           ? () {
-                        Get.to(() => const WorkoutFrequencyScreen());
+                        Get.to(() => const WorkoutTypeScreen());
                       }
                           : null,
                       style: ElevatedButton.styleFrom(
@@ -192,7 +193,7 @@ class _ExperienceLevelScreenState extends State<ExperienceLevelScreen> {
                     height: 40,
                     child: OutlinedButton(
                       onPressed: () {
-                        Get.to(() => const WorkoutFrequencyScreen());
+                        Get.to(() => const WorkoutTypeScreen());
                       },
                       style: OutlinedButton.styleFrom(
                         backgroundColor: const Color(0xFFF9FAFB),

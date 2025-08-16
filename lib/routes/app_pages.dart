@@ -71,7 +71,7 @@ class AppPages {
     GetPage(name: AppRoute.basicInfo, page: () => BasicInfoScreen()),
     GetPage(name: AppRoute.goalSelection, page: () => const GoalSelectionScreen()),
     GetPage(name: AppRoute.experienceLevel, page: () => const ExperienceLevelScreen()),
-    GetPage(name:AppRoute.workoutFrequency, page: () => const WorkoutFrequencyScreen()),
+    GetPage(name:AppRoute.workoutFrequency, page: () => const WorkoutTypeScreen()),
     GetPage(name: AppRoute.workoutType, page: () => const WorkoutTypeScreen()),
 
     // GetPage(name: emailsent, page: () => OTPScreen()),

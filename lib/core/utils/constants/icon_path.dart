@@ -7,7 +7,7 @@ class IconPath {
   static const String react = 'assets/icons/react.png';
   static const String search = 'assets/icons/search.png';
   static const String share = 'assets/icons/share.png';
-  static const String notification = 'assets/icons/notification.png';
+  static const String notification = 'assets/icons/svg_icons/notification.svg';
   static const String comment = 'assets/icons/comment.png';
   static const String gymimage = 'assets/icons/gym.png';
   static const String likevideo = 'assets/icons/likevideo.png';
@@ -25,5 +25,11 @@ class IconPath {
   static const String dumbbell = 'assets/icons/dumbbell-fitness.svg';
   static const String vector = 'assets/icons/Vector.svg';
   static const String calender = 'assets/icons/calender.svg';
+  static const String group = 'assets/icons/svg_icons/group.svg';
+  static const String groupgreen = 'assets/icons/svg_icons/groupgreen.svg';
+  static const String searchicon = 'assets/icons/searchicon.png';
+  static const String groupicon = 'assets/icons/groupicon.png';
+  static const String notificationicon = 'assets/icons/notificationicon.png';
+  static const String love = 'assets/icons/love.png';
 
 }
