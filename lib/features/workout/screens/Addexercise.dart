@@ -71,12 +71,10 @@ class AddExercise extends StatelessWidget {
                   child: SizedBox(
                     height: 48,
                     child: TextField(
+                      // --- EDITED SECTION 1: Updated onChanged handler ---
                       onChanged: (value) =>
-                          controller.filteredExercises.entries.where(
-                            (entry) => entry.key.toLowerCase().contains(
-                              value.toLowerCase(),
-                            ),
-                          ),
+                          controller.updateSearchQuery(value),
+                      // ----------------------------------------------------
                       decoration: InputDecoration(
                         hintText: 'Dumbbell Flyes',
                         prefixIcon: Padding(
@@ -170,7 +168,15 @@ class AddExercise extends StatelessWidget {
                                           value: true,
                                           onChanged: (value) {},
                                         ),
-                                        Text(e),
+                                        // --- EDITED SECTION 2: Display name and type for selected exercises ---
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(e.name),
+                                            Text(e.type ?? '', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                          ],
+                                        ),
+                                        // ----------------------------------------------------------------------
                                         const SizedBox(width: 8),
                                         IconButton(
                                           icon: const Icon(Icons.close),
@@ -251,10 +257,15 @@ class AddExercise extends StatelessWidget {
                               child: ListTile(
                                 dense: true,
                                 contentPadding: EdgeInsets.zero,
-                                title: Text(
-                                  exercise,
-                                  style: const TextStyle(fontSize: 14),
+                                // --- EDITED SECTION 3: Display name and type for available exercises ---
+                                title: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(exercise.name),
+                                    Text(exercise.type ?? '', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                  ],
                                 ),
+                                // -----------------------------------------------------------------------
                                 trailing: Icon(
                                   controller.selectedExercises.contains(
                                         exercise,
