@@ -6,16 +6,16 @@ import 'package:michaelcurranmc/features/auth/controller/Authentication_controll
 import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'mail_otp.dart';
 import 'package:flutter/gestures.dart';
-import 'package:michaelcurranmc/features/auth/login_page.dart';
+import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
 
-class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({super.key});
+class SingupPage extends StatefulWidget {
+  const SingupPage({super.key});
 
   @override
-  State<RegistrationScreen> createState() => _RegistrationScreenState();
+  State<SingupPage> createState() => _SingupPageState();
 }
 
-class _RegistrationScreenState extends State<RegistrationScreen> {
+class _SingupPageState extends State<SingupPage> {
   // final _emailController = TextEditingController();
   // final _passwordController = TextEditingController();
   // final _confirmController = TextEditingController();
@@ -135,6 +135,23 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ],
                   ),
                   SizedBox(height: h * 0.02),
+
+
+
+                  Container(
+                    height: 120,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.grey, // Set the border color
+                        width: 1.0, // Set the border width
+                      ),
+                    ),
+                  ),
+
+
+
                   _buildPasswordField(
                     "Confirm Password",
                     authController.confirmController,
@@ -149,9 +166,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         : ElevatedButton(
                             onPressed: () {
                               //sign up function
-                           
+
                               authController.signup();
-                              
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF57C773),

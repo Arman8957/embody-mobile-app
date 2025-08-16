@@ -8,7 +8,7 @@ import 'package:michaelcurranmc/core/models/login_response.dart';
 import 'package:michaelcurranmc/core/models/signup_response_nodel.dart';
 import 'package:michaelcurranmc/core/models/user_model.dart';
 import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
-import 'package:michaelcurranmc/features/screen/mail_otp.dart';
+import 'package:michaelcurranmc/features/auth/screen/mail_otp.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 
 class Authcontroller extends GetxController {

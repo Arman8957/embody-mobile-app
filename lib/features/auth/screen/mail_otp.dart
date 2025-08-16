@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
-import 'package:michaelcurranmc/features/auth/login_page.dart';
+import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
 import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart';
 
 class OTPScreen extends StatefulWidget {
