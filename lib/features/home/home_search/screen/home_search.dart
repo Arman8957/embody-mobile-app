@@ -70,8 +70,8 @@ class _HomeSearchPageState extends State<HomeSearchPage> with TickerProviderStat
                             hintText: 'Search',
                             prefixIcon: Image.asset(
                               IconPath.search,
-                              width: 24,
-                              height: 24,
+                              width: 20,
+                              height: 20,
                               color: const Color(0xFFD2D6DB),
                             ),
                             prefixIconConstraints: const BoxConstraints(

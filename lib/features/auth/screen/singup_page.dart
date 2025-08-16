@@ -1,10 +1,11 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
-import 'package:michaelcurranmc/routes/app_routes.dart';
-import 'mail_otp.dart';
 import 'package:flutter/gestures.dart';
 import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
 
@@ -16,63 +17,31 @@ class SingupPage extends StatefulWidget {
 }
 
 class _SingupPageState extends State<SingupPage> {
-  // final _emailController = TextEditingController();
-  // final _passwordController = TextEditingController();
-  // final _confirmController = TextEditingController();
-
   final Authcontroller authController = Get.put(Authcontroller());
 
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+
+  bool _has8Characters = false;
+  bool _hasUppercase = false;
+  bool _hasLowercase = false;
+  bool _hasSymbol = false;
   int _strength = 0;
 
-  void _checkStrength(String pass) {
-    int strength = 0;
-    if (pass.length >= 8) {
-      strength = 3;
-    } else if (pass.length >= 6) {
-      strength = 2;
-    } else if (pass.isNotEmpty) {
-      strength = 1;
-    }
-    setState(() => _strength = strength);
-  }
+  void _checkPassword(String pass) {
+    setState(() {
+      _has8Characters = pass.length >= 8;
+      _hasUppercase = pass.contains(RegExp(r'[A-Z]'));
+      _hasLowercase = pass.contains(RegExp(r'[a-z]'));
+      _hasSymbol = pass.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'));
 
-  void _validateAndGoToOTP() {
-    final email = authController.emailController.text.trim();
-    final pass = authController.passwordController.text;
-    authController.confirmController.text;
-
-    if (email.isEmpty ||
-        pass.isEmpty ||
-        authController.confirmController.text.isEmpty) {
-      _showError("Please fill all fields.");
-      return;
-    }
-
-    if (pass != authController.confirmController.text) {
-      _showError("Passwords do not match.");
-      return;
-    }
-
-    Navigator.push(context, MaterialPageRoute(builder: (_) => OTPScreen()));
-  }
-
-  void _showError(String message) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFFF6FCF8),
-        title: const Text("Error"),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("OK"),
-          ),
-        ],
-      ),
-    );
+      int strength = 0;
+      if (_has8Characters) strength++;
+      if (_hasUppercase) strength++;
+      if (_hasLowercase) strength++;
+      if (_hasSymbol) strength++;
+      _strength = strength;
+    });
   }
 
   @override
@@ -117,41 +86,33 @@ class _SingupPageState extends State<SingupPage> {
                     authController.passwordController,
                     _obscurePassword,
                     () => setState(() => _obscurePassword = !_obscurePassword),
-                    _checkStrength,
+                    _checkPassword,
                   ),
-                  SizedBox(height: h * 0.01),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "Strong",
-                        style: getTextStyle(
-                          color: const Color(0xFF57C773),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      SizedBox(width: w * 0.4, child: _buildStrengthBox()),
-                    ],
-                  ),
+                  _strength > 0 ? SizedBox(height: h * 0.01) : Container(),
+
+                  _strength > 0
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "Strong",
+                              style: getTextStyle(
+                                color: const Color(0xFF57C773),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            SizedBox(
+                              width: w * 0.4,
+                              child: _buildStrengthBox(),
+                            ),
+                          ],
+                        )
+                      : Container(),
+                  _strength > 0 ? SizedBox(height: h * 0.02) : Container(),
+
+                  _strength > 0 ? _buildPasswordValidationBox() : Container(),
                   SizedBox(height: h * 0.02),
-
-
-
-                  Container(
-                    height: 120,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.grey, // Set the border color
-                        width: 1.0, // Set the border width
-                      ),
-                    ),
-                  ),
-
-
-
                   _buildPasswordField(
                     "Confirm Password",
                     authController.confirmController,
@@ -348,10 +309,9 @@ class _SingupPageState extends State<SingupPage> {
         filled: true,
         fillColor: Colors.white,
         suffixIcon: IconButton(
-          icon: Icon(
-            obscure ? Icons.visibility_off : Icons.visibility,
-            color: Colors.grey,
-          ),
+          icon: obscure
+              ? SvgPicture.asset('assets/icons/eyes.svg', color: Colors.grey)
+              : SvgPicture.asset('assets/icons/eyes.svg', color: Colors.black),
           onPressed: toggle,
         ),
         border: OutlineInputBorder(
@@ -370,9 +330,50 @@ class _SingupPageState extends State<SingupPage> {
     );
   }
 
+  Widget _buildPasswordValidationBox() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F8FF),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Your password must have at least:",
+            style: getTextStyle(fontSize: 14, color: Colors.black87),
+          ),
+          const SizedBox(height: 12),
+          _buildValidationRow("8 characters", _has8Characters),
+          _buildValidationRow("1 upper case", _hasUppercase),
+          _buildValidationRow("1 lower case", _hasLowercase),
+          _buildValidationRow("1 symbol", _hasSymbol),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildValidationRow(String text, bool isValid) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        children: [
+          Icon(
+            isValid ? Icons.check_circle_outline : Icons.close,
+            color: isValid ? Colors.green : Colors.red,
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Text(text, style: getTextStyle(fontSize: 14, color: Colors.black54)),
+        ],
+      ),
+    );
+  }
+
   Widget _buildStrengthBox() {
     return Row(
-      children: List.generate(3, (i) {
+      children: List.generate(4, (i) {
         return Expanded(
           child: Container(
             height: 6,
