@@ -2,21 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:get/route_manager.dart';
+import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
 import 'package:michaelcurranmc/features/workout/models/set_model.dart';
 import 'package:michaelcurranmc/features/workout/screens/restday.dart';
 import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
-import 'package:michaelcurranmc/features/workout/widgets/saveplan_dialog.dart';
 import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 
 class Workoutcontroller extends GetxController {
-  // --- EDITED SECTION 1: Changed from RxList<String> to RxList<ExerciseCreateModel> ---
   RxList<ExerciseCreateModel> selectedExercises = <ExerciseCreateModel>[].obs;
-
-  // Observable search query
   RxString searchQuery = ''.obs;
-
   bool isplan = false;
   final RxMap<String, RxList<ExerciseCreateModel>> exercisedata = {
     'Chest (Pectorals)': <ExerciseCreateModel>[
@@ -123,42 +119,6 @@ class Workoutcontroller extends GetxController {
       'duration': '45 mins',
       'volume': '3.25 KG',
     },
-    {
-      'title': 'Leg Day Intense',
-      'creator': 'Created By @sarahwilson',
-      'exercises': 3,
-      'sets': 5,
-      'reps': 40,
-      'duration': '50 mins',
-      'volume': '4.15 KG',
-    },
-    {
-      'title': 'Core & Cardio',
-      'creator': 'Created By @alexbrown',
-      'exercises': 5,
-      'sets': 4,
-      'reps': 60,
-      'duration': '35 mins',
-      'volume': '1.90 KG',
-    },
-    {
-      'title': 'Push Pull Split',
-      'creator': 'Created By @chrisdavis',
-      'exercises': 6,
-      'sets': 7,
-      'reps': 85,
-      'duration': '55 mins',
-      'volume': '3.67 KG',
-    },
-    {
-      'title': 'HIIT Training',
-      'creator': 'Created By @lisagarcia',
-      'exercises': 8,
-      'sets': 3,
-      'reps': 30,
-      'duration': '25 mins',
-      'volume': '2.45 KG',
-    },
   ];
 
   void showWorkoutSummaryDialog(BuildContext context) {
@@ -182,25 +142,79 @@ class Workoutcontroller extends GetxController {
   void showSavePlanDialog(BuildContext context) {
     showDialog(
       context: context,
-      barrierDismissible: true,
-      builder: (_) => SavePlanDialog(),
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: AppColors.primaryBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ),
+                const SizedBox(height: 16.0),
+                Text(
+                  'Upgrade to premium to save this workout',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 24.0),
+                ElevatedButton(
+                  onPressed: () {
+                  
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.greenbutton,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.0),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 48,
+                      vertical: 16,
+                    ),
+                  ),
+                  child: FittedBox(
+                    child: Text(
+                      'Upgrade To Premium',
+                      style: getTextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textWhite,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
-  // --- EDITED SECTION 2: Changed parameter from String to ExerciseCreateModel ---
   void toggleSelection(ExerciseCreateModel exercise) {
     if (selectedExercises.contains(exercise)) {
       selectedExercises.remove(exercise);
-
-    
     } else {
       selectedExercises.add(exercise);
-      print("Selected exercises: ${selectedExercises}");
     }
   }
-  // --------------------------------------------------------------------------
 
-  // --- EDITED SECTION 3: Updated return type and logic to handle ExerciseCreateModel ---
   Map<String, List<ExerciseCreateModel>> get filteredExercises {
     if (searchQuery.value.isEmpty) {
       return exercisedata.map((key, value) => MapEntry(key, value.toList()));
@@ -215,9 +229,7 @@ class Workoutcontroller extends GetxController {
       return MapEntry(group, filteredExerciseList);
     });
   }
-  // ------------------------------------------------------------------------------------
 
-  // Method to add a new exercise to a specific muscle group
   void addExercise({required ExerciseCreateModel exercise}) {
     if (exercisedata.isNotEmpty && exercisedata.isNotEmpty) {
       exercisedata[exercise.name]!.add(exercise);
@@ -225,7 +237,6 @@ class Workoutcontroller extends GetxController {
     }
   }
 
-  // Method to update search query
   void updateSearchQuery(String query) {
     searchQuery.value = query;
   }
@@ -267,8 +278,8 @@ class Workoutcontroller extends GetxController {
                           Get.to(Restday());
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.black, // Background color
-                          foregroundColor: Colors.white, // Text color
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8.0),
                           ),
@@ -292,8 +303,8 @@ class Workoutcontroller extends GetxController {
                 ),
                 const SizedBox(height: 8.0),
                 TextFormField(
-                  readOnly: true, // Make it read-only as it's a date picker
-                  initialValue: '24 June 025', // Initial date from the image
+                  readOnly: true,
+                  initialValue: '24 June 025',
                   decoration: InputDecoration(
                     suffixIcon: const Icon(Icons.calendar_today),
                     border: OutlineInputBorder(
@@ -305,25 +316,20 @@ class Workoutcontroller extends GetxController {
                     ),
                   ),
                   onTap: () async {
-                    DateTime? pickedDate = await showDatePicker(
+                    await showDatePicker(
                       context: context,
                       initialDate: DateTime.now(),
                       firstDate: DateTime(2000),
                       lastDate: DateTime(2101),
                     );
-                    if (pickedDate != null) {
-                      // Update the text field with the selected date
-                    }
                   },
                 ),
                 const SizedBox(height: 20.0),
                 Row(
                   children: [
                     Checkbox(
-                      value: false, // You'll manage this state
-                      onChanged: (bool? newValue) {
-                        // Handle checkbox state change
-                      },
+                      value: false,
+                      onChanged: (bool? newValue) {},
                     ),
                     Text(
                       'Description (Optional)',

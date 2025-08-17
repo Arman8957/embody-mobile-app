@@ -1,7 +1,11 @@
 // ignore_for_file: library_private_types_in_public_api
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/screens/profile_overview.dart';
+import 'package:michaelcurranmc/features/profile/controllers/profile_controller.dart';
 
 class Subscription extends StatefulWidget {
   const Subscription({super.key});
@@ -15,6 +19,7 @@ class _SubscriptionState extends State<Subscription> {
 
   @override
   Widget build(BuildContext context) {
+     final EditProfileController controller = Get.put(EditProfileController());
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
       body: SafeArea(
@@ -36,7 +41,11 @@ class _SubscriptionState extends State<Subscription> {
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: const Icon(Icons.close, color: AppColors.textSecondary, size: 24),
+                    child: const Icon(
+                      Icons.close,
+                      color: AppColors.textSecondary,
+                      size: 24,
+                    ),
                   ),
                 ],
               ),
@@ -85,7 +94,10 @@ class _SubscriptionState extends State<Subscription> {
 
                     // Discount Banner
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.grey[100],
                         borderRadius: BorderRadius.circular(6),
@@ -117,14 +129,15 @@ class _SubscriptionState extends State<Subscription> {
                       ),
                     ),
 
-                 SizedBox(height: 24),
+                    SizedBox(height: 24),
 
                     // Continue Button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () {
-                          // Handle continue action
+                          Get.to(ProfileOverview());
+                           controller.updatePremiumStatus(true);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.greenbutton,
@@ -148,13 +161,10 @@ class _SubscriptionState extends State<Subscription> {
                     const SizedBox(height: 8),
 
                     // Cancel Anytime
-                     Center(
+                    Center(
                       child: Text(
                         'Cancel Anytime',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[500],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[500]),
                       ),
                     ),
 
@@ -203,7 +213,11 @@ class _SubscriptionState extends State<Subscription> {
                 borderRadius: BorderRadius.circular(3),
               ),
               child: selected
-                  ? Icon(Icons.check, color: AppColors.primaryBackground, size: 14)
+                  ? Icon(
+                      Icons.check,
+                      color: AppColors.primaryBackground,
+                      size: 14,
+                    )
                   : null,
             ),
             const SizedBox(width: 12),

@@ -192,9 +192,12 @@ class _HomePageState extends State<HomePage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  const SocialIcon(iconPath: IconPath.react, label: '1.3k'),
+                  const SocialIcon(
+                    
+                    iconPath: IconPath.react, label: '1.3k'),
                   const SizedBox(width: 40),
                   SocialIcon(
+                    
                     iconPath: IconPath.comment,
                     label: '10',
                     onTap: () {

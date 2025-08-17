@@ -23,7 +23,8 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   final CreateWorkflowController controller = Get.put(
     CreateWorkflowController(),
   );
-final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
+  final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
+  bool isLoading = false;
 
 
 
@@ -49,7 +50,10 @@ final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
                 physics: NeverScrollableScrollPhysics(),
                 itemCount: 2,
                 itemBuilder: (context, index) {
-                  return WorkflowCard(set: controller.sets);
+                  return WorkflowCard(
+                    set: controller.sets,
+                    isLoading: isLoading,
+                  );
                 },
               ),
 

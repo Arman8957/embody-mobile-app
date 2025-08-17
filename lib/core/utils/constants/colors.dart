@@ -88,4 +88,6 @@ class AppColors {
   static const Color containercolor = Color(0xFFF6FCF8);
   static const Color orrengecontainer = Color(0xFFEF6820);
   static const Color orrengebackground = Color(0xFFFEF6EE);
+  static const Color greencontainer = Color(0xFFD3F8DF);
+
 }
