@@ -1,10 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:loading_indicator/loading_indicator.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
+import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
 import 'package:flutter/gestures.dart';
 import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
@@ -123,7 +124,19 @@ class _SingupPageState extends State<SingupPage> {
                   SizedBox(height: h * 0.03),
                   Obx(
                     () => (authController.isloading.value)
-                        ? Center(child: CircularProgressIndicator())
+                        ?  Center(
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              child: LoadingIndicator(
+                                indicatorType: Indicator.ballPulseSync,
+
+                                colors:  [AppColors.greenbutton],
+                                strokeWidth: 2,
+                                backgroundColor: Colors.transparent,
+                              ),
+                            ),
+                          )
                         : ElevatedButton(
                             onPressed: () {
                               //sign up function

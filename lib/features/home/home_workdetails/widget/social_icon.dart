@@ -43,11 +43,7 @@ class _SocialIconState extends State<SocialIcon> {
       onTap: _handleTap,
       child: Row(
         children: [
-          Image.asset(
-            displayIcon,
-            width: 24,
-            height: 24,
-          ),
+          Image.asset(displayIcon, width: 24, height: 24),
           const SizedBox(width: 6),
           Text(
             widget.label,

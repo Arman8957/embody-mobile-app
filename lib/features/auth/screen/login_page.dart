@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
+import 'package:loading_indicator/loading_indicator.dart';
+import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
 
 class LoginPage extends StatelessWidget {
@@ -60,6 +61,14 @@ class LoginPage extends StatelessWidget {
                       controller: authcontroller.emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
+                        focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            
+                            color: AppColors.greenbutton,
+                          ),
+                        ),
+                           
                         hintText: 'your.email@example.com',
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -87,9 +96,17 @@ class LoginPage extends StatelessWidget {
                     width: w,
                     height: 48,
                     child: TextField(
+                      
                       controller: authcontroller.passwordController,
                       obscureText: true,
                       decoration: InputDecoration(
+                        focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            
+                            color: AppColors.greenbutton,
+                          ),
+                        ),
                         hintText: 'Enter your password',
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -119,7 +136,19 @@ class LoginPage extends StatelessWidget {
                   SizedBox(height: h * 0.005),
                   Obx(
                     () => authcontroller.isloading.value
-                        ? Center(child: CircularProgressIndicator())
+                        ? Center(
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              child: LoadingIndicator(
+                                indicatorType: Indicator.ballPulseSync,
+
+                                colors:  [AppColors.greenbutton],
+                                strokeWidth: 2,
+                                backgroundColor: Colors.transparent,
+                              ),
+                            ),
+                          )
                         : SizedBox(
                             width: w,
                             height: 48,

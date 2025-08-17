@@ -17,11 +17,12 @@ class CreatePlan extends StatefulWidget {
 
 class _CreatePlanState extends State<CreatePlan> {
   final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
- final CreateWorkflowController controller = Get.put(
+  final CreateWorkflowController controller = Get.put(
     CreateWorkflowController(),
   );
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
+  bool isLoading = false;
 
   List<Map<String, dynamic>> exercises = [
     {
@@ -56,7 +57,10 @@ class _CreatePlanState extends State<CreatePlan> {
                 itemBuilder: (context, index) {
                   return Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: WorkflowCard(set: controller.sets,),
+                    child: WorkflowCard(
+                      set: controller.sets,
+                      isLoading: isLoading,
+                    ),
                   );
                 },
               ),

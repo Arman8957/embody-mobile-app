@@ -10,6 +10,14 @@ class EditProfileController extends GetxController {
   final TextEditingController inchController = TextEditingController();
   final TextEditingController weightController = TextEditingController();
 
+  //Premium Subscription
+  var isPremium = false.obs;
+
+  // Method to update premium status
+  void updatePremiumStatus(bool newValue) {
+    isPremium.value = newValue;
+  }
+
   // State variables
   var selectedBirthday = Rx<String?>(null);
   var selectedGender = Rx<String?>(null);
