@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:michaelcurranmc/core/models/login_response.dart';
-import 'package:michaelcurranmc/core/models/signup_response_nodel.dart';
-import 'package:michaelcurranmc/core/models/user_model.dart';
+import 'package:michaelcurranmc/core/models/user_signin.dart' hide User;
+import 'package:michaelcurranmc/core/models/user_signup.dart';
 import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
+import 'package:michaelcurranmc/core/utils/logging/logger.dart';
 import 'package:michaelcurranmc/features/auth/screen/mail_otp.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 
@@ -17,13 +17,13 @@ class Authcontroller extends GetxController {
   final emailController = TextEditingController(); // 📧 Email input
   final passwordController = TextEditingController();
   final confirmController = TextEditingController();
+
   // 🌐 API Configuration
-  // static const String baseUrl = 'https://embody-michaelcurranmc.onrender.com';
   static const String signupEndpoint = '/auth/signup';
   static const String loginEndpoint = '/auth/signin';
   RxBool isloading = false.obs;
   final RxString errorMessage = ''.obs; // ❌ Error message
-  final Rx<User?> currentUser = Rx<User?>(null); // 👤 Current user data
+  // final Rx<User?> currentUser = Rx<User?>(null); // 👤 Current user data
   final RxString accessToken = ''.obs; // 🔑 JWT token
   final RxString refreshtoken = ''.obs;
   RxBool isEmailVerified = false.obs;
@@ -60,6 +60,7 @@ class Authcontroller extends GetxController {
             const Duration(seconds: 30), // ⏱️ 30 second timeout
             onTimeout: () {
               throw Exception('⏱️ Request timeout. Please try again.');
+            
             },
           );
 
@@ -68,8 +69,14 @@ class Authcontroller extends GetxController {
 
       // ✅ Handle successful response
       if (response.statusCode == 200 || response.statusCode == 201) {
+        print('Decoding..');
         final jsonResponse = jsonDecode(response.body);
-        final signupResponse = SignupResponse.fromJson(jsonResponse);
+        print('Decoaded......');
+
+        print('Sign up json loading...');
+        final signupResponse = User.fromJson(jsonResponse);
+        AppLoggerHelper.debug(signupResponse.user.email.toString());
+        print('Sign up json loaded........');
 
         // 💾 Store user data and token
         // currentUser.value = signupResponse.user;
@@ -77,6 +84,8 @@ class Authcontroller extends GetxController {
         isEmailVerified = signupResponse.user.isVerified.obs;
 
         print('✅ Signup successful: ${signupResponse.message}');
+        
+
 
         // 🎉 Show success message
         Get.snackbar(
@@ -87,9 +96,8 @@ class Authcontroller extends GetxController {
           icon: const Icon(Icons.check_circle, color: Colors.white),
         );
 
-        // // 🧹 Clear form
-        // _clearForm();
-        // 🔄 Navigate to dashboard
+  
+        // 🔄 Navigate to verification email
         Get.to(
           OTPScreen(
             email: emailController.text,
@@ -146,10 +154,10 @@ class Authcontroller extends GetxController {
     );
 
     if (response.statusCode == 200) {
-      final loginResponse = LoginResponse.fromJson(jsonDecode(response.body));
+      final loginResponse = UserSignin.fromJson(jsonDecode(response.body));
       
       // Store data
-      currentUser.value = loginResponse.user;
+      // currentUser.value = loginResponse.user;
       accessToken.value = loginResponse.accessToken;
       userid.value = loginResponse.user.id;
       // refreshToken.value = loginResponse.refreshToken;
@@ -174,6 +182,3 @@ class Authcontroller extends GetxController {
     update();
   }
 }}
-
-
-
