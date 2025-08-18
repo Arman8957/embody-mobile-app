@@ -1,25 +1,25 @@
-// 📋 Login Response Model
-import 'package:michaelcurranmc/core/models/user_model.dart';
+// // 📋 Login Response Model
+// import 'package:michaelcurranmc/core/models/user_model.dart';
 
-class LoginResponse {
-  final String message;
-  final String accessToken;
-  final String refreshToken;
-  final User user;
+// class LoginResponse {
+//   final String message;
+//   final String accessToken;
+//   final String refreshToken;
+//   final User user;
 
-  LoginResponse({
-    required this.message,
-    required this.accessToken,
-    required this.refreshToken,
-    required this.user,
-  });
+//   LoginResponse({
+//     required this.message,
+//     required this.accessToken,
+//     required this.refreshToken,
+//     required this.user,
+//   });
 
-  factory LoginResponse.fromJson(Map<String, dynamic> json) {
-    return LoginResponse(
-      message: json['message'],
-      accessToken: json['access_token'],
-      refreshToken: json['refreshToken'],
-      user: User.fromJson(json['user']),
-    );
-  }
-}
+//   factory LoginResponse.fromJson(Map<String, dynamic> json) {
+//     return LoginResponse(
+//       message: json['message'],
+//       accessToken: json['access_token'],
+//       refreshToken: json['refreshToken'],
+//       user: User.fromJson(json['user']),
+//     );
+//   }
+// }

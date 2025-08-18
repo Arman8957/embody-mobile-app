@@ -125,7 +125,7 @@ class _SingupPageState extends State<SingupPage> {
                   Obx(
                     () => (authController.isloading.value)
                         ?  Center(
-                            child: Container(
+                            child: SizedBox(
                               width: 40,
                               height: 40,
                               child: LoadingIndicator(
