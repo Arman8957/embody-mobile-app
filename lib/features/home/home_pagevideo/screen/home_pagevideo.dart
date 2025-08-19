@@ -118,7 +118,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                           },
                           child: Image.asset(
                             isLiked
-                                ? IconPath.afterlike
+                                ? IconPath.videoafterlike
                                 : 'assets/icons/likevideo.png',
                             width: 32,
                             height: 32,

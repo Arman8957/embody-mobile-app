@@ -31,5 +31,6 @@ class IconPath {
   static const String groupicon = 'assets/icons/groupicon.png';
   static const String notificationicon = 'assets/icons/notificationicon.png';
   static const String love = 'assets/icons/love.png';
+  static const String videoafterlike = 'assets/icons/videoafterlike.png';
 
 }

@@ -121,7 +121,7 @@ class _GoalSelectionScreenState extends State<GoalSelectionScreen> {
                               offset: const Offset(0, 2),
                             ),
                           ]
-                              : [],
+                            : [],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

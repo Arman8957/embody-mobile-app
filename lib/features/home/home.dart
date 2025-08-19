@@ -1,9 +1,9 @@
 // ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
+import 'package:michaelcurranmc/features/home/home_notification/screen/home_notification.dart';
 import 'home_search/screen/home_search.dart';
 import 'home_workouts/screen/home_page.dart';
 import 'home_pagevideo/screen/home_pagevideo.dart';
@@ -109,7 +109,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                 // Notification Icon (static for now)
                 GestureDetector(
                   onTap: () {
-                    Get.to(HomeSearchPage());
+                    Get.to(HomeNotificationPage());
                   },
                   child: Image.asset(
                     IconPath.notificationicon,
