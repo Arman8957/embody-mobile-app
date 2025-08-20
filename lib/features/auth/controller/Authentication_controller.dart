@@ -10,7 +10,6 @@ import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
 import 'package:michaelcurranmc/core/utils/logging/logger.dart';
 import 'package:michaelcurranmc/features/auth/screen/mail_otp.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
-
 class Authcontroller extends GetxController {
   // 🎛️ Form Controllers
   final nameController = TextEditingController(); // 👤 Name input
