@@ -26,37 +26,37 @@ class CreateWorkflowController extends GetxController {
     // },
   ].obs;
 
-  void addSet() {
-    sets.add({
-      'model': SetCreateModel(
-        setNumber: sets.length + 1,
-        distanceKm: 0.0,
-        duration: '',
-      ),
-      'distanceKmController': TextEditingController(),
-      'duration': ''.obs,
-      'completed': false.obs,
-    });
-  }
+  // void addSet() {
+  //   sets.add({
+  //     'model': SetCreateModel(
+  //       setNumber: sets.length + 1,
+  //       distanceKm: 0.0,
+  //       duration: '',
+  //     ),
+  //     'distanceKmController': TextEditingController(),
+  //     'duration': ''.obs,
+  //     'completed': false.obs,
+  //   });
+  // }
 
-  void deleteSet(int index) {
-    if (sets.length > 1) {
-      // Dispose the TextEditingController
-      sets[index]['distanceKmController'].dispose();
-      // Remove the set
-      sets.removeAt(index);
-      // Re-number all remaining sets
-      sets.refresh();
-      for (int i = 0; i < sets.length; i++) {
-        sets[i]['model'] = SetCreateModel(
-          setNumber: i + 1,
-          distanceKm: sets[i]['model'].distanceKm,
-          duration: sets[i]['model'].duration,
-        );
-      }
-      sets.refresh();
-    }
-  }
+  // void deleteSet(int index) {
+  //   if (sets.length > 1) {
+  //     // Dispose the TextEditingController
+  //     sets[index]['distanceKmController'].dispose();
+  //     // Remove the set
+  //     sets.removeAt(index);
+  //     // Re-number all remaining sets
+  //     sets.refresh();
+  //     for (int i = 0; i < sets.length; i++) {
+  //       sets[i]['model'] = SetCreateModel(
+  //         setNumber: i + 1,
+  //         distanceKm: sets[i]['model'].distanceKm,
+  //         duration: sets[i]['model'].duration,
+  //       );
+  //     }
+  //     sets.refresh();
+  //   }
+  // }
 
   Future<void> selectTimeDuration(BuildContext context, int index) async {
     final timeDuration = await showMenu<String>(

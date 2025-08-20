@@ -2,20 +2,27 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 
 class WorkflowCard extends StatelessWidget {
+  final String exerciseName;
+      final workoutcontroller = Get.put(Workoutcontroller());
   final RxList<Map<String, dynamic>>? set;
   final bool isLoading;
-  const WorkflowCard({super.key, this.set, this.isLoading = false});
+   WorkflowCard({super.key, this.set, this.isLoading = false,
+    this.exerciseName = '',});
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(CreateWorkflowController());
+
+
 
     return Container(
       width: double.infinity,
@@ -40,11 +47,14 @@ class WorkflowCard extends StatelessWidget {
                           .asMap()
                           .entries
                           .map(
-                            (entry) => _buildSetRow(
-                              entry.key,
-                              entry.value,
-                              controller,
-                              context,
+                            (entry) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8.0),
+                              child: _buildSetRow(
+                                entry.key,
+                                entry.value,
+                                controller,
+                                context,
+                              ),
                             ),
                           )
                           .toList(),
@@ -53,7 +63,7 @@ class WorkflowCard extends StatelessWidget {
                   _buildTimerButton(controller),
                   _buildAddSetButton(
                     click: () {
-                      controller.addSet();
+                      // controller.addSet();
                     },
                   ),
                   // _buildAddSetButton(controller),
@@ -64,13 +74,15 @@ class WorkflowCard extends StatelessWidget {
   }
 
   Widget _buildHeader() {
+
+  
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            "Barbell Bench Press",
+           exerciseName,
             style: getTextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -89,43 +101,36 @@ class WorkflowCard extends StatelessWidget {
     CreateWorkflowController controller,
     BuildContext context,
   ) {
-    return Dismissible(
-      key: ValueKey(index),
-      direction: DismissDirection.endToStart,
-      confirmDismiss: (direction) async {
-        if (!controller.canDeleteSet()) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Cannot delete the last set')));
-          return false;
-        }
-        return true;
-      },
-      onDismissed: (direction) => controller.deleteSet(index),
-      background: Container(
-        decoration: BoxDecoration(
-          color: Colors.red,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        alignment: Alignment.centerRight,
-        padding: EdgeInsets.only(right: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Icon(Icons.delete, color: Colors.white),
-            SizedBox(width: 8),
-            Text(
-              'Delete',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
+    return Slidable(
+
+      endActionPane: ActionPane(
+        extentRatio: 0.3,
+
+        motion: const ScrollMotion(),
+        children: [
+          SizedBox(width: 8),
+          SlidableAction(
+            borderRadius: BorderRadius.all(Radius.circular(8)),
+            onPressed: (context) {
+              if (controller.sets.length > 1) {
+                // controller.deleteSet(index);
+              } else {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(
+                  SnackBar(content: Text('Cannot delete the last set')),
+                );
+              }
+            },
+            backgroundColor: Colors.red,
+            icon: Icons.delete,
+            label: 'Delete',
+          ),
+          
+        ],
       ),
       child: Container(
-        margin: EdgeInsets.all(8),
+        // margin: EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
           color: controller.timerSeconds.value == 0? AppColors.greencontainer : null,
           borderRadius: BorderRadius.circular(8),

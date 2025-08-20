@@ -38,39 +38,47 @@ class _CreateWorkoutState extends State<CreateWorkout> {
         padding: EdgeInsets.all(16),
         child: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildTitleSection(),
-              SizedBox(height: 20),
-              _buildDescriptionSection(),
-              SizedBox(height: 30),
-              ListView.builder(
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemCount: 2,
-                itemBuilder: (context, index) {
-                  return WorkflowCard(
-                    set: controller.sets,
-                    isLoading: isLoading,
-                  );
-                },
-              ),
-
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: _buildbutton(
-                  onTap: () {
-                    Get.to(AddExercise());
+          child: Obx(
+            ()=> Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTitleSection(),
+                SizedBox(height: 20),
+                _buildDescriptionSection(),
+                SizedBox(height: 30),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemCount: workoutcontroller.selectedExercises.length,
+                  itemBuilder: (context, index) {
+                    final exercise = workoutcontroller.selectedExercises[index];
+            
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      child: WorkflowCard(
+                        exerciseName: exercise.name,
+                        set: controller.sets,
+                        isLoading: isLoading,
+                      ),
+                    );
                   },
-                  iconcolor: AppColors.greenbutton,
-                  textColor: AppColors.greenbutton,
-
-                  title: "Add Exercise",
-                  color: AppColors.greenbutton,
                 ),
-              ),
-            ],
+            
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: _buildbutton(
+                    onTap: () {
+                      Get.to(AddExercise());
+                    },
+                    iconcolor: AppColors.greenbutton,
+                    textColor: AppColors.greenbutton,
+            
+                    title: "Add Exercise",
+                    color: AppColors.greenbutton,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

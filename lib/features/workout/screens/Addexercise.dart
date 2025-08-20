@@ -1,11 +1,10 @@
-
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
-import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
 
 class AddExercise extends StatelessWidget {
   AddExercise({super.key});
@@ -41,13 +40,15 @@ class AddExercise extends StatelessWidget {
           TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
             onPressed: () {
-              controller.addExercise(
-                exercise: ExerciseCreateModel(
-                  sets: [],
-                  name: nameController.text,
-                  type: typeController.text,
-                ),
-              );
+              // controller.addExercise(
+              //   exercise: Exercise(
+              //     id: '',
+              //     workoutId: '', // Assuming workoutId is not needed here
+              //     name: nameController.text,
+              //     type: typeController.text,
+              //     sets: [], // Assuming sets are handled separately
+              //   ),
+              // );
             },
             child: TextButton(onPressed: () {}, child: Text('Add Exercise')),
           ),
@@ -55,11 +56,9 @@ class AddExercise extends StatelessWidget {
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     // final Workoutcontroller controller = Get.find();
-
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
       body: Padding(
@@ -73,8 +72,7 @@ class AddExercise extends StatelessWidget {
                     height: 48,
                     child: TextField(
                       // --- EDITED SECTION 1: Updated onChanged handler ---
-                      onChanged: (value) =>
-                          controller.updateSearchQuery(value),
+                      onChanged: (value) => controller.updateSearchQuery(value),
                       // ----------------------------------------------------
                       decoration: InputDecoration(
                         hintText: 'Dumbbell Flyes',
@@ -171,10 +169,17 @@ class AddExercise extends StatelessWidget {
                                         ),
                                         // --- EDITED SECTION 2: Display name and type for selected exercises ---
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(e.name),
-                                            Text(e.type ?? '', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                            Text(
+                                              e.type ?? '',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey,
+                                              ),
+                                            ),
                                           ],
                                         ),
                                         // ----------------------------------------------------------------------
@@ -199,7 +204,7 @@ class AddExercise extends StatelessWidget {
 
             Expanded(
               child: Obx(() {
-                final filteredExercises = controller.filteredExercises;
+                // final filteredExercises = controller.filteredExercises;
                 return Container(
                   height: MediaQuery.of(context).size.height * 0.35,
                   alignment: Alignment.topCenter,
@@ -211,7 +216,7 @@ class AddExercise extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   child: ListView(
                     padding: EdgeInsets.zero,
-                    children: filteredExercises.entries.map((entry) {
+                    children: controller.generateDummyWorkouts().map((entry) {
                       return Theme(
                         data: Theme.of(context).copyWith(
                           dividerColor: Colors.transparent,
@@ -232,7 +237,7 @@ class AddExercise extends StatelessWidget {
                                 color: AppColors.borderColor,
                                 alignment: Alignment.center,
                                 child: Text(
-                                  entry.key,
+                                  entry.data.title,
                                   style: TextStyle(
                                     color: AppColors.textPrimary,
                                     fontSize: 16,
@@ -250,7 +255,7 @@ class AddExercise extends StatelessWidget {
                             ],
                           ),
                           childrenPadding: const EdgeInsets.only(bottom: 10),
-                          children: entry.value.map((exercise) {
+                          children: entry.data.exercises.map((exercise) {
                             return Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 16.0,
@@ -263,10 +268,16 @@ class AddExercise extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(exercise.name),
-                                    Text(exercise.type ?? '', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                    Text(
+                                      exercise.type ?? '',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
                                   ],
                                 ),
-                                // -----------------------------------------------------------------------
+                                
                                 trailing: Icon(
                                   controller.selectedExercises.contains(
                                         exercise,
