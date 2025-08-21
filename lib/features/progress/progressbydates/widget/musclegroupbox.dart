@@ -14,19 +14,19 @@ class MuscleGroupProgressCard extends StatelessWidget {
       children: [
         const Row(
           children: [
-            Icon(Icons.fitness_center, color: Colors.green),
             SizedBox(width: 8),
             Text(
               'Muscle Group Progress',
               style: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 14,
+                fontFamily: 'Manrope',
+                fontWeight: FontWeight.w700,
+                fontSize: 20,
                 color: Color(0xFF18181B),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         const _MuscleGroupBox(muscleGroup: 'Chest'),
         const _MuscleGroupBox(muscleGroup: 'Back'),
         const _MuscleGroupBox(muscleGroup: 'Leg'),
@@ -43,10 +43,10 @@ class _MuscleGroupBox extends StatelessWidget {
 
   List<FlSpot> _generateRandomProgressData() {
     final random = Random();
-    return List.generate(7, (index) => FlSpot(
-      index.toDouble(),
-      5 + random.nextDouble() * 2,
-    ));
+    return List.generate(
+      7,
+      (index) => FlSpot(index.toDouble(), 5 + random.nextDouble() * 2),
+    );
   }
 
   @override
@@ -62,39 +62,61 @@ class _MuscleGroupBox extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Expanded(
-              child: Text(
-                muscleGroup,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: Color(0xFF18181B),
+            // Changed from a Row to a Column to place the icon above the text
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Icon placed at the top of the column
+                Image.asset(
+                  'assets/icons/progress${muscleGroup.toLowerCase()}.png',
+                  width: 32, // Set the width to 32
+                  height: 32, // Set the height to 32
                 ),
-              ),
+                const SizedBox(
+                  height: 4,
+                ), // Small spacing between icon and text
+                // Text placed below the icon
+                Text(
+                  muscleGroup,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12, // Adjusted font size for better fit
+                    color: Color(0xFF18181B),
+                  ),
+                ),
+              ],
             ),
-            SizedBox(
-              width: 150,
-              height: 40,
-              child: LineChart(
-                LineChartData(
-                  borderData: FlBorderData(show: false),
-                  gridData: FlGridData(show: false),
-                  titlesData: FlTitlesData(show: false),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: _generateRandomProgressData(),
-                      isCurved: true,
-                      barWidth: 2,
-                      color: const Color(0xFF22C55E),
-                      dotData: FlDotData(show: true),
-                    ),
-                  ],
+            const SizedBox(
+              width: 16,
+            ), // Spacing between the icon/text column and the chart
+            Expanded(
+              child: SizedBox(
+                height: 40,
+                child: LineChart(
+                  LineChartData(
+                    borderData: FlBorderData(show: false),
+                    gridData: FlGridData(show: false),
+                    titlesData: FlTitlesData(show: false),
+                    lineBarsData: [
+                      LineChartBarData(
+                        spots: _generateRandomProgressData(),
+                        isCurved: true,
+                        barWidth: 2,
+                        color: const Color(0xFF22C55E),
+                        dotData: FlDotData(show: true),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             IconButton(
-              icon: const Icon(Icons.arrow_forward_ios, size: 16, color: Color(0xFF18181B)),
+              icon: const Icon(
+                Icons.arrow_forward_ios,
+                size: 16,
+                color: Color(0xFF18181B),
+              ),
               onPressed: () {
                 Navigator.push(
                   context,
@@ -103,7 +125,7 @@ class _MuscleGroupBox extends StatelessWidget {
                   ),
                 );
               },
-            )
+            ),
           ],
         ),
       ),

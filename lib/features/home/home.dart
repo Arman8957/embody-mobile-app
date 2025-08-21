@@ -56,12 +56,12 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
                   labelStyle: const TextStyle(
                     fontFamily: 'Manrope',
                     fontWeight: FontWeight.w700,
-                    fontSize: 12,
+                    fontSize: 11,
                   ),
                   unselectedLabelStyle: const TextStyle(
                     fontFamily: 'Manrope',
                     fontWeight: FontWeight.w500,
-                    fontSize: 12,
+                    fontSize: 11,
                   ),
                   indicator: BoxDecoration(
                     color: Colors.white,

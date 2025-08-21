@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart'; // Import ScreenUtil
 
 class BarGraphSection extends StatefulWidget {
   const BarGraphSection({Key? key}) : super(key: key);
@@ -13,38 +14,26 @@ class _BarGraphSectionState extends State<BarGraphSection> {
 
   final tabs = ['Duration', 'Volume', 'Reps'];
   final tabColors = [
-    Colors.green,  // Duration
-    Colors.blue,   // Volume
+    Colors.green, // Duration
+    Colors.blue, // Volume
     Colors.purple, // Reps
   ];
-
-  final barColors = [
-    Colors.lightBlue,
-    Colors.blue,
-    Colors.lightGreen,
-    Colors.green,
-    Colors.orange,
-    Colors.red,
-    Colors.amber,
-  ];
-
-  final barValues = [2.0, 2.5, 3.2, 4.0, 3.5, 5.2, 2.8];
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 343,
-      height: 307,
-      padding: const EdgeInsets.all(16),
+      width: 343.w, // Responsive width
+      height: 307.h, // Responsive height
+      padding: EdgeInsets.all(16.w), // Responsive padding
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB), // Background color #F9FAFB
-        border: Border.all(color: const Color(0xFFD2D6DB)), // Border color #D2D6DB
-        borderRadius: BorderRadius.circular(16),
+        color: const Color(0xFFF9FAFB),
+        border: Border.all(color: const Color(0xFFD2D6DB)),
+        borderRadius: BorderRadius.circular(16.r), // Responsive border radius
         boxShadow: [
           BoxShadow(
             color: Colors.grey.withOpacity(0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            blurRadius: 6.r, // Responsive blur radius
+            offset: Offset(0, 2.h), // Responsive offset
           ),
         ],
       ),
@@ -61,17 +50,17 @@ class _BarGraphSectionState extends State<BarGraphSection> {
                     TextSpan(
                       text: '120 hrs ',
                       style: TextStyle(
-                        fontWeight: FontWeight.w700, // Bold
-                        fontSize: 16,
-                        color: Colors.black,         // Set color explicitly for TextSpan
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16.sp, // Responsive font size
+                        color: Colors.black,
                       ),
                     ),
                     TextSpan(
                       text: 'this week',
                       style: TextStyle(
-                        fontWeight: FontWeight.w500, // Medium
-                        fontSize: 12,
-                        color: Colors.grey,          // Same color for consistency
+                        fontWeight: FontWeight.w500,
+                        fontSize: 12.sp, // Responsive font size
+                        color: Colors.grey,
                       ),
                     ),
                   ],
@@ -80,20 +69,20 @@ class _BarGraphSectionState extends State<BarGraphSection> {
               _buildTabBar(),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h), // Responsive vertical spacing
           _buildBarChart(),
         ],
       ),
     );
   }
+
   Widget _buildTabBar() {
     return Container(
-
-      padding: const EdgeInsets.all(4),
+      padding: EdgeInsets.all(3.w), // Responsive padding
       decoration: BoxDecoration(
         color: const Color(0xFFF2FDF6),
-        borderRadius: BorderRadius.circular(8), // updated from 20 to 8
-        border: Border.all(color: const Color(0xFFDEF7E4)), // updated color
+        borderRadius: BorderRadius.circular(8.r), // Responsive border radius
+        border: Border.all(color: const Color(0xFFDEF7E4)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -102,18 +91,22 @@ class _BarGraphSectionState extends State<BarGraphSection> {
           return GestureDetector(
             onTap: () => setState(() => selectedTab = index),
             child: Container(
-
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              padding: EdgeInsets.symmetric(
+                horizontal: 12.w,
+                vertical: 4.h,
+              ), // Responsive padding
               decoration: BoxDecoration(
                 color: isActive ? Colors.white : Colors.transparent,
-                borderRadius: BorderRadius.circular(4), // updated from 16 to 8
+                borderRadius: BorderRadius.circular(
+                  4.r,
+                ), // Responsive border radius
               ),
               child: Text(
                 tabs[index],
                 style: TextStyle(
                   color: isActive ? tabColors[index] : Colors.grey,
                   fontWeight: FontWeight.w600,
-                  fontSize: 10.5,
+                  fontSize: 10.sp, // Responsive font size
                 ),
               ),
             ),
@@ -124,18 +117,70 @@ class _BarGraphSectionState extends State<BarGraphSection> {
   }
 
   Widget _buildBarChart() {
+    final Map<String, List<double>> tabData = {
+      'Duration': [2.0, 2.5, 3.2, 4.0, 3.5, 5.2, 2.8],
+      'Volume': [150.0, 180.0, 210.0, 195.0, 250.0, 220.0, 175.0],
+      'Reps': [20.0, 25.0, 30.0, 28.0, 35.0, 40.0, 32.0],
+    };
+
+    final Map<String, List<Color>> tabBarColors = {
+      'Duration': [
+        Colors.lightBlue,
+        Colors.blue,
+        Colors.lightGreen,
+        Colors.green,
+        Colors.orange,
+        Colors.red,
+        Colors.amber,
+      ],
+      'Volume': List.filled(7, Colors.blue),
+      'Reps': List.filled(7, Colors.purple),
+    };
+
+    final currentTabName = tabs[selectedTab];
+    final currentValues = tabData[currentTabName]!;
+    final currentColors = tabBarColors[currentTabName]!;
+    double maxY;
+    String yAxisLabel;
+    double horizontalInterval;
+
+    switch (selectedTab) {
+      case 0: // Duration
+        maxY = 6.0;
+        yAxisLabel = 'hr';
+        horizontalInterval = 1.0;
+        break;
+      case 1: // Volume
+        maxY = 300.0;
+        yAxisLabel = '';
+        horizontalInterval = 50.0;
+        break;
+      case 2: // Reps
+        maxY = 50.0;
+        yAxisLabel = '';
+        horizontalInterval = 10.0;
+        break;
+      default:
+        maxY = 6.0;
+        yAxisLabel = 'hr';
+        horizontalInterval = 1.0;
+    }
+
     return Container(
-      width: 319,
-      height: 224,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12.75), // reduced vertical padding
+      width: 319.w, // Responsive width
+      height: 224.h, // Responsive height
+      padding: EdgeInsets.symmetric(
+        horizontal: 16.w,
+        vertical: 12.75.h,
+      ), // Responsive padding
       decoration: BoxDecoration(
         color: const Color(0xFFF6FCF8),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r), // Responsive border radius
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            blurRadius: 6.r, // Responsive blur radius
+            offset: Offset(0, 2.h), // Responsive offset
           ),
         ],
       ),
@@ -151,22 +196,20 @@ class _BarGraphSectionState extends State<BarGraphSection> {
           ),
           gridData: FlGridData(
             show: true,
-            horizontalInterval: 1,
+            horizontalInterval: horizontalInterval,
             drawVerticalLine: false,
-            getDrawingHorizontalLine: (value) => FlLine(
-              color: const Color(0xFFE0E0E0),
-              strokeWidth: 1,
-            ),
+            getDrawingHorizontalLine: (value) =>
+                const FlLine(color: Color(0xFFE0E0E0), strokeWidth: 1),
           ),
           titlesData: FlTitlesData(
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                interval: 1,
-                reservedSize: 30,
+                interval: horizontalInterval,
+                reservedSize: 30.w, // Responsive reserved size
                 getTitlesWidget: (value, _) => Text(
-                  "${value.toInt()} hr",
-                  style: const TextStyle(fontSize: 10),
+                  "${value.toInt()} $yAxisLabel",
+                  style: TextStyle(fontSize: 10.sp), // Responsive font size
                 ),
               ),
             ),
@@ -174,12 +217,20 @@ class _BarGraphSectionState extends State<BarGraphSection> {
               sideTitles: SideTitles(
                 showTitles: true,
                 getTitlesWidget: (value, _) {
-                  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                  const days = [
+                    'Sun',
+                    'Mon',
+                    'Tue',
+                    'Wed',
+                    'Thu',
+                    'Fri',
+                    'Sat',
+                  ];
                   return Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: EdgeInsets.only(top: 8.h), // Responsive padding
                     child: Text(
                       days[value.toInt()],
-                      style: const TextStyle(fontSize: 10),
+                      style: TextStyle(fontSize: 10.sp), // Responsive font size
                     ),
                   );
                 },
@@ -193,23 +244,25 @@ class _BarGraphSectionState extends State<BarGraphSection> {
               x: i,
               barRods: [
                 BarChartRodData(
-                  toY: barValues[i],
+                  toY: currentValues[i],
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      barColors[i].withOpacity(0.3), // near bottom (whiter)
-                      barColors[i].withOpacity(0.6), // middle
-                      barColors[i].withOpacity(1.0), // top (darker)
+                      currentColors[i].withOpacity(0.3),
+                      currentColors[i].withOpacity(0.6),
+                      currentColors[i].withOpacity(1.0),
                     ],
                   ),
-                  width: 14,
-                  borderRadius: BorderRadius.circular(4),
+                  width: 14.w, // Responsive bar width
+                  borderRadius: BorderRadius.circular(
+                    4.r,
+                  ), // Responsive border radius
                 ),
               ],
             );
           }),
-          maxY: 6,
+          maxY: maxY,
         ),
       ),
     );

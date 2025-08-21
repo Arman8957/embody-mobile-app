@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart'; // Import GetX
 import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart';
 import 'package:permission_handler/permission_handler.dart'; // Import your BottomNavbar
+import 'package:flutter_screenutil/flutter_screenutil.dart'; // Import ScreenUtil
 
 class FinalPage extends StatelessWidget {
   const FinalPage({super.key});
@@ -12,9 +13,10 @@ class FinalPage extends StatelessWidget {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.all(24.w), // Responsive padding
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween, // Distribute content vertically
+            mainAxisAlignment:
+                MainAxisAlignment.spaceBetween, // Distribute content vertically
             children: [
               // Top section: Icon and main text
               Expanded(
@@ -23,31 +25,32 @@ class FinalPage extends StatelessWidget {
                   children: [
                     // Green Circle with Lightning Bolt Icon
                     Container(
-                      width: 112,
-                      height: 112,
+                      width: 112.w, // Responsive width
+                      height: 112.h, // Responsive height
                       decoration: BoxDecoration(
                         color: Colors.green.shade100, // Light green background
                         shape: BoxShape.circle,
                       ),
-                      child: Image.asset('assets/images/youallset.png',
-                      width: 112,
-                      height: 112,
-                      fit: BoxFit.contain,
+                      child: Image.asset(
+                        'assets/images/youallset.png',
+                        width: 112.w, // Responsive width
+                        height: 112.h, // Responsive height
+                        fit: BoxFit.contain,
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    SizedBox(height: 32.h), // Responsive vertical spacing
                     // "You're All Set!" Title
                     Text(
                       "You're All Set!",
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontWeight: FontWeight.bold, // or FontWeight.w700 if using weights
-                        fontSize: 24,
-                        color: Color(0xFF18181B),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 24.sp, // Responsive font size
+                        color: const Color(0xFF18181B),
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h), // Responsive vertical spacing
                     // Description Text with potential overlay
                     Stack(
                       alignment: Alignment.center,
@@ -56,24 +59,29 @@ class FinalPage extends StatelessWidget {
                           "Your personalized gym experience is ready. Enable notifications to stay on track.",
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontWeight: FontWeight.w500, // Medium weight
-                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 14.sp, // Responsive font size
                             color: Colors.grey,
                           ),
                           textAlign: TextAlign.center,
                         ),
                         // Profile picture overlay - positioned relative to the text block
                         Positioned(
-                          right: MediaQuery.of(context).size.width * 0.15, // Adjust positioning as needed
-                          top: 10, // Adjust vertical position
+                          right: 40.w, // Adjust positioning as needed with .w
+                          top: 10.h, // Adjust vertical position with .h
                           child: Container(
-                            width: 40,
-                            height: 40,
+                            width: 40.w, // Responsive width
+                            height: 40.h, // Responsive height
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2), // White border
-                              image: DecorationImage(
-                                image: NetworkImage('https://placehold.co/40x40/cccccc/ffffff?text=User'), // Placeholder image
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 2.w,
+                              ), // Responsive border width
+                              image: const DecorationImage(
+                                image: NetworkImage(
+                                  'https://placehold.co/40x40/cccccc/ffffff?text=User',
+                                ), // Placeholder image
                                 fit: BoxFit.cover,
                               ),
                             ),
@@ -81,18 +89,18 @@ class FinalPage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 32),
+                    SizedBox(height: 32.h), // Responsive vertical spacing
                     // "Select 'Allow' to receive notifications..." Text
                     Text(
                       "Select \"Allow\" to receive notifications. You'll get all the latest on:",
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontWeight: FontWeight.w500, // Medium weight
-                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14.sp, // Responsive font size
                         color: Colors.black,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h), // Responsive vertical spacing
                     // Bullet Points
                     Align(
                       alignment: Alignment.centerLeft,
@@ -103,28 +111,28 @@ class FinalPage extends StatelessWidget {
                             "• Your monthly stats",
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontWeight: FontWeight.w500, // Medium
-                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14.sp, // Responsive font size
                               color: Colors.black,
                             ),
                           ),
-                          SizedBox(height: 8),
+                          SizedBox(height: 8.h), // Responsive spacing
                           Text(
                             "• New feature updates",
                             style: TextStyle(
                               fontFamily: 'Manrope',
                               fontWeight: FontWeight.w500,
-                              fontSize: 14,
+                              fontSize: 14.sp, // Responsive font size
                               color: Colors.black,
                             ),
                           ),
-                          SizedBox(height: 8),
+                          SizedBox(height: 8.h), // Responsive spacing
                           Text(
                             "• Stories from the community",
                             style: TextStyle(
                               fontFamily: 'Manrope',
                               fontWeight: FontWeight.w500,
-                              fontSize: 14,
+                              fontSize: 14.sp, // Responsive font size
                               color: Colors.black,
                             ),
                           ),
@@ -138,14 +146,9 @@ class FinalPage extends StatelessWidget {
               Column(
                 children: [
                   // Allow Notifications Button
-
-
-                  // - - - - - Firebase Account Needed For Notification Push - - - - - - //
-
-
                   SizedBox(
-                    width: 343,
-                    height: 40,
+                    width: 343.w, // Responsive width
+                    height: 40.h, // Responsive height
                     child: ElevatedButton(
                       onPressed: () async {
                         final status = await Permission.notification.request();
@@ -157,52 +160,61 @@ class FinalPage extends StatelessWidget {
                           print("Notification permission denied.");
                           // Optionally show a message or prompt user again
                         } else if (status.isPermanentlyDenied) {
-                          print("Permission permanently denied, opening app settings.");
+                          print(
+                            "Permission permanently denied, opening app settings.",
+                          );
                           // Open app settings so user can enable manually
                           await openAppSettings();
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF57C773), // Hex color #57C773
+                        backgroundColor: const Color(0xFF57C773),
                         padding: EdgeInsets.zero,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            12.r,
+                          ), // Responsive border radius
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         "Allow Notifications",
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: 14.sp, // Responsive font size
                           color: Colors.white,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h), // Responsive vertical spacing
                   // Go to App Button
                   SizedBox(
-                    width: 343,
-                    height: 40,
+                    width: 343.w, // Responsive width
+                    height: 40.h, // Responsive height
                     child: OutlinedButton(
                       onPressed: () {
                         Get.offAll(() => BottomNavbar());
                         print("Go to App tapped! Navigating to BottomNavbar.");
                       },
                       style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.zero, // Remove extra padding, fixed height
-                        side: BorderSide(color: Colors.grey.shade300, width: 2),
+                        padding: EdgeInsets.zero,
+                        side: BorderSide(
+                          color: Colors.grey.shade300,
+                          width: 2.w,
+                        ), // Responsive border width
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            12.r,
+                          ), // Responsive border radius
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         "Go to App",
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: 14.sp, // Responsive font size
                           color: Colors.black,
                         ),
                       ),

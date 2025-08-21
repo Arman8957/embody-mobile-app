@@ -152,19 +152,19 @@ class _ProgressByDatesState extends State<ProgressByDates> {
           const SizedBox(height: 16),
           const BarGraphSection(),
           const SizedBox(height: 16),
-          FutureBuilder<List<ActivityData>>(
-            future: _bodyCompFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const CircularProgressIndicator();
-              } else if (snapshot.hasError) {
-                return const Text('Failed to load body composition data.');
-              } else {
-                return BodyComposition(data: snapshot.data!);
-              }
-            },
-          ),
-          const SizedBox(height: 16),
+          // FutureBuilder<List<ActivityData>>(
+          //   future: _bodyCompFuture,
+          //   builder: (context, snapshot) {
+          //     if (snapshot.connectionState == ConnectionState.waiting) {
+          //       return const CircularProgressIndicator();
+          //     } else if (snapshot.hasError) {
+          //       return const Text('Failed to load body composition data.');
+          //     } else {
+          //       return BodyComposition(data: snapshot.data!);
+          //     }
+          //   },
+          // ),
+          // const SizedBox(height: 16),
           //const PersonalRecords(),
           const SizedBox(height: 16),
           MuscleGroupProgressCard(),

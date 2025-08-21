@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart'; // Import ScreenUtil
 import 'stat_card.dart';
 
 class SummaryCards extends StatelessWidget {
@@ -7,13 +8,13 @@ class SummaryCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: const [
+      spacing: 12.w, // Responsive horizontal spacing
+      runSpacing: 12.h, // Responsive vertical spacing between "runs" or rows
+      children: [
         SizedBox(
-          width: 163.5,
-          height: 120,
-          child: StatCard(
+          width: 163.5.w, // Responsive width
+          height: 120.h, // Responsive height
+          child: const StatCard(
             emoji: "🏋️‍♂️",
             value: "250",
             label: "Workouts",
@@ -21,9 +22,9 @@ class SummaryCards extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: 163.5,
-          height: 120,
-          child: StatCard(
+          width: 163.5.w, // Responsive width
+          height: 120.h, // Responsive height
+          child: const StatCard(
             emoji: "🔥",
             value: "12 Days",
             label: "Streak",
@@ -31,9 +32,9 @@ class SummaryCards extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: 163.5,
-          height: 120,
-          child: StatCard(
+          width: 163.5.w, // Responsive width
+          height: 120.h, // Responsive height
+          child: const StatCard(
             emoji: "📦",
             value: "120 KG",
             label: "Volume",
@@ -41,9 +42,9 @@ class SummaryCards extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: 163.5,
-          height: 120,
-          child: StatCard(
+          width: 163.5.w, // Responsive width
+          height: 120.h, // Responsive height
+          child: const StatCard(
             emoji: "📍",
             value: "55 KM",
             label: "Distance",

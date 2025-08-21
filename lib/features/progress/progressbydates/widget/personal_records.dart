@@ -1,24 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart'; // Import ScreenUtil
 
 class PersonalRecords extends StatelessWidget {
   const PersonalRecords({super.key});
 
   final List<Map<String, String>> records = const [
-    {
-      "title": "Bench Press",
-      "value": "50 KG",
-      "date": "Tuesday, May 27, 2025"
-    },
-    {
-      "title": "Squat",
-      "value": "50 KG",
-      "date": "Tuesday, May 27, 2025"
-    },
-    {
-      "title": "Deadlift",
-      "value": "50 KG",
-      "date": "Tuesday, May 27, 2025"
-    },
+    {"title": "Bench Press", "value": "50 KG", "date": "Tuesday, May 27, 2025"},
+    {"title": "Squat", "value": "50 KG", "date": "Tuesday, May 27, 2025"},
+    {"title": "Deadlift", "value": "50 KG", "date": "Tuesday, May 27, 2025"},
   ];
 
   @override
@@ -26,24 +15,30 @@ class PersonalRecords extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           " Personal Records",
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 16,
+            fontSize: 16.sp, // Use .sp for responsive font size
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h), // Use .h for responsive vertical spacing
         ...records.map((rec) {
           return Container(
-            width: 343,
-            height: 68,
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            width: 343.w, // Use .w for responsive width
+            height: 68.h, // Use .h for responsive height
+            margin: EdgeInsets.only(
+              bottom: 8.h,
+            ), // Use .h for responsive vertical margin
+            padding: EdgeInsets.symmetric(
+              horizontal: 12.w,
+            ), // Use .w for responsive horizontal padding
             decoration: BoxDecoration(
               color: Colors.grey[50],
               border: Border.all(color: Colors.grey[300]!),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(
+                12.r,
+              ), // Use .r for responsive border radius
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -54,12 +49,18 @@ class PersonalRecords extends StatelessWidget {
                   children: [
                     Text(
                       rec['title']!,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.sp,
+                      ), // Responsive font size
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4.h), // Responsive spacing
                     Text(
                       rec['date']!,
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: Colors.grey,
+                      ), // Responsive font size
                     ),
                   ],
                 ),
@@ -67,17 +68,17 @@ class PersonalRecords extends StatelessWidget {
                   children: [
                     Text(
                       rec['value']!,
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
+                        fontSize: 16.sp, // Responsive font size
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2CBD50),
+                        color: const Color(0xFF2CBD50),
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    const Text(
+                    SizedBox(width: 6.w), // Responsive spacing
+                    Text(
                       "(1 rep)",
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 12.sp, // Responsive font size
                         fontWeight: FontWeight.w500,
                         color: Colors.grey,
                       ),
@@ -87,7 +88,7 @@ class PersonalRecords extends StatelessWidget {
               ],
             ),
           );
-        }),
+        }).toList(), // Add .toList() to fix a potential issue with spreads
       ],
     );
   }
