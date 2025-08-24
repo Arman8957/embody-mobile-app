@@ -18,10 +18,10 @@ class _GoalSelectionScreenState extends State<GoalSelectionScreen> {
       "title": "Build Muscle",
       "subtitle": "Focus on hypertrophy and increasing muscle size.",
     },
-    {
-      "title": "Increase Strength",
-      "subtitle": "Lift heavier and hit new personal records (PRs).",
-    },
+    // {
+    //   "title": "Increase Strength",
+    //   "subtitle": "Lift heavier and hit new personal records (PRs).",
+    // },
     {
       "title": "General Fitness",
       "subtitle": "Stay active, improve health, and feel good.",
@@ -67,7 +67,7 @@ class _GoalSelectionScreenState extends State<GoalSelectionScreen> {
               SizedBox(height: 72.h), // Responsive vertical spacing
 
               Text(
-                "What's Your Goal?",
+                "Welcome to Embody!",
                 style: TextStyle(
                   fontSize: 24.sp, // Responsive font size
                   fontWeight: FontWeight.w700,
@@ -76,7 +76,7 @@ class _GoalSelectionScreenState extends State<GoalSelectionScreen> {
               ),
               SizedBox(height: 8.h), // Responsive vertical spacing
               Text(
-                "Choose all goals that match your fitness journey.",
+                "What is your primary goal at the gym?",
                 style: TextStyle(
                   fontSize: 14.sp, // Responsive font size
                   fontWeight: FontWeight.w500,

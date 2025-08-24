@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
 class StatCard extends StatelessWidget {
-  final String emoji;
+  // Changed from String emoji to Widget icon
+  final Widget icon;
   final String value;
   final String label;
   final Color color;
 
   const StatCard({
     super.key,
-    required this.emoji,
+    required this.icon,
     required this.value,
     required this.label,
     required this.color,
@@ -26,14 +27,24 @@ class StatCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 24)),
+          // Now using the provided Widget directly
+          SizedBox(
+            width: 32, // Fixed width for the icon
+            height: 32, // Fixed height for the icon
+            child: icon,
+          ),
           const SizedBox(height: 8),
-          Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontSize: 14, color: Colors.black54)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 14, color: Colors.black54),
+          ),
         ],
       ),
     );
   }
 }
-
