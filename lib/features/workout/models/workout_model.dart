@@ -1,13 +1,6 @@
-// To parse this JSON data, do
-//
-//     final workoutModel = workoutModelFromJson(jsonString);
-
 import 'dart:convert';
-
 WorkoutModel workoutModelFromJson(String str) => WorkoutModel.fromJson(json.decode(str));
-
 String workoutModelToJson(WorkoutModel data) => json.encode(data.toJson());
-
 class WorkoutModel {
     int status;
     Data data;

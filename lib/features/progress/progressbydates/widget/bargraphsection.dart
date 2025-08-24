@@ -23,7 +23,7 @@ class _BarGraphSectionState extends State<BarGraphSection> {
   Widget build(BuildContext context) {
     return Container(
       width: 343.w, // Responsive width
-      height: 307.h, // Responsive height
+      height: 318.h, // Responsive height
       padding: EdgeInsets.all(16.w), // Responsive padding
       decoration: BoxDecoration(
         color: const Color(0xFFF9FAFB),

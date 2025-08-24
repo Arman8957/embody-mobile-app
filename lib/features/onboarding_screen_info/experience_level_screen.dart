@@ -96,7 +96,7 @@ class _ExperienceLevelScreenState extends State<ExperienceLevelScreen> {
                     });
                   },
                   child: Container(
-                    height: 76.h, // Responsive height
+                    height: 95.h, // Responsive height
                     margin: EdgeInsets.only(bottom: 12.h), // Responsive margin
                     padding: EdgeInsets.all(12.w), // Responsive padding
                     decoration: BoxDecoration(
