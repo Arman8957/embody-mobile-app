@@ -1,7 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-
 import 'package:michaelcurranmc/features/progress/progressbydates/controller/progress_by_dates_api.dart';
 import '../widget/bargraphsection.dart';
 import '../widget/body_composition.dart';

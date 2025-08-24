@@ -13,7 +13,7 @@ class SummaryCards extends StatelessWidget {
       children: [
         SizedBox(
           width: 163.5.w, // Responsive width
-          height: 120.h, // Responsive height
+          height: 135.h, // Responsive height
           child: const StatCard(
             emoji: "🏋️‍♂️",
             value: "250",
@@ -23,7 +23,7 @@ class SummaryCards extends StatelessWidget {
         ),
         SizedBox(
           width: 163.5.w, // Responsive width
-          height: 120.h, // Responsive height
+          height: 135.h, // Responsive height
           child: const StatCard(
             emoji: "🔥",
             value: "12 Days",
@@ -33,7 +33,7 @@ class SummaryCards extends StatelessWidget {
         ),
         SizedBox(
           width: 163.5.w, // Responsive width
-          height: 120.h, // Responsive height
+          height: 135.h, // Responsive height
           child: const StatCard(
             emoji: "📦",
             value: "120 KG",
@@ -43,7 +43,7 @@ class SummaryCards extends StatelessWidget {
         ),
         SizedBox(
           width: 163.5.w, // Responsive width
-          height: 120.h, // Responsive height
+          height: 135.h, // Responsive height
           child: const StatCard(
             emoji: "📍",
             value: "55 KM",
