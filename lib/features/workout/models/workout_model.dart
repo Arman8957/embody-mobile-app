@@ -92,7 +92,7 @@ class Exercise {
     bool timerActive;
     DateTime createdAt;
     List<Set> sets;
-
+    
     Exercise({
         required this.id,
         required this.workoutId,

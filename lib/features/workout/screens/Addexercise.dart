@@ -1,21 +1,22 @@
-// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
-import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
+import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart';
+import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
 
-class AddExercise extends StatelessWidget {
-  AddExercise({super.key});
-  final Workoutcontroller controller = Get.put(Workoutcontroller());
+class ExerciseList extends StatelessWidget {
+  ExerciseList({super.key});
+  final ExerciseListController controller = Get.put(ExerciseListController());
+
   void _showAddExerciseDialog(BuildContext context) {
-    final TextEditingController nameController = TextEditingController();
-    final TextEditingController typeController = TextEditingController();
+    final nameController = TextEditingController();
+    final distanceController = TextEditingController();
+    final durationController = TextEditingController();
+    String selectedType = controller.exerciseTypes.first;
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppColors.primaryBackground,
+        
+        backgroundColor: Colors.white,
         title: const Text('Add New Exercise'),
         content: StatefulBuilder(
           builder: (context, setState) {
@@ -24,14 +25,52 @@ class AddExercise extends StatelessWidget {
               children: [
                 TextField(
                   controller: nameController,
-                  decoration: const InputDecoration(labelText: 'Exercise Name'),
+                  decoration: const InputDecoration(
+                    labelText: 'Exercise Name',
+                    border: OutlineInputBorder(),
+                    hintText: 'e.g., Test Exercise',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  dropdownColor: Colors.white,
+                  value: selectedType,
+                  decoration: const InputDecoration(
+                    labelText: 'Exercise Type',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: controller.exerciseTypes
+                      .map(
+                        (type) => DropdownMenuItem(
+                          value: type,
+                          child: Text(type.replaceAll('_', ' ').toUpperCase()),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) => setState(
+                    () =>
+                        selectedType = value ?? controller.exerciseTypes.first,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 TextField(
-                  controller: typeController,
-                  decoration: const InputDecoration(labelText: 'Exercise Type'),
+                  controller: distanceController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Distance (km)',
+                    border: OutlineInputBorder(),
+                    hintText: '0',
+                  ),
                 ),
                 const SizedBox(height: 16),
+                TextField(
+                  controller: durationController,
+                  decoration: const InputDecoration(
+                    labelText: 'Duration (HH:MM:SS)',
+                    border: OutlineInputBorder(),
+                    hintText: '00',
+                  ),
+                ),
               ],
             );
           },
@@ -40,272 +79,279 @@ class AddExercise extends StatelessWidget {
           TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
             onPressed: () {
-              // controller.addExercise(
-              //   exercise: Exercise(
-              //     id: '',
-              //     workoutId: '', // Assuming workoutId is not needed here
-              //     name: nameController.text,
-              //     type: typeController.text,
-              //     sets: [], // Assuming sets are handled separately
-              //   ),
-              // );
+              controller.addExercise(
+                name: nameController.text.trim().isEmpty
+                    ? "Test Exercise"
+                    : nameController.text.trim(),
+                type: selectedType,
+                distanceKm: int.tryParse(distanceController.text) ?? 5,
+                duration: durationController.text.trim().isEmpty
+                    ? "00:30:00"
+                    : durationController.text.trim(),
+              );
+              Get.back();
             },
-            child: TextButton(onPressed: () {}, child: Text('Add Exercise')),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Add Exercise'),
           ),
         ],
       ),
     );
   }
+
   @override
   Widget build(BuildContext context) {
-    // final Workoutcontroller controller = Get.find();
     return Scaffold(
-      backgroundColor: AppColors.primaryBackground,
-      body: Padding(
-        padding: const EdgeInsets.only(top: 80, left: 16, right: 16),
-        child: Column(
-          children: [
-            Row(
+      appBar: AppBar(
+        title: const Text('Exercise List'),
+        backgroundColor: Colors.blue,
+        foregroundColor: Colors.white,
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
               children: [
                 Expanded(
-                  child: SizedBox(
-                    height: 48,
-                    child: TextField(
-                      // --- EDITED SECTION 1: Updated onChanged handler ---
-                      onChanged: (value) => controller.updateSearchQuery(value),
-                      // ----------------------------------------------------
-                      decoration: InputDecoration(
-                        hintText: 'Dumbbell Flyes',
-                        prefixIcon: Padding(
-                          padding: const EdgeInsets.all(12.0),
-                          child: SvgPicture.asset(
-                            "assets/icons/search.svg",
-                            height: 15,
-                            width: 15,
-                          ),
-                        ),
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(color: AppColors.borderColor),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                  child: TextField(
+                    onChanged: controller.updateSearchQuery,
+                    decoration: InputDecoration(
+                      hintText: 'Search exercises...',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: Obx(
+                        () => controller.searchQuery.value.isNotEmpty
+                            ? IconButton(
+                                onPressed: controller.clearSearch,
+                                icon: const Icon(Icons.clear),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                Container(
-                  height: 48,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.greenbutton),
-                  ),
-                  child: IconButton(
-                    onPressed: () => _showAddExerciseDialog(context),
-                    icon: const Icon(Icons.add),
-                    color: AppColors.greenbutton,
-                  ),
+                FloatingActionButton(
+                  mini: true,
+                  onPressed: () => _showAddExerciseDialog(context),
+                  backgroundColor: Colors.blue,
+                  child: const Icon(Icons.add, color: Colors.white),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-
-            Obx(() {
-              return controller.selectedExercises.isNotEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.only(left: 16, right: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                "Selected",
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              Container(
-                                height: 40,
-                                width: 60,
-                                decoration: BoxDecoration(
-                                  color: AppColors.greenbutton,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    "Add",
-                                    style: getTextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primaryBackground,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Column(
-                            children: controller.selectedExercises
-                                .map(
-                                  (e) => Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Checkbox(
-                                          activeColor: AppColors.checkboxColor,
-                                          checkColor:
-                                              AppColors.primaryBackground,
-                                          focusColor: AppColors.checkboxColor,
-                                          value: true,
-                                          onChanged: (value) {},
-                                        ),
-                                        // --- EDITED SECTION 2: Display name and type for selected exercises ---
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(e.name),
-                                            Text(
-                                              e.type ?? '',
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.grey,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        // ----------------------------------------------------------------------
-                                        const SizedBox(width: 8),
-                                        IconButton(
-                                          icon: const Icon(Icons.close),
-                                          onPressed: () =>
-                                              controller.toggleSelection(e),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
+          ),
+          Expanded(
+            child: Obx(() {
+              if (controller.filteredExercises.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        controller.searchQuery.value.isNotEmpty
+                            ? Icons.search_off
+                            : Icons.fitness_center,
+                        size: 64,
+                        color: Colors.grey,
                       ),
-                    )
-                  : Container();
-            }),
-
-            Expanded(
-              child: Obx(() {
-                // final filteredExercises = controller.filteredExercises;
-                return Container(
-                  height: MediaQuery.of(context).size.height * 0.35,
-                  alignment: Alignment.topCenter,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.withOpacity(0.3)),
-                  ),
-                  padding: EdgeInsets.zero,
-                  child: ListView(
-                    padding: EdgeInsets.zero,
-                    children: controller.generateDummyWorkouts().map((entry) {
-                      return Theme(
-                        data: Theme.of(context).copyWith(
-                          dividerColor: Colors.transparent,
-                          splashColor: Colors.transparent,
-                          highlightColor: Colors.transparent,
+                      const SizedBox(height: 16),
+                      Text(
+                        controller.searchQuery.value.isNotEmpty
+                            ? 'No exercises found for "${controller.searchQuery.value}"'
+                            : 'No exercises added yet',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey,
                         ),
-                        child: ExpansionTile(
-                          tilePadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
+                        textAlign: TextAlign.center,
+                      ),
+                      if (controller.searchQuery.value.isEmpty) ...[
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: () => _showAddExerciseDialog(context),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Add Your First Exercise'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.blue,
+                            foregroundColor: Colors.white,
                           ),
-                          iconColor: Colors.black,
-                          collapsedIconColor: Colors.black,
-                          title: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                height: 40,
-                                color: AppColors.borderColor,
-                                alignment: Alignment.center,
-                                child: Text(
-                                  entry.data.title,
-                                  style: TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                              ),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Divider(
-                                  thickness: 1,
-                                  color: Colors.grey.withOpacity(0.5),
-                                  height: 10,
-                                ),
-                              ),
-                            ],
-                          ),
-                          childrenPadding: const EdgeInsets.only(bottom: 10),
-                          children: entry.data.exercises.map((exercise) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16.0,
-                              ),
-                              child: ListTile(
-                                dense: true,
-                                contentPadding: EdgeInsets.zero,
-                                // --- EDITED SECTION 3: Display name and type for available exercises ---
-                                title: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(exercise.name),
-                                    Text(
-                                      exercise.type ?? '',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                
-                                trailing: Icon(
-                                  controller.selectedExercises.contains(
-                                        exercise,
-                                      )
-                                      ? Icons.check
-                                      : Icons.add,
-                                  color:
-                                      controller.selectedExercises.contains(
-                                        exercise,
-                                      )
-                                      ? Colors.green
-                                      : Colors.black,
-                                ),
-                                onTap: () =>
-                                    controller.toggleSelection(exercise),
-                              ),
-                            );
-                          }).toList(),
                         ),
-                      );
-                    }).toList(),
+                      ],
+                    ],
                   ),
                 );
-              }),
-            ),
-          ],
-        ),
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: controller.filteredExercises.length,
+                separatorBuilder: (context, index) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final exercise = controller.filteredExercises[index];
+                  return Card(
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(16),
+                      leading: CircleAvatar(
+                        backgroundColor: Colors.blue.withOpacity(0.1),
+                        child: Icon(
+                          _getExerciseIcon(exercise.type.toString()),
+                          color: Colors.blue,
+                        ),
+                      ),
+                      title: Text(
+                        exercise.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.category,
+                                size: 16,
+                                color: Colors.grey[600],
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                exercise.type
+                                    .toString()
+                                    .replaceAll('_', ' ')
+                                    .toUpperCase(),
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (exercise.sets.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.fitness_center,
+                                  size: 16,
+                                  color: Colors.grey[600],
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${exercise.sets.length} set(s)',
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                if (exercise.sets.first.distanceKm > 0) ...[
+                                  const SizedBox(width: 16),
+                                  Icon(
+                                    Icons.straighten,
+                                    size: 16,
+                                    color: Colors.grey[600],
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '${exercise.sets.first.distanceKm} km',
+                                    style: TextStyle(
+                                      color: Colors.grey[600],
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                                if (exercise.sets.first.duration !=
+                                    "00:00:00") ...[
+                                  const SizedBox(width: 16),
+                                  Icon(
+                                    Icons.timer,
+                                    size: 16,
+                                    color: Colors.grey[600],
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    exercise.sets.first.duration,
+                                    style: TextStyle(
+                                      color: Colors.grey[600],
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                      trailing: IconButton(
+                        onPressed: () => Get.dialog(
+                          AlertDialog(
+                            title: const Text('Remove Exercise'),
+                            content: Text(
+                              'Are you sure you want to remove "${exercise.name}"?',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Get.back(),
+                                child: const Text('Cancel'),
+                              ),
+                              ElevatedButton(
+                                onPressed: () {
+                                  controller.removeExercise(exercise.id);
+                                  Get.back();
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.red,
+                                  foregroundColor: Colors.white,
+                                ),
+                                child: const Text('Remove'),
+                              ),
+                            ],
+                          ),
+                        ),
+                        icon: const Icon(Icons.close, color: Colors.red),
+                        tooltip: 'Remove Exercise',
+                      ),
+                    ),
+                  );
+                },
+              );
+            }),
+          ),
+        ],
       ),
     );
+  }
+
+  IconData _getExerciseIcon(String type) {
+    switch (type.toLowerCase()) {
+      case 'strength':
+        return Icons.fitness_center;
+      case 'cardio':
+        return Icons.directions_run;
+      case 'flexibility':
+        return Icons.self_improvement;
+      case 'balance':
+        return Icons.balance;
+      case 'plyometric':
+        return Icons.rocket_launch;
+      case 'powerlifting':
+        return Icons.hardware;
+      case 'olympic_lifting':
+        return Icons.emoji_events;
+      default:
+        return Icons.sports_gymnastics;
+    }
   }
 }

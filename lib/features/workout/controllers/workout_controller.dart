@@ -15,6 +15,11 @@ class Workoutcontroller extends GetxController {
   bool isplan = false;
   List<WorkoutModel> allworkouts = [];
   List<Exercise> allExercises = [];
+    // Define the addExercise function
+  void addExercise(Exercise exercise) {
+    selectedExercises.add(exercise);
+  }
+
 
   // final RxMap<String, RxList<Exercise>> exercisedata = {
   //   'Chest (Pectorals)': <ExerciseCreateModel>[
