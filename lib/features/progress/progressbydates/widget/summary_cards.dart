@@ -14,8 +14,9 @@ class SummaryCards extends StatelessWidget {
         SizedBox(
           width: 163.5.w, // Responsive width
           height: 135.h, // Responsive height
-          child: const StatCard(
-            emoji: "🏋️‍♂️",
+          child: StatCard(
+            // Use Image.asset to load the local image file
+            icon: Image.asset('assets/icons/firered.png'),
             value: "250",
             label: "Workouts",
             color: Colors.redAccent,
@@ -24,8 +25,9 @@ class SummaryCards extends StatelessWidget {
         SizedBox(
           width: 163.5.w, // Responsive width
           height: 135.h, // Responsive height
-          child: const StatCard(
-            emoji: "🔥",
+          child: StatCard(
+            // Use Image.asset to load the local image file
+            icon: Image.asset('assets/icons/firegreen.png'),
             value: "12 Days",
             label: "Streak",
             color: Colors.greenAccent,
@@ -34,8 +36,9 @@ class SummaryCards extends StatelessWidget {
         SizedBox(
           width: 163.5.w, // Responsive width
           height: 135.h, // Responsive height
-          child: const StatCard(
-            emoji: "📦",
+          child: StatCard(
+            // Use Image.asset to load the local image file
+            icon: Image.asset('assets/icons/armgym.png'),
             value: "120 KG",
             label: "Volume",
             color: Colors.blueAccent,
@@ -44,8 +47,9 @@ class SummaryCards extends StatelessWidget {
         SizedBox(
           width: 163.5.w, // Responsive width
           height: 135.h, // Responsive height
-          child: const StatCard(
-            emoji: "📍",
+          child: StatCard(
+            // Use Image.asset to load the local image file
+            icon: Image.asset('assets/icons/running.png'),
             value: "55 KM",
             label: "Distance",
             color: Colors.orangeAccent,

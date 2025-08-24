@@ -11,14 +11,14 @@ class WorkoutTypeScreen extends StatefulWidget {
 
 class _WorkoutTypeScreenState extends State<WorkoutTypeScreen> {
   final List<String> workoutOptions = [
-    "Chest",
-    "Back",
-    "Legs",
-    "Shoulders",
-    "Arms",
-    "Full Body",
-    "ABS",
-    "Push/Pull/Legs/Split",
+    "Upper Body",
+    "Lower Body",
+    "Everything",
+    // "Shoulders",
+    // "Arms",
+    // "Full Body",
+    // "ABS",
+    // "Push/Pull/Legs/Split",
   ];
 
   final RxSet<String> selectedOptions = <String>{}.obs;
