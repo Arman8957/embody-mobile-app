@@ -1,105 +1,17 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/splasho_screen/screen/splasho_screen.dart';
+import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
+import 'package:michaelcurranmc/features/workout/widgets/add_exercise_dialog.dart';
 
-class ExerciseList extends StatelessWidget {
-  ExerciseList({super.key});
+class Addexercise extends StatelessWidget {
+  Addexercise({super.key});
   final ExerciseListController controller = Get.put(ExerciseListController());
 
   void _showAddExerciseDialog(BuildContext context) {
-    final nameController = TextEditingController();
-    final distanceController = TextEditingController();
-    final durationController = TextEditingController();
-    String selectedType = controller.exerciseTypes.first;
-
-    Get.dialog(
-      AlertDialog(
-        
-        backgroundColor: Colors.white,
-        title: const Text('Add New Exercise'),
-        content: StatefulBuilder(
-          builder: (context, setState) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Exercise Name',
-                    border: OutlineInputBorder(),
-                    hintText: 'e.g., Test Exercise',
-                  ),
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  dropdownColor: Colors.white,
-                  value: selectedType,
-                  decoration: const InputDecoration(
-                    labelText: 'Exercise Type',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: controller.exerciseTypes
-                      .map(
-                        (type) => DropdownMenuItem(
-                          value: type,
-                          child: Text(type.replaceAll('_', ' ').toUpperCase()),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) => setState(
-                    () =>
-                        selectedType = value ?? controller.exerciseTypes.first,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: distanceController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Distance (km)',
-                    border: OutlineInputBorder(),
-                    hintText: '0',
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: durationController,
-                  decoration: const InputDecoration(
-                    labelText: 'Duration (HH:MM:SS)',
-                    border: OutlineInputBorder(),
-                    hintText: '00',
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-        actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () {
-              controller.addExercise(
-                name: nameController.text.trim().isEmpty
-                    ? "Test Exercise"
-                    : nameController.text.trim(),
-                type: selectedType,
-                distanceKm: int.tryParse(distanceController.text) ?? 5,
-                duration: durationController.text.trim().isEmpty
-                    ? "00:30:00"
-                    : durationController.text.trim(),
-              );
-              Get.back();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Add Exercise'),
-          ),
-        ],
-      ),
-    );
+    Get.dialog(AddExerciseDialog());
   }
 
   @override
@@ -107,7 +19,7 @@ class ExerciseList extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Exercise List'),
-        backgroundColor: Colors.blue,
+        backgroundColor: AppColors.greenbutton,
         foregroundColor: Colors.white,
       ),
       body: Column(
@@ -178,7 +90,7 @@ class ExerciseList extends StatelessWidget {
                           icon: const Icon(Icons.add),
                           label: const Text('Add Your First Exercise'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue,
+                            backgroundColor: AppColors.greenbutton,
                             foregroundColor: Colors.white,
                           ),
                         ),
@@ -201,10 +113,10 @@ class ExerciseList extends StatelessWidget {
                     child: ListTile(
                       contentPadding: const EdgeInsets.all(16),
                       leading: CircleAvatar(
-                        backgroundColor: Colors.blue.withOpacity(0.1),
+                        backgroundColor: AppColors.greenbutton.withOpacity(0.1),
                         child: Icon(
-                          _getExerciseIcon(exercise.type.toString()),
-                          color: Colors.blue,
+                          _getExerciseIcon(exercise.type),
+                          color: AppColors.greenbutton,
                         ),
                       ),
                       title: Text(
@@ -228,7 +140,6 @@ class ExerciseList extends StatelessWidget {
                               const SizedBox(width: 4),
                               Text(
                                 exercise.type
-                                    .toString()
                                     .replaceAll('_', ' ')
                                     .toUpperCase(),
                                 style: TextStyle(
@@ -272,8 +183,7 @@ class ExerciseList extends StatelessWidget {
                                     ),
                                   ),
                                 ],
-                                if (exercise.sets.first.duration !=
-                                    "00:00:00") ...[
+                              
                                   const SizedBox(width: 16),
                                   Icon(
                                     Icons.timer,
@@ -289,7 +199,7 @@ class ExerciseList extends StatelessWidget {
                                     ),
                                   ),
                                 ],
-                              ],
+                              
                             ),
                           ],
                         ],

@@ -68,7 +68,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                   padding: const EdgeInsets.all(8.0),
                   child: _buildbutton(
                     onTap: () {
-                      Get.to(ExerciseList());
+                      Get.to(Addexercise());
                     },
                     iconcolor: AppColors.greenbutton,
                     textColor: AppColors.greenbutton,
