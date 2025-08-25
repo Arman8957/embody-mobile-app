@@ -1,124 +1,213 @@
+
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
-import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
-import 'package:michaelcurranmc/features/workout/models/set_model.dart';
 
 class ExerciseListController extends GetxController {
-  // Observable variables
-  RxList<Exercise> exercises = <Exercise>[].obs;
-  RxList<Exercise> filteredExercises = <Exercise>[].obs;
-  RxString searchQuery = ''.obs;
-  
+  // Observables
+  final isLoading = false.obs;
+  final exercises = <Exercise>[].obs;
+  final filteredExercises = <Exercise>[].obs;
+  final selectedExercises = <Exercise>[].obs;
+  final selectedIndices = <int>[].obs;
+  final searchQuery = ''.obs;
+
   // Dropdown options
-  final List<String> exerciseTypes = ['strength', 'cardio', 'flexibility', 'balance', 'plyometric', 'powerlifting', 'olympic_lifting'];
-  final List<String> exercisemasaurements = ['km','Kg'];
+  final exerciseTypes = [
+    'strength',
+    'cardio',
+    'flexibility',
+    'balance',
+    'plyometric',
+    'powerlifting',
+    'olympic_lifting',
+  ];
+  final exerciseMeasurements = ['km', 'Kg'];
 
   @override
   void onInit() {
     super.onInit();
-    // Load sample data
+    // Sample data
     exercises.addAll([
-      Exercise(id: '1', workoutId: '1', name: "Push Ups", type: "strength", timerActive: false, createdAt: DateTime.now(), sets: []),
-      Exercise(id: '2', workoutId: '2', name: "Running", type: "cardio", timerActive: false, createdAt: DateTime.now(), sets: []),
+      Exercise(
+        id: '1',
+        workoutId: '1',
+        name: "Push Ups",
+        type: "strength",
+        timerActive: false,
+        createdAt: DateTime.now(),
+        sets: [],
+      ),
+      Exercise(
+        id: '2',
+        workoutId: '2',
+        name: "Running",
+        type: "cardio",
+        timerActive: false,
+        createdAt: DateTime.now(),
+        sets: [],
+      ),
     ]);
-    filteredExercises.value = List.from(exercises);
-    debounce(searchQuery, (_) => filterExercises(), time: const Duration(milliseconds: 300));
+    filteredExercises.assignAll(exercises);
+    debounce(
+      searchQuery,
+      (_) => filterExercises(),
+      time: const Duration(milliseconds: 300),
+    );
   }
 
+  // 🔍 Search
   void updateSearchQuery(String query) => searchQuery.value = query;
 
   void filterExercises() {
-    filteredExercises.value = searchQuery.value.isEmpty 
-        ? List.from(exercises)
-        : exercises.where((e) => e.name.toLowerCase().contains(searchQuery.value.toLowerCase()) || 
-                                e.type.toString().toLowerCase().contains(searchQuery.value.toLowerCase())).toList();
-  }
-
-  void addExercise({
-    required String name, 
-    required String type, 
-    int? distance, 
-    String? duration, 
-    int? reps,
-    required String unit,
-  }) {
-    String id = DateTime.now().millisecondsSinceEpoch.toString();
-    
-    // Create a Set based on the selected unit
-    Set newSet;
-    if (unit.toLowerCase() == 'km') {
-      newSet = Set(
-        id: '${id}_set', 
-        exerciseId: id, 
-        setNumber: 1, 
-        timerActive: false, 
-        weight: null, 
-        reps: reps, 
-        distanceKm: distance, 
-        duration: duration, 
-        createdAt: DateTime.now()
-      );
-    } else {
-      newSet = Set(
-        id: '${id}_set', 
-        exerciseId: id, 
-        setNumber: 1, 
-        timerActive: false, 
-        weight: distance, // Using distance field for weight
-        reps: reps, 
-        distanceKm: null, 
-        duration: duration, 
-        createdAt: DateTime.now()
-      );
-    }
-
-    exercises.add(Exercise(
-      id: id, 
-      workoutId: id, 
-      name: name, 
-      type: type, 
-      timerActive: false, 
-      createdAt: DateTime.now(),
-      sets: [],
-    ));
-    
-    filterExercises();
-    Get.snackbar('Success', 'Exercise "$name" added!', snackPosition: SnackPosition.BOTTOM);
-  }
-
-  void removeExercise(String exerciseId) {
-    exercises.removeWhere((e) => e.id == exerciseId);
-    filterExercises();
-    Get.snackbar('Success', 'Exercise removed!', snackPosition: SnackPosition.BOTTOM);
+    filteredExercises.assignAll(
+      searchQuery.isEmpty
+          ? exercises
+          : exercises.where(
+              (e) =>
+                  e.name.toLowerCase().contains(
+                    searchQuery.value.toLowerCase(),
+                  ) ||
+                  e.type.toLowerCase().contains(
+                    searchQuery.value.toLowerCase(),
+                  ),
+            ),
+    );
   }
 
   void clearSearch() {
     searchQuery.value = '';
     filterExercises();
   }
-}
 
-// Ensure you also have the Set model defined
-class Set {
-  final String id;
-  final String exerciseId;
-  final int setNumber;
-  final bool timerActive;
-  final int? weight;
-  final int? reps;
-  final int? distanceKm;
-  final String? duration;
-  final DateTime createdAt;
+  // ➕ Add Exercise
+  void addExercise({
+    required String name,
+    required String type,
+    int? distance,
+    String? duration,
+    int? reps,
+    required String unit,
+  }) {
+    final id = DateTime.now().millisecondsSinceEpoch.toString();
+    final set = Set(
+      id: '${id}_set',
+      exerciseId: id,
+      setNumber: 1,
+      timerActive: false,
+      weight: unit.toLowerCase() == 'km' ? null : distance,
+      reps: reps,
+      distanceKm: distance ?? 0,
+      duration: duration ?? '0',
+      createdAt: DateTime.now(),
+    );
 
-  Set({
-    required this.id,
-    required this.exerciseId,
-    required this.setNumber,
-    required this.timerActive,
-    this.weight,
-    this.reps,
-    this.distanceKm,
-    this.duration,
-    required this.createdAt,
-  });
+    exercises.add(
+      Exercise(
+        id: id,
+        workoutId: id,
+        name: name,
+        type: type,
+        timerActive: false,
+        createdAt: DateTime.now(),
+        sets: [set],
+      ),
+    );
+    filterExercises();
+
+    Get.snackbar(
+      'Success',
+      'Exercise "$name" added!',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  }
+
+  // ➕ Add Set
+  void addSetToExercise(
+    String exerciseId, {
+    int? weight,
+    int? reps,
+    int? distanceKm,
+    String? duration,
+  }) {
+    final index = exercises.indexWhere((e) => e.id == exerciseId);
+    if (index == -1) {
+      Get.snackbar(
+        'Error',
+        'Exercise not found!',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final set = Set(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      exerciseId: exerciseId,
+      setNumber: exercises[index].sets.length + 1,
+      timerActive: false,
+      weight: weight,
+      reps: reps,
+      distanceKm: distanceKm ?? 0,
+      duration: duration ?? '0',
+      createdAt: DateTime.now(),
+    );
+
+    exercises[index].sets.add(set);
+    exercises.refresh();
+    Get.snackbar(
+      'Success',
+      'Set added to ${exercises[index].name}!',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  }
+
+  // ❌ Remove Exercise
+  void removeExercise(String exerciseId) {
+    exercises.removeWhere((e) => e.id == exerciseId);
+    filterExercises();
+    Get.snackbar(
+      'Removed',
+      'Exercise deleted!',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  }
+
+  // ✅ Selection
+  void selectExerciseByIndex(int index) {
+    if (index < 0 || index >= exercises.length) {
+      Get.snackbar(
+        'Error',
+        'Invalid exercise selection',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final exercise = exercises[index];
+    if (selectedIndices.contains(index)) {
+      Get.snackbar(
+        'Already Selected',
+        '${exercise.name} already selected',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    selectedIndices.add(index);
+    selectedExercises.add(exercise);
+    Get.snackbar(
+      'Selected',
+      '${exercise.name} selected!',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  }
+
+  bool isExerciseSelected(int index) => selectedIndices.contains(index);
+
+  bool isExerciseSelectedById(String exerciseId) =>
+      selectedExercises.any((e) => e.id == exerciseId);
+
+  Exercise? getSelectedExerciseByIndex(int selectionIndex) =>
+      (selectionIndex >= 0 && selectionIndex < selectedExercises.length)
+      ? selectedExercises[selectionIndex]
+      : null;
 }

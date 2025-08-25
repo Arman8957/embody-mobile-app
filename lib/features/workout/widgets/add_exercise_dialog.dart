@@ -16,7 +16,7 @@ class AddExerciseDialog extends StatelessWidget {
     final durationController = TextEditingController();
     final repsController = TextEditingController();
     String selectedType = controller.exerciseTypes.first;
-    String selectedUnit = controller.exercisemasaurements.first;
+    String selectedUnit = controller.exerciseMeasurements.first;
 
     return AlertDialog(
       backgroundColor: Colors.white,
@@ -88,7 +88,7 @@ class AddExerciseDialog extends StatelessWidget {
                             labelText: 'Unit',
                             border: OutlineInputBorder(),
                           ),
-                          items: controller.exercisemasaurements
+                          items: controller.exerciseMeasurements
                               .map(
                                 (unit) => DropdownMenuItem(
                                   value: unit,
@@ -97,7 +97,7 @@ class AddExerciseDialog extends StatelessWidget {
                               )
                               .toList(),
                           onChanged: (value) => 
-                            selectedUnit = value ?? controller.exercisemasaurements.first,
+                            selectedUnit = value ?? controller.exerciseMeasurements.first,
                           ),
                         
                       ),
