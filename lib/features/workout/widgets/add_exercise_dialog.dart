@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
+import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
 class AddExerciseDialog extends StatelessWidget {
   AddExerciseDialog({super.key});
@@ -17,6 +18,7 @@ class AddExerciseDialog extends StatelessWidget {
     final repsController = TextEditingController();
     String selectedType = controller.exerciseTypes.first;
     String selectedUnit = controller.exerciseMeasurements.first;
+    final WorkoutService workoutService = Get.put(WorkoutService());
 
     return AlertDialog(
       backgroundColor: Colors.white,
@@ -55,12 +57,15 @@ class AddExerciseDialog extends StatelessWidget {
                         .map(
                           (type) => DropdownMenuItem(
                             value: type,
-                            child: Text(type.replaceAll('_', ' ').toUpperCase()),
+                            child: Text(
+                              type.replaceAll('_', ' ').toUpperCase(),
+                            ),
                           ),
                         )
                         .toList(),
                     onChanged: (value) => setState(
-                      () => selectedType = value ?? controller.exerciseTypes.first,
+                      () => selectedType =
+                          value ?? controller.exerciseTypes.first,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -71,8 +76,10 @@ class AddExerciseDialog extends StatelessWidget {
                         child: TextFormField(
                           controller: distanceController,
                           keyboardType: TextInputType.number,
-                          decoration:  InputDecoration(
-                            labelText: selectedUnit == 'KM' ? 'Distance (km)' : 'Weight (Kg)',
+                          decoration: InputDecoration(
+                            labelText: selectedUnit == 'KM'
+                                ? 'Distance (km)'
+                                : 'Weight (Kg)',
                             border: OutlineInputBorder(),
                             hintText: '0',
                           ),
@@ -96,10 +103,9 @@ class AddExerciseDialog extends StatelessWidget {
                                 ),
                               )
                               .toList(),
-                          onChanged: (value) => 
-                            selectedUnit = value ?? controller.exerciseMeasurements.first,
-                          ),
-                        
+                          onChanged: (value) => selectedUnit =
+                              value ?? controller.exerciseMeasurements.first,
+                        ),
                       ),
                     ],
                   ),
@@ -124,11 +130,9 @@ class AddExerciseDialog extends StatelessWidget {
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return null; // Duration is optional
-                     
                       }
                       return null;
-                    }
-                    
+                    },
                   ),
                 ],
               ),
@@ -138,29 +142,52 @@ class AddExerciseDialog extends StatelessWidget {
       ),
       actions: [
         TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
-        ElevatedButton(
-          onPressed: () {
-            if (_formKey.currentState!.validate()) {
-              controller.addExercise(
-                unit: selectedUnit,
-                distance: int.tryParse(distanceController.text) ?? 0,
-                reps: int.tryParse(repsController.text) ?? 0,
-                name: nameController.text.trim(),
-                type: selectedType,
-               
-                duration: durationController.text.trim().isEmpty
-                    ? "00:00:00"
-                    : durationController.text.trim(),
-              );
-              Get.back();
-            }
+     ElevatedButton(
+  onPressed: () async {
+    // optional: form validation
+    if (_formKey.currentState?.validate() ?? false) {
+      // show loading snackbar or overlay
+      Get.snackbar("Posting", "Please wait...");
+
+      final result = await workoutService.createWorkout(
+        title: "Workout Title",
+        description: "Workout Description",
+        exercises: [
+          {
+            "name": nameController.text.trim(),
+            "type": selectedType,
+            "unit": selectedUnit,
+            "distanceKm": int.tryParse(distanceController.text) ?? 0,
+            "reps": int.tryParse(repsController.text) ?? 0,
+            "duration": durationController.text.trim().isEmpty
+                ? "00:00:00"
+                : durationController.text.trim(),
           },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.blue,
-            foregroundColor: Colors.white,
-          ),
-          child: const Text('Add Exercise'),
-        ),
+        ],
+      );
+
+      if (result["success"]) {
+        Get.back(); // close dialog
+        Get.snackbar("Success", "Workout added successfully!");
+      } else {
+        Get.snackbar("Error", result["message"] ?? "Failed to add workout");
+      }
+    }
+  },
+  style: ElevatedButton.styleFrom(
+    backgroundColor: Colors.blue,
+    foregroundColor: Colors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    ),
+    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+  ),
+  child: const Text(
+    'Add Exercise',
+    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+  ),
+)
+
       ],
     );
   }
