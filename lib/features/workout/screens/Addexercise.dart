@@ -105,133 +105,142 @@ class Addexercise extends StatelessWidget {
                 separatorBuilder: (context, index) => const SizedBox(height: 8),
                 itemBuilder: (context, index) {
                   final exercise = controller.filteredExercises[index];
-                  return Card(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.all(16),
-                      leading: CircleAvatar(
-                        backgroundColor: AppColors.greenbutton.withOpacity(0.1),
-                        child: Icon(
-                          _getExerciseIcon(exercise.type),
-                          color: AppColors.greenbutton,
-                        ),
+                  return InkWell(
+                    onTap: () {
+
+       controller.selectExerciseByIndex(index);
+       print("Selected Exercise: ${controller.selectedExercises[index].name}  ");
+       Get.back();
+                      
+                    },
+                    child: Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      title: Text(
-                        exercise.name,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.category,
-                                size: 16,
-                                color: Colors.grey[600],
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                exercise.type
-                                    .replaceAll('_', ' ')
-                                    .toUpperCase(),
-                                style: TextStyle(
-                                  color: Colors.grey[600],
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.all(16),
+                        leading: CircleAvatar(
+                          backgroundColor: AppColors.greenbutton.withOpacity(0.1),
+                          child: Icon(
+                            _getExerciseIcon(exercise.type),
+                            color: AppColors.greenbutton,
                           ),
-                          if (exercise.sets.isNotEmpty) ...[
+                        ),
+                        title: Text(
+                          exercise.name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             const SizedBox(height: 4),
                             Row(
                               children: [
                                 Icon(
-                                  Icons.fitness_center,
+                                  Icons.category,
                                   size: 16,
                                   color: Colors.grey[600],
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  '${exercise.sets.length} set(s)',
+                                  exercise.type
+                                      .replaceAll('_', ' ')
+                                      .toUpperCase(),
                                   style: TextStyle(
                                     color: Colors.grey[600],
                                     fontSize: 12,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                                if (exercise.sets.first.distanceKm > 0) ...[
-                                  const SizedBox(width: 16),
+                              ],
+                            ),
+                            if (exercise.sets.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
                                   Icon(
-                                    Icons.straighten,
+                                    Icons.fitness_center,
                                     size: 16,
                                     color: Colors.grey[600],
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    '${exercise.sets.first.distanceKm} km',
+                                    '${exercise.sets.length} set(s)',
                                     style: TextStyle(
                                       color: Colors.grey[600],
                                       fontSize: 12,
                                     ),
                                   ),
-                                ],
-                              
-                                  const SizedBox(width: 16),
-                                  Icon(
-                                    Icons.timer,
-                                    size: 16,
-                                    color: Colors.grey[600],
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    exercise.sets.first.duration,
-                                    style: TextStyle(
+                                  if (exercise.sets.first.distanceKm > 0) ...[
+                                    const SizedBox(width: 16),
+                                    Icon(
+                                      Icons.straighten,
+                                      size: 16,
                                       color: Colors.grey[600],
-                                      fontSize: 12,
                                     ),
-                                  ),
-                                ],
-                              
-                            ),
-                          ],
-                        ],
-                      ),
-                      trailing: IconButton(
-                        onPressed: () => Get.dialog(
-                          AlertDialog(
-                            title: const Text('Remove Exercise'),
-                            content: Text(
-                              'Are you sure you want to remove "${exercise.name}"?',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Get.back(),
-                                child: const Text('Cancel'),
-                              ),
-                              ElevatedButton(
-                                onPressed: () {
-                                  controller.removeExercise(exercise.id);
-                                  Get.back();
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.red,
-                                  foregroundColor: Colors.white,
-                                ),
-                                child: const Text('Remove'),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '${exercise.sets.first.distanceKm} km',
+                                      style: TextStyle(
+                                        color: Colors.grey[600],
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                
+                                    const SizedBox(width: 16),
+                                    Icon(
+                                      Icons.timer,
+                                      size: 16,
+                                      color: Colors.grey[600],
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      exercise.sets.first.duration,
+                                      style: TextStyle(
+                                        color: Colors.grey[600],
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                
                               ),
                             ],
-                          ),
+                          ],
                         ),
-                        icon: const Icon(Icons.close, color: Colors.red),
-                        tooltip: 'Remove Exercise',
+                        trailing: IconButton(
+                          onPressed: () => Get.dialog(
+                            AlertDialog(
+                              title: const Text('Remove Exercise'),
+                              content: Text(
+                                'Are you sure you want to remove "${exercise.name}"?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Get.back(),
+                                  child: const Text('Cancel'),
+                                ),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    controller.removeExercise(exercise.id);
+                                    Get.back();
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  child: const Text('Remove'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          icon: const Icon(Icons.close, color: Colors.red),
+                          tooltip: 'Remove Exercise',
+                        ),
                       ),
                     ),
                   );

@@ -58,8 +58,7 @@ class _CreatePlanState extends State<CreatePlan> {
                   return Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: WorkflowCard(
-                      set: controller.sets,
-                      isLoading: isLoading,
+                     
                     ),
                   );
                 },

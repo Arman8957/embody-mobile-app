@@ -7,22 +7,24 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
-import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 
+// ignore: must_be_immutable
 class WorkflowCard extends StatelessWidget {
-  final String exerciseName;
-      final workoutcontroller = Get.put(Workoutcontroller());
-  final RxList<Map<String, dynamic>>? set;
-  final bool isLoading;
-   WorkflowCard({super.key, this.set, this.isLoading = false,
-    this.exerciseName = '',});
+  RxList<Exercise>? exercises = <Exercise>[].obs;
+  ExerciseListController workoutcontroller = Get.put(ExerciseListController());
+  int? index;
+  // final String exerciseName;
+  //     final workoutcontroller = Get.put(Workoutcontroller());
+  // final RxList<Map<String, dynamic>>? set;
+  // final bool isLoading;
+  WorkflowCard({super.key, this.exercises, this.index});
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(CreateWorkflowController());
-
-
 
     return Container(
       width: double.infinity,
@@ -33,56 +35,41 @@ class WorkflowCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: isLoading
-            ? const Center(
-                child: CircularProgressIndicator(),
-              )
-            : Column(
+        child: Column(
+          children: [
+            _buildHeader(index!),
+            // _buildSetsHeader(),
+            Obx(
+              () => Column(
                 children: [
-                  _buildHeader(),
-                  // _buildSetsHeader(),
-                  Obx(
-                    () => Column(
-                      children: set!
-                          .asMap()
-                          .entries
-                          .map(
-                            (entry) => Padding(
-                              padding: const EdgeInsets.only(bottom: 8.0),
-                              child: _buildSetRow(
-                                entry.key,
-                                entry.value,
-                                controller,
-                                context,
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                  _buildTimerButton(controller),
-                  _buildAddSetButton(
-                    click: () {
-                      // controller.addSet();
-                    },
-                  ),
-                  // _buildAddSetButton(controller),
+                  for (var i = 0; i < controller.sets.length; i++)
+                    _buildSetRow(i, controller.sets[i], controller, context),
                 ],
               ),
+            ),
+            _buildTimerButton(controller),
+            _buildAddSetButton(
+              click: () {
+                // controller.addSet();
+              },
+            ),
+            // _buildAddSetButton(controller),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildHeader() {
-
-  
+  Widget _buildHeader(int index) {
+    final exercise = workoutcontroller.getSelectedExerciseByIndex(index);
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-           exerciseName,
+            exercise?.name ?? "No Exercise",
+
             style: getTextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -102,7 +89,6 @@ class WorkflowCard extends StatelessWidget {
     BuildContext context,
   ) {
     return Slidable(
-
       endActionPane: ActionPane(
         extentRatio: 0.3,
 
@@ -115,9 +101,7 @@ class WorkflowCard extends StatelessWidget {
               if (controller.sets.length > 1) {
                 // controller.deleteSet(index);
               } else {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(
+                ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Cannot delete the last set')),
                 );
               }
@@ -126,13 +110,14 @@ class WorkflowCard extends StatelessWidget {
             icon: Icons.delete,
             label: 'Delete',
           ),
-          
         ],
       ),
       child: Container(
         // margin: EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
-          color: controller.timerSeconds.value == 0? AppColors.greencontainer : null,
+          color: controller.timerSeconds.value == 0
+              ? AppColors.greencontainer
+              : null,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Padding(
@@ -183,10 +168,8 @@ class WorkflowCard extends StatelessWidget {
                 ],
               ),
               Column(
-              
                 children: [
                   SvgPicture.asset(
-                    
                     'assets/icons/right.svg',
                     width: 17,
                     height: 12,
@@ -225,7 +208,7 @@ class WorkflowCard extends StatelessWidget {
       width: 50,
       height: 48,
       decoration: BoxDecoration(
-             color: AppColors.primaryBackground,
+        color: AppColors.primaryBackground,
         border: Border.all(color: AppColors.textSecondary.withOpacity(0.3)),
         borderRadius: BorderRadius.circular(8),
       ),
@@ -292,13 +275,19 @@ class WorkflowCard extends StatelessWidget {
       ),
       child: Obx(
         () => Checkbox(
-          fillColor: MaterialStateProperty.all(controller.timerSeconds.value == 0 ? AppColors.primaryBackground : AppColors.borderColor),
-       side: BorderSide.none,
+          fillColor: MaterialStateProperty.all(
+            controller.timerSeconds.value == 0
+                ? AppColors.primaryBackground
+                : AppColors.borderColor,
+          ),
+          side: BorderSide.none,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           activeColor: controller.timerSeconds.value == 0
               ? AppColors.primaryBackground
               : AppColors.greenbutton,
-          checkColor: controller.timerSeconds.value == 0 ? AppColors.greenbutton : AppColors.primaryBackground,
+          checkColor: controller.timerSeconds.value == 0
+              ? AppColors.greenbutton
+              : AppColors.primaryBackground,
           value: setData['completed'].value,
           onChanged: (value) => controller.toggleCompleted(index),
         ),

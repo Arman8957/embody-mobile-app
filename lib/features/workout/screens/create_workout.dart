@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 import 'package:michaelcurranmc/features/workout/screens/Addexercise.dart';
@@ -23,11 +24,8 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   final CreateWorkflowController controller = Get.put(
     CreateWorkflowController(),
   );
-  final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
+  final ExerciseListController exercisecontroller = Get.put(ExerciseListController());
   bool isLoading = false;
-
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +37,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
         child: Padding(
           padding: const EdgeInsets.all(8.0),
           child: Obx(
-            ()=> Column(
+            () => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildTitleSection(),
@@ -49,21 +47,19 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                 ListView.builder(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
-                  itemCount: workoutcontroller.selectedExercises.length,
+                  itemCount: exercisecontroller.selectedExercises.length,
                   itemBuilder: (context, index) {
-                    final exercise = workoutcontroller.selectedExercises[index];
-            
+
+
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8.0),
                       child: WorkflowCard(
-                        exerciseName: exercise.name,
-                        set: controller.sets,
-                        isLoading: isLoading,
+                      index: index,
                       ),
                     );
                   },
                 ),
-            
+
                 Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: _buildbutton(
@@ -72,7 +68,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                     },
                     iconcolor: AppColors.greenbutton,
                     textColor: AppColors.greenbutton,
-            
+
                     title: "Add Exercise",
                     color: AppColors.greenbutton,
                   ),
