@@ -144,9 +144,8 @@ class AddExerciseDialog extends StatelessWidget {
         TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
      ElevatedButton(
   onPressed: () async {
-    // optional: form validation
     if (_formKey.currentState?.validate() ?? false) {
-      // show loading snackbar or overlay
+      // Show loading
       Get.snackbar("Posting", "Please wait...");
 
       final result = await workoutService.createWorkout(
@@ -156,13 +155,22 @@ class AddExerciseDialog extends StatelessWidget {
           {
             "name": nameController.text.trim(),
             "type": selectedType,
-            "unit": selectedUnit,
-            "distanceKm": int.tryParse(distanceController.text) ?? 0,
-            "reps": int.tryParse(repsController.text) ?? 0,
-            "duration": durationController.text.trim().isEmpty
-                ? "00:00:00"
-                : durationController.text.trim(),
-          },
+            "sets": [
+              {
+                "setNumber": 1, // you can make this dynamic if needed
+                "distanceKm": selectedUnit == "KM"
+                    ? int.tryParse(distanceController.text) ?? 0
+                    : 0,
+                "weightKg": selectedUnit == "KG"
+                    ? int.tryParse(distanceController.text) ?? 0
+                    : 0,
+                "reps": int.tryParse(repsController.text) ?? 0,
+                "duration": durationController.text.trim().isEmpty
+                    ? "00:00:00"
+                    : durationController.text.trim(),
+              }
+            ]
+          }
         ],
       );
 
