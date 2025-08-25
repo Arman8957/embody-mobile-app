@@ -107,11 +107,11 @@ class Addexercise extends StatelessWidget {
                   final exercise = controller.filteredExercises[index];
                   return InkWell(
                     onTap: () {
-
-       controller.selectExerciseByIndex(index);
-       print("Selected Exercise: ${controller.selectedExercises[index].name}  ");
-       Get.back();
-                      
+                      controller.selectExerciseByIndex(index);
+                      print(
+                        "Selected Exercise: ${controller.selectedExercises[index].name}  ",
+                      );
+                      Get.back();
                     },
                     child: Card(
                       elevation: 2,
@@ -121,7 +121,9 @@ class Addexercise extends StatelessWidget {
                       child: ListTile(
                         contentPadding: const EdgeInsets.all(16),
                         leading: CircleAvatar(
-                          backgroundColor: AppColors.greenbutton.withOpacity(0.1),
+                          backgroundColor: AppColors.greenbutton.withOpacity(
+                            0.1,
+                          ),
                           child: Icon(
                             _getExerciseIcon(exercise.type),
                             color: AppColors.greenbutton,
@@ -191,23 +193,22 @@ class Addexercise extends StatelessWidget {
                                       ),
                                     ),
                                   ],
-                                
-                                    const SizedBox(width: 16),
-                                    Icon(
-                                      Icons.timer,
-                                      size: 16,
+
+                                  const SizedBox(width: 16),
+                                  Icon(
+                                    Icons.timer,
+                                    size: 16,
+                                    color: Colors.grey[600],
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    exercise.sets.first.duration,
+                                    style: TextStyle(
                                       color: Colors.grey[600],
+                                      fontSize: 12,
                                     ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      exercise.sets.first.duration,
-                                      style: TextStyle(
-                                        color: Colors.grey[600],
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                
+                                  ),
+                                ],
                               ),
                             ],
                           ],
@@ -226,7 +227,10 @@ class Addexercise extends StatelessWidget {
                                 ),
                                 ElevatedButton(
                                   onPressed: () {
-                                    controller.removeExercise(exercise.id);
+                                    controller.removeSetFromExercise(
+                                      exercise.id,
+                                      0,
+                                    );
                                     Get.back();
                                   },
                                   style: ElevatedButton.styleFrom(

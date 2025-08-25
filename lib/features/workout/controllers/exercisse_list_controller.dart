@@ -1,8 +1,13 @@
-
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 
 class ExerciseListController extends GetxController {
+  // Controllers for input (optional)
+  final measurementController = TextEditingController();
+  final timeController = TextEditingController();
+  final repsController = TextEditingController();
+
   // Observables
   final isLoading = false.obs;
   final exercises = <Exercise>[].obs;
@@ -11,7 +16,6 @@ class ExerciseListController extends GetxController {
   final selectedIndices = <int>[].obs;
   final searchQuery = ''.obs;
 
-  // Dropdown options
   final exerciseTypes = [
     'strength',
     'cardio',
@@ -21,12 +25,13 @@ class ExerciseListController extends GetxController {
     'powerlifting',
     'olympic_lifting',
   ];
+
   final exerciseMeasurements = ['km', 'Kg'];
 
   @override
   void onInit() {
     super.onInit();
-    // Sample data
+
     exercises.addAll([
       Exercise(
         id: '1',
@@ -35,7 +40,7 @@ class ExerciseListController extends GetxController {
         type: "strength",
         timerActive: false,
         createdAt: DateTime.now(),
-        sets: [],
+        sets: <Set>[].obs,
       ),
       Exercise(
         id: '2',
@@ -44,10 +49,12 @@ class ExerciseListController extends GetxController {
         type: "cardio",
         timerActive: false,
         createdAt: DateTime.now(),
-        sets: [],
+        sets: <Set>[].obs,
       ),
     ]);
+
     filteredExercises.assignAll(exercises);
+
     debounce(
       searchQuery,
       (_) => filterExercises(),
@@ -109,11 +116,11 @@ class ExerciseListController extends GetxController {
         type: type,
         timerActive: false,
         createdAt: DateTime.now(),
-        sets: [set],
+        sets: [set].obs, // reactive sets
       ),
     );
-    filterExercises();
 
+    filteredExercises.assignAll(exercises);
     Get.snackbar(
       'Success',
       'Exercise "$name" added!',
@@ -122,89 +129,131 @@ class ExerciseListController extends GetxController {
   }
 
   // ➕ Add Set
-  void addSetToExercise(
-    String exerciseId, {
+ void addSetToExercise(String exerciseId) {
+  // Find exercise index
+  final eIndex = exercises.indexWhere((e) => e.id == exerciseId);
+  if (eIndex == -1) return;
+
+  final exercise = exercises[eIndex];
+
+  // Parse values from input controllers; default to 0 or '0'
+  final weight = int.tryParse(measurementController.text) ?? 0;
+  final reps = int.tryParse(repsController.text) ?? 0;
+  final duration = timeController.text.isNotEmpty ? timeController.text : '0';
+
+  // Create new set
+  final newSet = Set(
+    id: DateTime.now().millisecondsSinceEpoch.toString(),
+    exerciseId: exerciseId,
+    setNumber: exercise.sets.length + 1,
+    weight: weight,
+    reps: reps,
+    distanceKm: weight, // assuming distance is same as weight if km, adjust if needed
+    duration: duration,
+    timerActive: false,
+    createdAt: DateTime.now(),
+
+
+    // controller.addExercise(
+    //             unit: selectedUnit,
+    //             distance: int.tryParse(distanceController.text) ?? 0,
+    //             reps: int.tryParse(repsController.text) ?? 0,
+    //             name: nameController.text.trim(),
+    //             type: selectedType,
+               
+    //             duration: durationController.text.trim().isEmpty
+    //                 ? "00:00:00"
+    //                 : durationController.text.trim(),
+    //           );
+  );
+
+  // Add to exercise sets
+  exercise.sets.add(newSet);
+
+  // Reassign exercise in main list to trigger UI
+  exercises[eIndex] = exercise;
+
+  // Refresh to update UI
+  exercises.refresh();
+
+  // Optional: clear input fields
+  measurementController.clear();
+  repsController.clear();
+  timeController.clear();
+}
+
+
+  // 🔄 Update existing set field
+  void updateSet(
+    String exerciseId,
+    int setIndex, {
+    int? setNumber,
     int? weight,
     int? reps,
     int? distanceKm,
     String? duration,
+    bool? timerActive,
   }) {
-    final index = exercises.indexWhere((e) => e.id == exerciseId);
-    if (index == -1) {
+    final eIndex = exercises.indexWhere((e) => e.id == exerciseId);
+    if (eIndex == -1) return;
+    if (setIndex < 0 || setIndex >= exercises[eIndex].sets.length) return;
+
+    final oldSet = exercises[eIndex].sets[setIndex];
+    exercises[eIndex].sets[setIndex] = oldSet.copyWith(
+      setNumber: setNumber ?? oldSet.setNumber,
+      weight: weight ?? oldSet.weight,
+      reps: reps ?? oldSet.reps,
+      distanceKm: distanceKm ?? oldSet.distanceKm,
+      duration: duration ?? oldSet.duration,
+      timerActive: timerActive ?? oldSet.timerActive,
+    );
+
+    exercises.refresh();
+  }
+
+  // ❌ Remove Set
+  void removeSetFromExercise(String exerciseId, int setIndex) {
+    final eIndex = exercises.indexWhere((e) => e.id == exerciseId);
+    if (eIndex == -1) return;
+    if (exercises[eIndex].sets.length <= 1) {
       Get.snackbar(
         'Error',
-        'Exercise not found!',
+        'Cannot delete the last set',
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
     }
 
-    final set = Set(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      exerciseId: exerciseId,
-      setNumber: exercises[index].sets.length + 1,
-      timerActive: false,
-      weight: weight,
-      reps: reps,
-      distanceKm: distanceKm ?? 0,
-      duration: duration ?? '0',
-      createdAt: DateTime.now(),
-    );
+    exercises[eIndex].sets.removeAt(setIndex);
 
-    exercises[index].sets.add(set);
+    // Re-number sets
+    for (int i = 0; i < exercises[eIndex].sets.length; i++) {
+      exercises[eIndex].sets[i] = exercises[eIndex].sets[i].copyWith(
+        setNumber: i + 1,
+      );
+    }
+
     exercises.refresh();
-    Get.snackbar(
-      'Success',
-      'Set added to ${exercises[index].name}!',
-      snackPosition: SnackPosition.BOTTOM,
-    );
   }
 
   // ❌ Remove Exercise
-  void removeExercise(String exerciseId) {
+  void removeExerciseById(String exerciseId) {
     exercises.removeWhere((e) => e.id == exerciseId);
-    filterExercises();
-    Get.snackbar(
-      'Removed',
-      'Exercise deleted!',
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    filteredExercises.assignAll(exercises);
+    exercises.refresh();
   }
 
-  // ✅ Selection
+  // ✅ Selection helpers
   void selectExerciseByIndex(int index) {
-    if (index < 0 || index >= exercises.length) {
-      Get.snackbar(
-        'Error',
-        'Invalid exercise selection',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
-
+    if (index < 0 || index >= exercises.length) return;
     final exercise = exercises[index];
-    if (selectedIndices.contains(index)) {
-      Get.snackbar(
-        'Already Selected',
-        '${exercise.name} already selected',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
+    if (selectedIndices.contains(index)) return;
 
     selectedIndices.add(index);
     selectedExercises.add(exercise);
-    Get.snackbar(
-      'Selected',
-      '${exercise.name} selected!',
-      snackPosition: SnackPosition.BOTTOM,
-    );
   }
 
   bool isExerciseSelected(int index) => selectedIndices.contains(index);
-
-  bool isExerciseSelectedById(String exerciseId) =>
-      selectedExercises.any((e) => e.id == exerciseId);
 
   Exercise? getSelectedExerciseByIndex(int selectionIndex) =>
       (selectionIndex >= 0 && selectionIndex < selectedExercises.length)

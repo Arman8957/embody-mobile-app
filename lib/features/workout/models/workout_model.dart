@@ -1,4 +1,6 @@
 import 'dart:convert';
+
+import 'package:get/get.dart';
 WorkoutModel workoutModelFromJson(String str) => WorkoutModel.fromJson(json.decode(str));
 String workoutModelToJson(WorkoutModel data) => json.encode(data.toJson());
 class WorkoutModel {
@@ -84,7 +86,7 @@ class Exercise {
     dynamic type;
     bool timerActive;
     DateTime createdAt;
-    List<Set> sets;
+    RxList<Set> sets;
     
     Exercise({
         required this.id,
@@ -103,7 +105,7 @@ class Exercise {
         type: json["type"],
         timerActive: json["timer_active"],
         createdAt: DateTime.parse(json["created_at"]),
-        sets: List<Set>.from(json["sets"].map((x) => Set.fromJson(x))),
+        sets: RxList<Set>.from(json["sets"].map((x) => Set.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
@@ -113,7 +115,7 @@ class Exercise {
         "type": type,
         "timer_active": timerActive,
         "created_at": createdAt.toIso8601String(),
-        "sets": List<dynamic>.from(sets.map((x) => x.toJson())),
+        "sets": RxList<dynamic>.from(sets.map((x) => x.toJson())),
     };
 }
 
@@ -139,6 +141,30 @@ class Set {
         required this.duration,
         required this.createdAt,
     });
+     // 🔄 Add copyWith method
+  Set copyWith({
+    String? id,
+    String? exerciseId,
+    int? setNumber,
+    bool? timerActive,
+    int? weight,
+    int? reps,
+    int? distanceKm,
+    String? duration,
+    DateTime? createdAt,
+  }) {
+    return Set(
+      id: id ?? this.id,
+      exerciseId: exerciseId ?? this.exerciseId,
+      setNumber: setNumber ?? this.setNumber,
+      timerActive: timerActive ?? this.timerActive,
+      weight: weight ?? this.weight,
+      reps: reps ?? this.reps,
+      distanceKm: distanceKm ?? this.distanceKm,
+      duration: duration ?? this.duration,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
 
     factory Set.fromJson(Map<String, dynamic> json) => Set(
         id: json["id"],
