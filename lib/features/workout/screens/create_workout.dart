@@ -24,7 +24,11 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   final CreateWorkflowController controller = Get.put(
     CreateWorkflowController(),
   );
-  final ExerciseListController exercisecontroller = Get.put(ExerciseListController());
+  final ExerciseListController exercisecontroller = Get.put(
+    permanent: true, // keeps alive while app runs
+    ExerciseListController(
+    
+  ));
   bool isLoading = false;
 
   @override
