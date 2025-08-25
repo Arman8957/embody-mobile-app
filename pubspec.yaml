@@ -43,7 +43,7 @@ dependencies:
   google_fonts: ^6.2.1
   shared_preferences: ^2.3.2
   fl_chart: ^1.0.0
-  permission_handler: ^11.3.0
+  permission_handler: ^12.0.1
 
   # Icons
   #comment by hasan (problem issue)
@@ -71,6 +71,7 @@ dependencies:
   loading_indicator: ^3.1.1
   slideable: ^0.0.2
   uuid: ^4.5.1
+  image_picker: ^1.2.0
 
 flutter_native_splash:
   color: "#FFFFFF"
