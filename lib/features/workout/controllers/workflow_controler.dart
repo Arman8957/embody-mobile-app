@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/workout/models/set_model.dart';
 
 class CreateWorkflowController extends GetxController {
   // Workout data

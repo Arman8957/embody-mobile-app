@@ -6,8 +6,7 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
-import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
-import 'package:michaelcurranmc/features/workout/screens/Addexercise.dart';
+import 'package:michaelcurranmc/features/workout/screens/addexercise.dart';
 import 'package:michaelcurranmc/features/workout/widgets/congratulations_card.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
 

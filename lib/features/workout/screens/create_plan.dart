@@ -6,7 +6,6 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
-import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
 
 class CreatePlan extends StatefulWidget {
   const CreatePlan({super.key});

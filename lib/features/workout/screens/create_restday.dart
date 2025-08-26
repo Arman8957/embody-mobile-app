@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
-import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
 
 class CreateRestday extends StatefulWidget {
   const CreateRestday({super.key});
