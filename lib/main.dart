@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart'; // Add this import
+import 'package:michaelcurranmc/core/services/storage_service.dart';
 
 import 'package:michaelcurranmc/routes/app_pages.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 
-void main() {
+void main() async{
+  WidgetsFlutterBinding.ensureInitialized();
+  await StorageService.init(); // ✅ very important
   runApp(const MyApp());
 }
 
@@ -22,7 +25,7 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return GetMaterialApp(
           debugShowCheckedModeBanner: false,
-          initialRoute: AppRoute.bottomNavBar,
+          initialRoute: AppRoute.splashoScreen,
           getPages: AppPages.routes,
           // The commented-out routes block is preserved as it was in the original code.
           // getPages: [
