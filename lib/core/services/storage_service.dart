@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class StorageService {
@@ -23,6 +24,8 @@ class StorageService {
   static Future<void> saveToken(String token, String id) async {
     await _preferences?.setString(_tokenKey, token);
     await _preferences?.setString(_idKey, id);
+    debugPrint('✅ Token and User ID saved successfully$token $id');
+    
   }
 
   // Remove the token and user ID from local storage (for logout)

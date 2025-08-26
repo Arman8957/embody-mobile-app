@@ -6,10 +6,13 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:michaelcurranmc/core/models/user_signin.dart' hide User;
 import 'package:michaelcurranmc/core/models/user_signup.dart';
+import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
 import 'package:michaelcurranmc/core/utils/logging/logger.dart';
 import 'package:michaelcurranmc/features/auth/screen/mail_otp.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 class Authcontroller extends GetxController {
   // 🎛️ Form Controllers
   final nameController = TextEditingController(); // 👤 Name input
@@ -59,7 +62,6 @@ class Authcontroller extends GetxController {
             const Duration(seconds: 30), // ⏱️ 30 second timeout
             onTimeout: () {
               throw Exception('⏱️ Request timeout. Please try again.');
-            
             },
           );
 
@@ -83,8 +85,6 @@ class Authcontroller extends GetxController {
         isEmailVerified = signupResponse.user.isVerified.obs;
 
         print('✅ Signup successful: ${signupResponse.message}');
-        
-
 
         // 🎉 Show success message
         Get.snackbar(
@@ -95,7 +95,6 @@ class Authcontroller extends GetxController {
           icon: const Icon(Icons.check_circle, color: Colors.white),
         );
 
-  
         // 🔄 Navigate to verification email
         Get.to(
           OTPScreen(
@@ -139,45 +138,71 @@ class Authcontroller extends GetxController {
   }
 
   // 🔑 Login API call
- Future<void> login() async {
-  try {
-    isloading.value = true;
+  Future<void> login() async {
+    try {
+      isloading.value = true;
 
-    final response = await http.post(
-      Uri.parse('$baseurl$loginEndpoint'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'email': emailController.text.trim().toLowerCase(),
-        'password': passwordController.text.trim(),
-      }),
-    );
+      final response = await http.post(
+        Uri.parse('$baseurl$loginEndpoint'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'email': emailController.text.trim().toLowerCase(),
+          'password': passwordController.text.trim(),
+        }),
+      );
 
-    if (response.statusCode == 200) {
-      final loginResponse = UserSignin.fromJson(jsonDecode(response.body));
-      
-      // Store data
-      // currentUser.value = loginResponse.user;
-      accessToken.value = loginResponse.accessToken;
-      userid.value = loginResponse.user.id;
-      // refreshToken.value = loginResponse.refreshToken;
+      if (response.statusCode == 200) {
+        final loginResponse = UserSignin.fromJson(jsonDecode(response.body));
 
-      // Check email verification
-      if (loginResponse.user.isVerified) {
-        Get.snackbar('✅ Email Verified', 'Welcome Back!', backgroundColor: Colors.green, colorText: Colors.white);
-        Get.toNamed(AppRoute.basicInfo);
-        emailController.clear();
-        passwordController.clear();
+        // Store data
+        // currentUser.value = loginResponse.user;
+        accessToken.value = loginResponse.accessToken;
+        userid.value = loginResponse.user.id;
+        // refreshToken.value = loginResponse.refreshToken;
+
+        StorageService.saveToken(
+          loginResponse.accessToken,
+          loginResponse.user.id,
+        );
+
+        // Check email verification
+        if (loginResponse.user.isVerified) {
+          Get.snackbar(
+            '✅ Email Verified',
+            'Welcome Back!',
+            backgroundColor: Colors.green,
+            colorText: Colors.white,
+          );
+          Get.toNamed(AppRoute.basicInfo);
+          emailController.clear();
+          passwordController.clear();
+        } else {
+          Get.snackbar(
+            '⚠️ Email Not Verified',
+            'Please check your email',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+        }
       } else {
-        Get.snackbar('⚠️ Email Not Verified', 'Please check your email', backgroundColor: Colors.red, colorText: Colors.white);
+        final error = jsonDecode(response.body)['message'] ?? 'Login failed';
+        Get.snackbar(
+          '❌ Login Failed',
+          error,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
       }
-    } else {
-      final error = jsonDecode(response.body)['message'] ?? 'Login failed';
-      Get.snackbar('❌ Login Failed', error, backgroundColor: Colors.red, colorText: Colors.white);
+    } catch (e) {
+      Get.snackbar(
+        '💥 Error',
+        e.toString(),
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isloading.value = false;
+      update();
     }
-  } catch (e) {
-    Get.snackbar('💥 Error', e.toString(), backgroundColor: Colors.red, colorText: Colors.white);
-  } finally {
-    isloading.value = false;
-    update();
   }
-}}
+}
