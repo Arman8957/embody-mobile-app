@@ -42,7 +42,7 @@ class _ProgressPhysicalAddState extends State<ProgressPhysicalAdd> {
       insetPadding: const EdgeInsets.symmetric(horizontal: 16),
       child: SizedBox(
         width: 343,
-        height: 418,
+        height: 458,
         child: Column(
           children: [
             // Header
@@ -148,7 +148,7 @@ class _ProgressPhysicalAddState extends State<ProgressPhysicalAdd> {
                     alignment: Alignment.centerLeft,
                     child: Text('Fat %', style: TextStyle(color: Colors.grey[700])),
                   ),
-                  const SizedBox(height: 4),
+
                   TextField(
                     controller: fatController,
                     keyboardType: TextInputType.number,
@@ -156,6 +156,30 @@ class _ProgressPhysicalAddState extends State<ProgressPhysicalAdd> {
                       hintText: '15.5 %',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // VO2 MAX
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'VO2 MAX',
+                      style: TextStyle(color: Colors.grey[700]),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  TextField(
+                    controller: fatController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      hintText: '45.5',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ],

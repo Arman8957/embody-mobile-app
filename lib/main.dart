@@ -25,7 +25,7 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return GetMaterialApp(
           debugShowCheckedModeBanner: false,
-          initialRoute: AppRoute.splashoScreen,
+          initialRoute: AppRoute.bottomNavBar,
           getPages: AppPages.routes,
           // The commented-out routes block is preserved as it was in the original code.
           // getPages: [

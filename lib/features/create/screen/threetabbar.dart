@@ -105,14 +105,14 @@ class CreateNewTabBar extends StatelessWidget {
                 const SizedBox(height: 6),
 
                 // Live button
-                _TabButton(
-                  icon: Icons.videocam,
-                  label: 'Live',
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    // TODO: Add navigation to live screen if available
-                  },
-                ),
+                // _TabButton(
+                //   icon: Icons.videocam,
+                //   label: 'Live',
+                //   onTap: () {
+                //     Navigator.of(context).pop();
+                //     // TODO: Add navigation to live screen if available
+                //   },
+                // ),
               ],
             ),
           ),
