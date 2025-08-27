@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
+import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
+import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
+import 'package:michaelcurranmc/features/workout/models/set_model.dart';
 
 class ExerciseListController extends GetxController {
-  // Controllers for input (optional)
+  // Input controllers
   final measurementController = TextEditingController();
   final timeController = TextEditingController();
   final repsController = TextEditingController();
+  final nameController = TextEditingController();
+
+  // Set controllers and timer states
+  final Map<String, Map<int, Map<String, TextEditingController>>>
+  setControllers = {};
+  final Map<String, Map<int, RxInt>> timerSeconds = {};
+  final Map<String, Map<int, RxBool>> timerRunning = {};
+  final Map<String, Map<int, RxString>> timerButtonText = {};
 
   // Observables
   final isLoading = false.obs;
@@ -15,6 +26,8 @@ class ExerciseListController extends GetxController {
   final selectedExercises = <Exercise>[].obs;
   final selectedIndices = <int>[].obs;
   final searchQuery = ''.obs;
+  final selectedType = ''.obs;
+  final selectedUnit = 'KM'.obs;
 
   final exerciseTypes = [
     'strength',
@@ -25,98 +38,34 @@ class ExerciseListController extends GetxController {
     'powerlifting',
     'olympic_lifting',
   ];
-
   final exerciseMeasurements = ['km', 'Kg'];
 
   @override
   void onInit() {
     super.onInit();
+    selectedType.value = exerciseTypes.first;
+    selectedUnit.value = exerciseMeasurements.first;
 
     exercises.addAll([
       Exercise(
         id: '1',
         workoutId: '1',
-        name: "Push Ups",
-        type: "strength",
+        name: 'Push Ups',
+        type: 'strength',
         timerActive: false,
         createdAt: DateTime.now(),
-        sets: <Set>[].obs,
+        sets: <ExerciseSet>[].obs,
       ),
       Exercise(
         id: '2',
         workoutId: '2',
-        name: "Running",
-        type: "cardio",
+        name: 'Running',
+        type: 'cardio',
         timerActive: false,
         createdAt: DateTime.now(),
-        sets: <Set>[].obs,
+        sets: <ExerciseSet>[].obs,
       ),
-            Exercise(
-        id: '3',
-        workoutId: '3',
-        name: "Running",
-        type: "cardio",
-        timerActive: false,
-        createdAt: DateTime.now(),
-        sets: <Set>[].obs,
-      ),
-            Exercise(
-        id: '4',
-        workoutId: '4',
-        name: "Running",
-        type: "cardio",
-        timerActive: false,
-        createdAt: DateTime.now(),
-        sets: <Set>[].obs,
-      ),
-            Exercise(
-        id: '5',
-        workoutId: '5',
-        name: "Running",
-        type: "cardio",
-        timerActive: false,
-        createdAt: DateTime.now(),
-        sets: <Set>[].obs,
-      ),
-            Exercise(
-        id: '6',
-        workoutId: '6',
-        name: "Running",
-        type: "cardio",
-        timerActive: false,
-        createdAt: DateTime.now(),
-        sets: <Set>[].obs,
-      ),
-            Exercise(
-        id: '7',
-        workoutId: '7',
-        name: "Running",
-        type: "cardio",
-        timerActive: false,
-        createdAt: DateTime.now(),
-        sets: <Set>[].obs,
-      ),
-            Exercise(
-        id: '8',
-        workoutId: '8',
-        name: "Running",
-        type: "cardio",
-        timerActive: false,
-        createdAt: DateTime.now(),
-        sets: <Set>[].obs,
-      ),
-                  Exercise(
-        id: '9',
-        workoutId: '9',
-        name: "Running",
-        type: "cardio",
-        timerActive: false,
-        createdAt: DateTime.now(),
-        sets: <Set>[].obs,
-      ),
-      
     ]);
-
     filteredExercises.assignAll(exercises);
 
     debounce(
@@ -126,7 +75,267 @@ class ExerciseListController extends GetxController {
     );
   }
 
-  // 🔍 Search
+  // Initialize set controllers and timer state
+  void _initSetState(String exerciseId, int setIndex, ExerciseSet set) {
+    setControllers.putIfAbsent(exerciseId, () => {})[setIndex] = {
+      'setNumber': TextEditingController(text: set.setNumber.toString()),
+      'distanceKm': TextEditingController(text: set.distanceKm.toString()),
+      'duration': TextEditingController(text: set.duration),
+    };
+
+    timerSeconds.putIfAbsent(exerciseId, () => {})[setIndex] = 0.obs;
+    timerRunning.putIfAbsent(exerciseId, () => {})[setIndex] = false.obs;
+    timerButtonText.putIfAbsent(exerciseId, () => {})[setIndex] =
+        'Start Now'.obs;
+  }
+
+  // Get set controllers
+  TextEditingController _getController(
+    String exerciseId,
+    int setIndex,
+    String field,
+  ) {
+    return setControllers[exerciseId]?[setIndex]?[field] ??
+        TextEditingController();
+  }
+
+  TextEditingController getSetNumberController(
+    String exerciseId,
+    int setIndex,
+  ) => _getController(exerciseId, setIndex, 'setNumber');
+  TextEditingController getDistanceController(
+    String exerciseId,
+    int setIndex,
+  ) => _getController(exerciseId, setIndex, 'distanceKm');
+  TextEditingController getDurationController(
+    String exerciseId,
+    int setIndex,
+  ) => _getController(exerciseId, setIndex, 'duration');
+
+  // Get timer button text
+  String getTimerButtonText(String exerciseId, int setIndex) =>
+      timerButtonText[exerciseId]?[setIndex]?.value ?? 'Start Now';
+
+  // Start or stop timer
+  void startTimer(String exerciseId, int setIndex, BuildContext context) {
+    if (!timerSeconds.containsKey(exerciseId) ||
+        !timerSeconds[exerciseId]!.containsKey(setIndex)) {
+      Get.snackbar(
+        'Error',
+        'Timer not initialized',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final durationController = getDurationController(exerciseId, setIndex);
+    final seconds = int.tryParse(durationController.text) ?? 0;
+
+    if (seconds <= 0) {
+      Get.snackbar(
+        'Error',
+        'Enter a valid time in seconds',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final isRunning = timerRunning[exerciseId]![setIndex]!.value;
+    timerRunning[exerciseId]![setIndex]!.value = !isRunning;
+    timerButtonText[exerciseId]![setIndex]!.value = isRunning
+        ? 'Start Now'
+        : 'Stop';
+
+    if (isRunning) {
+      _saveSetData(exerciseId, setIndex);
+    } else {
+      timerSeconds[exerciseId]![setIndex]!.value = seconds;
+      _runTimer(exerciseId, setIndex, durationController);
+    }
+  }
+
+  // Run timer countdown
+  void _runTimer(
+    String exerciseId,
+    int setIndex,
+    TextEditingController durationController,
+  ) async {
+    while (timerSeconds[exerciseId]![setIndex]!.value > 0 &&
+        timerRunning[exerciseId]![setIndex]!.value) {
+      await Future.delayed(const Duration(seconds: 1));
+      if (timerRunning[exerciseId]![setIndex]!.value) {
+        timerSeconds[exerciseId]![setIndex]!.value--;
+        durationController.text = timerSeconds[exerciseId]![setIndex]!.value
+            .toString();
+        update();
+      }
+    }
+
+    if (timerSeconds[exerciseId]![setIndex]!.value <= 0 &&
+        timerRunning[exerciseId]![setIndex]!.value) {
+      timerRunning[exerciseId]![setIndex]!.value = false;
+      timerButtonText[exerciseId]![setIndex]!.value = 'Start Now';
+      _saveSetData(exerciseId, setIndex);
+      Get.snackbar(
+        'Timer Completed',
+        'Set ${setIndex + 1} timer finished!',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  // Save set data
+  void _saveSetData(String exerciseId, int setIndex) {
+    updateSet(
+      exerciseId,
+      setIndex,
+      setNumber:
+          int.tryParse(getSetNumberController(exerciseId, setIndex).text) ??
+          setIndex + 1,
+      distanceKm:
+          int.tryParse(getDistanceController(exerciseId, setIndex).text) ?? 0,
+      duration: getDurationController(exerciseId, setIndex).text,
+      timerActive: true,
+    );
+  }
+
+  // Save all sets for an exercise
+  void saveExerciseSets(String exerciseId, BuildContext context) {
+    final eIndex = exercises.indexWhere((e) => e.id == exerciseId);
+    if (eIndex == -1) {
+      Get.snackbar(
+        'Error',
+        'Exercise not found',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final exercise = exercises[eIndex];
+    for (var setIndex = 0; setIndex < exercise.sets.length; setIndex++) {
+      updateSet(
+        exerciseId,
+        setIndex,
+        setNumber:
+            int.tryParse(getSetNumberController(exerciseId, setIndex).text) ??
+            setIndex + 1,
+        distanceKm:
+            int.tryParse(getDistanceController(exerciseId, setIndex).text) ?? 0,
+        duration: getDurationController(exerciseId, setIndex).text.isEmpty
+            ? '0'
+            : getDurationController(exerciseId, setIndex).text,
+        timerActive: exercise.sets[setIndex].timerActive,
+      );
+    }
+
+    Get.snackbar(
+      'Success',
+      'Sets for ${exercise.name} saved!',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: AppColors.primaryBackground,
+      colorText: AppColors.textPrimary,
+    );
+    showWorkoutSummary(exercise, context);
+  }
+
+  // Dispose set controllers and timer state
+  void _disposeSetState(String exerciseId, int setIndex) {
+    setControllers[exerciseId]?[setIndex]?.forEach(
+      (_, controller) => controller.dispose(),
+    );
+    setControllers[exerciseId]?.remove(setIndex);
+    timerSeconds[exerciseId]?.remove(setIndex);
+    timerRunning[exerciseId]?.remove(setIndex);
+    timerButtonText[exerciseId]?.remove(setIndex);
+  }
+
+  // Show workout summary
+  void showWorkoutSummary(Exercise exercise, BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardsColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: AppColors.buttoncolor),
+        ),
+        title: Text(
+          '${exercise.name} Summary',
+          style: getTextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: exercise.sets
+                .map(
+                  (set) => Container(
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryBackground,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Set ${set.setNumber}',
+                          style: getTextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          '${set.distanceKm} KM',
+                          style: getTextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          'Time: ${set.duration}',
+                          style: getTextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Icon(
+                          set.timerActive ? Icons.timer : Icons.timer_off,
+                          color: AppColors.textSecondary,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'Close',
+              style: getTextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textColor,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Search
   void updateSearchQuery(String query) => searchQuery.value = query;
 
   void filterExercises() {
@@ -150,7 +359,7 @@ class ExerciseListController extends GetxController {
     filterExercises();
   }
 
-  // ➕ Add Exercise
+  // Add exercise
   void addExercise({
     required String name,
     required String type,
@@ -160,13 +369,13 @@ class ExerciseListController extends GetxController {
     required String unit,
   }) {
     final id = DateTime.now().millisecondsSinceEpoch.toString();
-    final set = Set(
+    final set = ExerciseSet(
       id: '${id}_set',
       exerciseId: id,
       setNumber: 1,
       timerActive: false,
-      weight: unit.toLowerCase() == 'km' ? null : distance,
-      reps: reps,
+      weight: distance ?? 0,
+      reps: reps ?? 0,
       distanceKm: distance ?? 0,
       duration: duration ?? '0',
       createdAt: DateTime.now(),
@@ -180,10 +389,10 @@ class ExerciseListController extends GetxController {
         type: type,
         timerActive: false,
         createdAt: DateTime.now(),
-        sets: [set].obs, // reactive sets
+        sets: [set].obs,
       ),
     );
-
+    _initSetState(id, 0, set);
     filteredExercises.assignAll(exercises);
     Get.snackbar(
       'Success',
@@ -192,62 +401,35 @@ class ExerciseListController extends GetxController {
     );
   }
 
-  // ➕ Add Set
- void addSetToExercise(String exerciseId) {
-  // Find exercise index
-  final eIndex = exercises.indexWhere((e) => e.id == exerciseId);
-  if (eIndex == -1) return;
+  // Add set
+  void addSetToExercise(String exerciseId) {
+    final eIndex = exercises.indexWhere((e) => e.id == exerciseId);
+    if (eIndex == -1) return;
 
-  final exercise = exercises[eIndex];
+    final exercise = exercises[eIndex];
+    final newSet = ExerciseSet(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      exerciseId: exerciseId,
+      setNumber: exercise.sets.length + 1,
+      weight: 0,
+      reps: 0,
+      distanceKm: 0,
+      duration: '0',
+      timerActive: false,
+      createdAt: DateTime.now(),
+    );
 
-  // Parse values from input controllers; default to 0 or '0'
-  final weight = int.tryParse(measurementController.text) ?? 0;
-  final reps = int.tryParse(repsController.text) ?? 0;
-  final duration = timeController.text.isNotEmpty ? timeController.text : '0';
+    exercise.sets.add(newSet);
+    _initSetState(exerciseId, exercise.sets.length - 1, newSet);
+    exercises[eIndex] = exercise;
+    exercises.refresh();
 
-  // Create new set
-  final newSet = Set(
-    id: DateTime.now().millisecondsSinceEpoch.toString(),
-    exerciseId: exerciseId,
-    setNumber: exercise.sets.length + 1,
-    weight: weight,
-    reps: reps,
-    distanceKm: weight, // assuming distance is same as weight if km, adjust if needed
-    duration: duration,
-    timerActive: false,
-    createdAt: DateTime.now(),
+    measurementController.clear();
+    repsController.clear();
+    timeController.clear();
+  }
 
-
-    // controller.addExercise(
-    //             unit: selectedUnit,
-    //             distance: int.tryParse(distanceController.text) ?? 0,
-    //             reps: int.tryParse(repsController.text) ?? 0,
-    //             name: nameController.text.trim(),
-    //             type: selectedType,
-               
-    //             duration: durationController.text.trim().isEmpty
-    //                 ? "00:00:00"
-    //                 : durationController.text.trim(),
-    //           );
-  );
-
-  // Add to exercise sets
-  exercise.sets.add(newSet);
-
-  // Reassign exercise in main list to trigger UI
-  exercises[eIndex] = exercise;
-
-  // Refresh to update UI
-  exercises.refresh();
-
-  // Optional: clear input fields
-  measurementController.clear();
-  repsController.clear();
-  timeController.clear();
-}
-
-
-  // 🔄 Update existing set field
+  // Update set
   void updateSet(
     String exerciseId,
     int setIndex, {
@@ -259,11 +441,14 @@ class ExerciseListController extends GetxController {
     bool? timerActive,
   }) {
     final eIndex = exercises.indexWhere((e) => e.id == exerciseId);
-    if (eIndex == -1) return;
-    if (setIndex < 0 || setIndex >= exercises[eIndex].sets.length) return;
+    if (eIndex == -1 ||
+        setIndex < 0 ||
+        setIndex >= exercises[eIndex].sets.length) {
+      return;
+    }
 
     final oldSet = exercises[eIndex].sets[setIndex];
-    exercises[eIndex].sets[setIndex] = oldSet.copyWith(
+    final updatedSet = oldSet.copyWith(
       setNumber: setNumber ?? oldSet.setNumber,
       weight: weight ?? oldSet.weight,
       reps: reps ?? oldSet.reps,
@@ -272,49 +457,68 @@ class ExerciseListController extends GetxController {
       timerActive: timerActive ?? oldSet.timerActive,
     );
 
+    exercises[eIndex].sets[setIndex] = updatedSet;
+    setControllers[exerciseId]?[setIndex]?['setNumber']?.text = updatedSet
+        .setNumber
+        .toString();
+    setControllers[exerciseId]?[setIndex]?['distanceKm']?.text = updatedSet
+        .distanceKm
+        .toString();
+    setControllers[exerciseId]?[setIndex]?['duration']?.text =
+        updatedSet.duration;
     exercises.refresh();
   }
 
-  // ❌ Remove Set
+  // Remove set
   void removeSetFromExercise(String exerciseId, int setIndex) {
     final eIndex = exercises.indexWhere((e) => e.id == exerciseId);
-    if (eIndex == -1) return;
-    if (exercises[eIndex].sets.length <= 1) {
-      Get.snackbar(
-        'Error',
-        'Cannot delete the last set',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+    if (eIndex == -1 || exercises[eIndex].sets.length <= 1) {
+      if (exercises[eIndex].sets.length <= 1) {
+        Get.snackbar(
+          'Error',
+          'Cannot delete the last set',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
       return;
     }
 
     exercises[eIndex].sets.removeAt(setIndex);
+    _disposeSetState(exerciseId, setIndex);
 
-    // Re-number sets
-    for (int i = 0; i < exercises[eIndex].sets.length; i++) {
+    for (var i = 0; i < exercises[eIndex].sets.length; i++) {
       exercises[eIndex].sets[i] = exercises[eIndex].sets[i].copyWith(
         setNumber: i + 1,
       );
+      setControllers[exerciseId]?[i]?['setNumber']?.text = (i + 1).toString();
     }
-
     exercises.refresh();
   }
 
-  // ❌ Remove Exercise
+  // Remove exercise
   void removeExerciseById(String exerciseId) {
     exercises.removeWhere((e) => e.id == exerciseId);
+    setControllers[exerciseId]?.forEach(
+      (_, controllers) =>
+          controllers.forEach((_, controller) => controller.dispose()),
+    );
+    setControllers.remove(exerciseId);
+    timerSeconds.remove(exerciseId);
+    timerRunning.remove(exerciseId);
+    timerButtonText.remove(exerciseId);
     filteredExercises.assignAll(exercises);
     exercises.refresh();
   }
 
-  // ✅ Selection helpers
+  // Selection helpers
   void selectExerciseByIndex(int index) {
-    if (index < 0 || index >= exercises.length) return;
-    final exercise = exercises[index];
-    if (selectedIndices.contains(index)) return;
-
+    if (index < 0 ||
+        index >= exercises.length ||
+        selectedIndices.contains(index)) {
+      return;
+    }
     selectedIndices.add(index);
-    selectedExercises.add(exercise);
+    selectedExercises.add(exercises[index]);
   }
 
   bool isExerciseSelected(int index) => selectedIndices.contains(index);
@@ -323,4 +527,23 @@ class ExerciseListController extends GetxController {
       (selectionIndex >= 0 && selectionIndex < selectedExercises.length)
       ? selectedExercises[selectionIndex]
       : null;
+
+  @override
+  void onClose() {
+    setControllers.forEach(
+      (_, setMap) => setMap.forEach(
+        (_, controllers) =>
+            controllers.forEach((_, controller) => controller.dispose()),
+      ),
+    );
+    setControllers.clear();
+    timerSeconds.clear();
+    timerRunning.clear();
+    timerButtonText.clear();
+    measurementController.dispose();
+    timeController.dispose();
+    repsController.dispose();
+    nameController.dispose();
+    super.onClose();
+  }
 }

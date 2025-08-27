@@ -4,6 +4,7 @@ import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:get/route_manager.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:michaelcurranmc/features/workout/screens/restday.dart';
 import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
