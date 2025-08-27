@@ -1,3 +1,5 @@
+// ignore_for_file: library_private_types_in_public_api
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -6,42 +8,12 @@ import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
 import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
-class AddExerciseDialog extends StatefulWidget {
+class AddExerciseDialog extends StatelessWidget {
   AddExerciseDialog({super.key});
 
-  @override
-  _AddExerciseDialogState createState() => _AddExerciseDialogState();
-}
-
-class _AddExerciseDialogState extends State<AddExerciseDialog> {
   final ExerciseListController controller = Get.find();
-  final _formKey = GlobalKey<FormState>();
-
-  late String selectedType;
-  late String selectedUnit;
-
-  final nameController = TextEditingController();
-  final distanceController = TextEditingController();
-  final durationController = TextEditingController();
-  final repsController = TextEditingController();
-
   final WorkoutService workoutService = Get.put(WorkoutService());
-
-  @override
-  void initState() {
-    super.initState();
-    selectedType = controller.exerciseTypes.first;
-    selectedUnit = controller.exerciseMeasurements.first;
-  }
-
-  @override
-  void dispose() {
-    nameController.dispose();
-    distanceController.dispose();
-    durationController.dispose();
-    repsController.dispose();
-    super.dispose();
-  }
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +31,7 @@ class _AddExerciseDialogState extends State<AddExerciseDialog> {
             children: [
               /// Exercise Name
               TextFormField(
-                controller: nameController,
+                controller: controller.nameController,
                 style: manropeTextStyle.copyWith(color: Colors.black),
                 decoration: InputDecoration(
                   labelText: 'Exercise Name',
@@ -78,99 +50,104 @@ class _AddExerciseDialogState extends State<AddExerciseDialog> {
               const SizedBox(height: 16),
 
               /// Exercise Type Dropdown
-              DropdownButtonFormField<String>(
-                dropdownColor: Colors.white,
-                value: selectedType,
-                style: manropeTextStyle.copyWith(color: Colors.black),
-                decoration: InputDecoration(
-                  labelText: 'Exercise Type',
-                  labelStyle: manropeTextStyle.copyWith(color: Colors.black),
-                  border: const OutlineInputBorder(),
-                ),
-                items: controller.exerciseTypes
-                    .map(
-                      (type) => DropdownMenuItem(
-                        value: type,
-                        child: Text(
-                          type.replaceAll('_', ' ').toUpperCase(),
-                          style: manropeTextStyle.copyWith(color: Colors.black),
+              Obx(
+                () => DropdownButtonFormField<String>(
+                  dropdownColor: Colors.white,
+                  value: controller.selectedType.value,
+                  style: manropeTextStyle.copyWith(color: Colors.black),
+                  decoration: InputDecoration(
+                    labelText: 'Exercise Type',
+                    labelStyle: manropeTextStyle.copyWith(color: Colors.black),
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: controller.exerciseTypes
+                      .map(
+                        (type) => DropdownMenuItem(
+                          value: type,
+                          child: Text(
+                            type.replaceAll('_', ' ').toUpperCase(),
+                            style: manropeTextStyle.copyWith(
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) {
-                  setState(() {
-                    selectedType = value ?? controller.exerciseTypes.first;
-                  });
-                },
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) controller.selectedType.value = value;
+                  },
+                ),
               ),
               const SizedBox(height: 16),
 
               /// Distance or Weight + Unit Dropdown
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: distanceController,
-                      keyboardType: TextInputType.number,
-                      style: manropeTextStyle.copyWith(color: Colors.black),
-                      decoration: InputDecoration(
-                        labelText: selectedUnit == 'KM'
-                            ? 'Distance (km)'
-                            : 'Weight (Kg)',
-                        labelStyle: manropeTextStyle.copyWith(
-                          color: Colors.black,
-                        ),
-                        border: const OutlineInputBorder(),
-                        hintText: '0',
-                        hintStyle: manropeTextStyle.copyWith(
-                          color: Colors.black,
+              Obx(
+                () => Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: controller.measurementController,
+                        keyboardType: TextInputType.number,
+                        style: manropeTextStyle.copyWith(color: Colors.black),
+                        decoration: InputDecoration(
+                          labelText: controller
+                              .selectedUnit
+                              .value, // 👈 directly use unit
+                          labelStyle: manropeTextStyle.copyWith(
+                            color: Colors.black,
+                          ),
+                          border: const OutlineInputBorder(),
+                          hintText: '0',
+                          hintStyle: manropeTextStyle.copyWith(
+                            color: Colors.black,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      dropdownColor: Colors.white,
-                      value: selectedUnit,
-                      style: manropeTextStyle.copyWith(color: Colors.black),
-                      decoration: InputDecoration(
-                        labelText: 'Unit',
-                        labelStyle: manropeTextStyle.copyWith(
-                          color: Colors.black,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        dropdownColor: Colors.white,
+                        value: controller.selectedUnit.value,
+                        style: manropeTextStyle.copyWith(color: Colors.black),
+                        decoration: InputDecoration(
+                          labelText: "Unit",
+                          labelStyle: manropeTextStyle.copyWith(
+                            color: Colors.black,
+                          ),
+                          border: const OutlineInputBorder(),
                         ),
-                        border: const OutlineInputBorder(),
-                      ),
-                      items: controller.exerciseMeasurements
-                          .map(
-                            (unit) => DropdownMenuItem(
-                              value: unit,
-                              child: Text(
-                                unit.toUpperCase(),
-                                style: manropeTextStyle.copyWith(
-                                  color: Colors.black,
+                        items: controller.exerciseMeasurements
+                            .map(
+                              (unit) => DropdownMenuItem(
+                                value: unit,
+                                child: Text(
+                                  unit.toUpperCase(),
+                                  style: manropeTextStyle.copyWith(
+                                    color: Colors.black,
+                                  ),
                                 ),
                               ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          selectedUnit =
-                              value ?? controller.exerciseMeasurements.first;
-                        });
-                      },
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            controller.selectedUnit.value =
+                                value; // updates label
+                          }
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+
               const SizedBox(height: 16),
 
               /// Reps
               TextFormField(
-                controller: repsController,
+                controller: controller.repsController,
                 keyboardType: TextInputType.number,
                 style: manropeTextStyle.copyWith(color: Colors.black),
                 decoration: InputDecoration(
@@ -185,7 +162,7 @@ class _AddExerciseDialogState extends State<AddExerciseDialog> {
 
               /// Duration
               TextFormField(
-                controller: durationController,
+                controller: controller.timeController,
                 keyboardType: TextInputType.number,
                 style: manropeTextStyle.copyWith(color: Colors.black),
                 inputFormatters: [
@@ -227,8 +204,8 @@ class _AddExerciseDialogState extends State<AddExerciseDialog> {
               Get.snackbar("Posting", "Please wait...");
 
               String formattedDuration = "00:00:00";
-              if (durationController.text.isNotEmpty) {
-                String minutes = durationController.text.padLeft(2, '0');
+              if (controller.timeController.text.isNotEmpty) {
+                String minutes = controller.timeController.text.padLeft(2, '0');
                 formattedDuration = "00:$minutes:00";
               }
 
@@ -237,25 +214,31 @@ class _AddExerciseDialogState extends State<AddExerciseDialog> {
                 description: "Workout Description",
                 exercises: [
                   {
-                    "name": nameController.text.trim(),
-                    "type": selectedType,
+                    "name": controller.nameController.text.trim(),
+                    "type": controller.selectedType.value,
                     "sets": [
                       {
                         "setNumber": 1,
-                        "distanceKm": selectedUnit == "KM"
-                            ? int.tryParse(distanceController.text) ?? 0
+                        "distanceKm": controller.selectedUnit.value == "KM"
+                            ? int.tryParse(
+                                    controller.measurementController.text,
+                                  ) ??
+                                  0
                             : 0,
-                        "weightKg": selectedUnit == "KG"
-                            ? int.tryParse(distanceController.text) ?? 0
+                        "weightKg": controller.selectedUnit.value == "KG"
+                            ? int.tryParse(
+                                    controller.measurementController.text,
+                                  ) ??
+                                  0
                             : 0,
-                        "reps": int.tryParse(repsController.text) ?? 0,
+                        "reps":
+                            int.tryParse(controller.repsController.text) ?? 0,
                         "duration": formattedDuration,
                       },
                     ],
                   },
                 ],
               );
-
               if (result["success"]) {
                 Get.back();
                 Get.snackbar("Success", "Workout added successfully!");

@@ -8,7 +8,7 @@ import 'package:michaelcurranmc/core/services/storage_service.dart';
 class WorkoutService extends GetxController {
   final String _baseUrl = "https://embody-michaelcurranmc.onrender.com";
   final String token = StorageService.token ?? '';
-
+  RxBool isLoading = false.obs;
   final Map<String, String> _headers = {
     'Authorization': 'Bearer ${StorageService.token}',
     'Content-Type': 'application/json',
@@ -27,7 +27,7 @@ class WorkoutService extends GetxController {
       "description": description,
       "exercises": exercises,
     });
-
+isLoading.value = true;
     final response = await http.post(url, headers: _headers, body: body);
     final duration = Duration(seconds: 30);
 
@@ -35,8 +35,12 @@ class WorkoutService extends GetxController {
       duration;
       
       return {"success": true, "data": json.decode(response.body)};
+      
     } else {
+      isLoading.value = false;
       return {"success": false, "message": response.body};
+      
     }
+    
   }
 }

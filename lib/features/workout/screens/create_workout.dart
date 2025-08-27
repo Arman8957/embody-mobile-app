@@ -6,7 +6,7 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
-import 'package:michaelcurranmc/features/workout/screens/addexercise.dart';
+import 'package:michaelcurranmc/features/workout/screens/Addexercise.dart';
 import 'package:michaelcurranmc/features/workout/widgets/congratulations_card.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
 
@@ -25,9 +25,8 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   );
   final ExerciseListController exercisecontroller = Get.put(
     permanent: true, // keeps alive while app runs
-    ExerciseListController(
-    
-  ));
+    ExerciseListController(),
+  );
   bool isLoading = false;
 
   @override
@@ -52,13 +51,9 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                   physics: NeverScrollableScrollPhysics(),
                   itemCount: exercisecontroller.selectedExercises.length,
                   itemBuilder: (context, index) {
-
-
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8.0),
-                      child: WorkflowCard(
-                      index: index,
-                      ),
+                      child: WorkflowCard(index: index),
                     );
                   },
                 ),
@@ -67,7 +62,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                   padding: const EdgeInsets.all(8.0),
                   child: _buildbutton(
                     onTap: () {
-                      Get.to(Addexercise());
+                      Get.to(AddExercise());
                     },
                     iconcolor: AppColors.greenbutton,
                     textColor: AppColors.greenbutton,
