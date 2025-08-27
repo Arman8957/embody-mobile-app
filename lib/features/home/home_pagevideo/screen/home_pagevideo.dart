@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'commentvideosheet.dart';
 import 'homevideo_plus.dart';
@@ -13,17 +14,17 @@ class HomePageVideo extends StatefulWidget {
 class _HomePageVideoState extends State<HomePageVideo> {
   final List<Map<String, dynamic>> videoData = [
     {
-      'image': 'assets/images/image1.png',
+      'video_id': 'gNrhEse-yrg',
       'avatar': 'assets/images/avatarimage.png',
       'likes': '1.3M',
       'comments': '10.7M',
       'shares': '30.9K',
       'username': 'JaneFisher',
       'caption': 'Locked in a house together ....',
-      'tags': 'time #fyp #quarantine',
+      'tags': '#time #fyp #quarantine',
     },
     {
-      'image': 'assets/images/gymimage.png',
+      'video_id': 'us8a-veW-Lk',
       'avatar': 'assets/images/avatarimage.png',
       'likes': '530K',
       'comments': '2.3M',
@@ -34,14 +35,63 @@ class _HomePageVideoState extends State<HomePageVideo> {
     },
   ];
 
-  // Track liked status per video index
   final Set<int> likedIndexes = {};
+  late PageController _pageController;
+  late List<YoutubePlayerController> _videoControllers;
+  int _currentPageIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+    _videoControllers = videoData.map((data) {
+      return YoutubePlayerController(
+        initialVideoId: data['video_id'],
+        flags: const YoutubePlayerFlags(
+          mute: false,
+          autoPlay: false,
+          disableDragSeek: false,
+          loop: true,
+          isLive: false,
+          forceHD: false,
+        ),
+      );
+    }).toList();
+
+    // Play the first video on initial load
+    if (_videoControllers.isNotEmpty) {
+      _videoControllers[0].play();
+    }
+
+    _pageController.addListener(() {
+      int nextPageIndex = _pageController.page!.round();
+      if (nextPageIndex != _currentPageIndex) {
+        // Pause the video on the old page
+        _videoControllers[_currentPageIndex].pause();
+        // Play the video on the new page
+        _videoControllers[nextPageIndex].play();
+        setState(() {
+          _currentPageIndex = nextPageIndex;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    for (var controller in _videoControllers) {
+      controller.dispose();
+    }
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       body: PageView.builder(
+        controller: _pageController,
         scrollDirection: Axis.vertical,
         itemCount: videoData.length,
         itemBuilder: (context, index) {
@@ -50,13 +100,16 @@ class _HomePageVideoState extends State<HomePageVideo> {
 
           return Stack(
             children: [
-              // Background Image
-              Container(
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                    image: AssetImage(data['image']),
-                    fit: BoxFit.cover,
-                  ),
+              // Background Video Player
+              // Use SizedBox.expand to make the video fill the entire screen
+              SizedBox.expand(
+                child: YoutubePlayer(
+                  controller: _videoControllers[index],
+                  showVideoProgressIndicator: false,
+                  thumbnail: Container(color: Colors.black),
+                  onReady: () {
+                    // This is a good place for any post-initialization logic
+                  },
                 ),
               ),
 
@@ -66,28 +119,34 @@ class _HomePageVideoState extends State<HomePageVideo> {
                 left: 16,
                 child: Row(
                   children: [
-                    Text('Following',
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          color: Colors.white70,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        )),
+                    Text(
+                      'Following',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        color: Colors.white70,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                     SizedBox(width: 8),
-                    Text('|',
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          color: Colors.white38,
-                          fontSize: 16,
-                        )),
+                    Text(
+                      '|',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        color: Colors.white38,
+                        fontSize: 16,
+                      ),
+                    ),
                     SizedBox(width: 8),
-                    Text('For You',
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        )),
+                    Text(
+                      'For You',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -168,8 +227,11 @@ class _HomePageVideoState extends State<HomePageVideo> {
                     const SizedBox(height: 20),
                     Column(
                       children: [
-                        Image.asset('assets/icons/sharevideo.png',
-                            width: 32, height: 32),
+                        Image.asset(
+                          'assets/icons/sharevideo.png',
+                          width: 32,
+                          height: 32,
+                        ),
                         const SizedBox(height: 6),
                         Text(
                           data['shares'],
@@ -193,12 +255,13 @@ class _HomePageVideoState extends State<HomePageVideo> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Workout Container
                     Container(
                       width: 259,
                       height: 60,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10),
@@ -207,7 +270,6 @@ class _HomePageVideoState extends State<HomePageVideo> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Left Column
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -271,7 +333,9 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                   context: context,
                                   isScrollControlled: true,
                                   shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                                    borderRadius: BorderRadius.vertical(
+                                      top: Radius.circular(24),
+                                    ),
                                   ),
                                   backgroundColor: Colors.transparent,
                                   builder: (context) => const HomeVideoPlus(),
@@ -289,7 +353,6 @@ class _HomePageVideoState extends State<HomePageVideo> {
                     ),
                     const SizedBox(height: 8),
 
-                    // Username
                     Row(
                       children: [
                         Text(
@@ -302,8 +365,11 @@ class _HomePageVideoState extends State<HomePageVideo> {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.verified,
-                            color: Colors.blueAccent, size: 16),
+                        const Icon(
+                          Icons.verified,
+                          color: Colors.blueAccent,
+                          size: 16,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),

@@ -147,13 +147,17 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                   ],
                 ),
               ),
+              // Adjusted Padding here to reduce space
               Padding(
-                padding: const EdgeInsets.only(top: 82),
+                padding: const EdgeInsets.only(top: 10), // Reduced top padding
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.only(
+                        left: 16,
+                        right: 16,
+                      ), // Use horizontal padding only
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -223,6 +227,8 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                         left: 16,
                         right: 16,
                         bottom: 24,
+                        top:
+                            16, // Add some top padding to separate from the name row
                       ),
                       child: Text(
                         'Fitness enthusiast. Lover of heavy lifts and morning runs. Join my journey! ',
