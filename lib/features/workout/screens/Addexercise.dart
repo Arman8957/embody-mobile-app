@@ -1,14 +1,16 @@
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
 import 'package:michaelcurranmc/features/workout/widgets/add_exercise_dialog.dart';
 
 class AddExercise extends StatelessWidget {
   final ExerciseListController controller = Get.put(ExerciseListController());
+  final CreateWorkflowController workflowController = Get.put(CreateWorkflowController());
   AddExercise({super.key});
 
   final RxSet<String> selectedExercises = <String>{}.obs;
@@ -82,7 +84,7 @@ class AddExercise extends StatelessWidget {
               children: [
                 SlidableAction(
                   onPressed: (_) {
-                    controller.removeSetFromExercise(exercise.id, 0);
+                    workflowController.removeSetFromExercise(exercise.id, 0);
                     selectedExercises.remove(exercise.id);
                   },
                   backgroundColor: Colors.red,

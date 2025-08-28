@@ -162,7 +162,7 @@ class AddExerciseDialog extends StatelessWidget {
 
               /// Duration
               TextFormField(
-                controller: controller.timeController,
+                controller: controller.timecontroller,
                 keyboardType: TextInputType.number,
                 style: manropeTextStyle.copyWith(color: Colors.black),
                 inputFormatters: [
@@ -204,8 +204,8 @@ class AddExerciseDialog extends StatelessWidget {
               Get.snackbar("Posting", "Please wait...");
 
               String formattedDuration = "00:00:00";
-              if (controller.timeController.text.isNotEmpty) {
-                String minutes = controller.timeController.text.padLeft(2, '0');
+              if (controller.timecontroller.text.isNotEmpty) {
+                String minutes = controller.timecontroller.text.padLeft(2, '0');
                 formattedDuration = "00:$minutes:00";
               }
 

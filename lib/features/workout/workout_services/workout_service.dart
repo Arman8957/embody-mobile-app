@@ -95,7 +95,6 @@ class WorkoutService extends GetxController {
   Map<String, dynamic> _processResponse(dynamic response) {
     late int statusCode;
     late String responseBody;
-
     if (response is http.Response) {
       statusCode = response.statusCode;
       responseBody = response.body;
