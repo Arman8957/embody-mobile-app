@@ -80,7 +80,7 @@ class _CreateRestdayState extends State<CreateRestday> {
         child: Center(
           child: TextButton(
             onPressed: () {
-              showCongratulationsDialog(context);
+              // showCongratulationsDialog(context);
             },
             child: Text(
               'Save plan',

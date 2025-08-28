@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
+
 import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
 import 'package:michaelcurranmc/features/workout/models/set_model.dart';
 
@@ -95,7 +96,9 @@ class WorkflowCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
-          color: AppColors.primaryBackground,
+          color: workoutController.isSetDone[exercise.id]?[setIndex]?.value == true
+              ? AppColors.greencontainer
+              : AppColors.primaryBackground,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Padding(
@@ -107,10 +110,16 @@ class WorkflowCard extends StatelessWidget {
                 "SET",
                 workoutController.getSetNumberController(exercise.id, setIndex),
                 (val) {
+                  final parsed = int.tryParse(val);
+                  if (parsed == null || parsed <= 0) {
+                    Get.snackbar('Error', 'Set number must be a positive integer', snackPosition: SnackPosition.BOTTOM);
+                    workoutController.getSetNumberController(exercise.id, setIndex).text = (setIndex + 1).toString();
+                    return;
+                  }
                   workoutController.updateSet(
                     exercise.id,
                     setIndex,
-                    setNumber: int.tryParse(val),
+                    setNumber: parsed,
                   );
                 },
                 context,
@@ -119,10 +128,34 @@ class WorkflowCard extends StatelessWidget {
                 "KM",
                 workoutController.getDistanceController(exercise.id, setIndex),
                 (val) {
+                  final parsed = int.tryParse(val);
+                  if (parsed == null || parsed < 0) {
+                    Get.snackbar('Error', 'Distance must be a non-negative integer', snackPosition: SnackPosition.BOTTOM);
+                    workoutController.getDistanceController(exercise.id, setIndex).text = set.distanceKm.toString();
+                    return;
+                  }
                   workoutController.updateSet(
                     exercise.id,
                     setIndex,
-                    distanceKm: int.tryParse(val),
+                    distanceKm: parsed,
+                  );
+                },
+                context,
+              ),
+              _buildEditableBox(
+                "Reps",
+                workoutController.getRepsController(exercise.id, setIndex),
+                (val) {
+                  final parsed = int.tryParse(val);
+                  if (parsed == null || parsed < 0) {
+                    Get.snackbar('Error', 'Reps must be a non-negative integer', snackPosition: SnackPosition.BOTTOM);
+                    workoutController.getRepsController(exercise.id, setIndex).text = set.reps.toString();
+                    return;
+                  }
+                  workoutController.updateSet(
+                    exercise.id,
+                    setIndex,
+                    reps: parsed,
                   );
                 },
                 context,
@@ -131,6 +164,12 @@ class WorkflowCard extends StatelessWidget {
                 "Time",
                 workoutController.getDurationController(exercise.id, setIndex),
                 (val) {
+                  final parsed = int.tryParse(val);
+                  if (parsed == null || parsed < 0) {
+                    Get.snackbar('Error', 'Time must be a non-negative integer', snackPosition: SnackPosition.BOTTOM);
+                    workoutController.getDurationController(exercise.id, setIndex).text = set.duration;
+                    return;
+                  }
                   workoutController.updateSet(
                     exercise.id,
                     setIndex,
@@ -139,8 +178,6 @@ class WorkflowCard extends StatelessWidget {
                 },
                 context,
                 isTimeField: true,
-                exerciseId: exercise.id,
-                setIndex: setIndex,
               ),
               Column(
                 children: [
@@ -150,13 +187,10 @@ class WorkflowCard extends StatelessWidget {
                     height: 12,
                   ),
                   Checkbox(
+                    activeColor: AppColors.greenbutton,
                     value: set.timerActive,
                     onChanged: (_) {
-                      workoutController.updateSet(
-                        exercise.id,
-                        setIndex,
-                        timerActive: !set.timerActive,
-                      );
+                      // Checkbox only changes via timer completion
                     },
                   ),
                 ],
@@ -174,8 +208,6 @@ class WorkflowCard extends StatelessWidget {
     Function(String) onChanged,
     BuildContext context, {
     bool isTimeField = false,
-    String? exerciseId,
-    int? setIndex,
   }) {
     return Column(
       children: [
@@ -206,65 +238,11 @@ class WorkflowCard extends StatelessWidget {
               isDense: true,
               contentPadding: EdgeInsets.zero,
             ),
-            readOnly: isTimeField,
-            onTap: isTimeField && exerciseId != null && setIndex != null
-                ? () => _showTimePickerDialog(context, exerciseId!, setIndex!)
-                : null,
-            onSubmitted: isTimeField ? null : onChanged,
+            keyboardType: TextInputType.number,
+            onSubmitted: onChanged,
           ),
         ),
       ],
-    );
-  }
-
-  void _showTimePickerDialog(BuildContext context, String exerciseId, int setIndex) {
-    final times = [
-      {'label': '2 sec', 'value': '2'},
-      {'label': '5 sec', 'value': '5'},
-      {'label': '10 sec', 'value': '10'},
-      {'label': '20 sec', 'value': '20'},
-      {'label': '30 sec', 'value': '30'},
-      {'label': '1 hour', 'value': '3600'},
-    ];
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardsColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: AppColors.buttoncolor),
-        ),
-        title: Text(
-          'Select Time',
-          style: getTextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: times.map((time) => ListTile(
-              title: Text(
-                time['label']!,
-                style: getTextStyle(fontSize: 16, color: AppColors.textPrimary),
-              ),
-              onTap: () {
-                workoutController.getDurationController(exerciseId, setIndex).text = time['value']!;
-                workoutController.updateSet(exerciseId, setIndex, duration: time['value']!);
-                Navigator.pop(context);
-              },
-            )).toList(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textColor),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -340,8 +318,8 @@ class WorkflowCard extends StatelessWidget {
               ),
             ),
           ),
-        );
-      }),
+        );      },
+      ),
     );
   }
 
@@ -351,11 +329,14 @@ class WorkflowCard extends StatelessWidget {
       child: InkWell(
         onTap: () {
           workoutController.saveExerciseSets(exercise.id, context);
+          debugPrint("Done button tapped for exercise ${exercise.sets.isNotEmpty ? exercise.sets[0].duration : 'no sets'}");
         },
         child: Container(
           height: 32,
           decoration: BoxDecoration(
-            color: AppColors.primaryBackground,
+            color: workoutController.isSetDone[exercise.id]?.values.any((done) => done.value) == true
+                ? AppColors.greencontainer
+                : AppColors.primaryBackground,
             border: Border.all(color: AppColors.textSecondary.withOpacity(0.3)),
             borderRadius: BorderRadius.circular(8),
           ),
@@ -370,7 +351,9 @@ class WorkflowCard extends StatelessWidget {
                   style: getTextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textColor,
+                    color: workoutController.isSetDone[exercise.id]?.values.any((done) => done.value) == true
+                        ? AppColors.greenbutton
+                        : AppColors.textColor,
                   ),
                 ),
               ],
