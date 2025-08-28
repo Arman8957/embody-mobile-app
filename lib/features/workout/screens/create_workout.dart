@@ -15,6 +15,7 @@ class CreateWorkout extends StatefulWidget {
   @override
   _CreateWorkoutState createState() => _CreateWorkoutState();
 }
+
 class _CreateWorkoutState extends State<CreateWorkout> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
@@ -105,11 +106,6 @@ class _CreateWorkoutState extends State<CreateWorkout> {
         child: Center(
           child: TextButton(
             onPressed: () {
-
-
-
-
-
               // showCongratulationsDialog(context);
             },
             child: Text(
