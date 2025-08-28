@@ -10,7 +10,6 @@ class WorkoutService extends GetxController {
   RxBool isLoading = false.obs;
   final Map<String, String> _headers = {
     'Authorization': 'Bearer ${StorageService.token}',
-    'Content-Type': 'application/json',
   };
 
   /// Post a new workout
@@ -18,62 +17,133 @@ class WorkoutService extends GetxController {
     required String title,
     required String description,
     required List<Map<String, dynamic>> exercises,
+    String? filePath,
+    bool useMultipart = false,
+    Map<String, String>? additionalFields,
   }) async {
     final url = Uri.parse("$_baseUrl/workout");
+    isLoading.value = true;
 
+    try {
+      dynamic response;
+      if (useMultipart) {
+        response = await _sendMultipartRequest(url, title, description, exercises, filePath, additionalFields);
+      } else {
+        response = await _sendJsonRequest(url, title, description, exercises);
+      }
+
+      isLoading.value = false;
+      return _processResponse(response);
+    } catch (e) {
+      isLoading.value = false;
+      debugPrint("Network Error: $e");
+      return {"success": false, "message": 'Network error: $e'};
+    }
+  }
+
+  Future<http.Response> _sendJsonRequest(
+    Uri url,
+    String title,
+    String description,
+    List<Map<String, dynamic>> exercises,
+  ) async {
     final body = json.encode({
       "title": title,
       "description": description,
       "exercises": exercises,
     });
+    debugPrint("JSON Request Payload: $body");
+    debugPrint("Headers: ${_headers..['Content-Type'] = 'application/json'}");
+    return await http.post(
+      url,
+      headers: _headers..['Content-Type'] = 'application/json',
+      body: body,
+    ).timeout(const Duration(seconds: 30), onTimeout: () => throw Exception('Request timed out'));
+  }
 
-    isLoading.value = true;
-    try {
-      final response = await http
-          .post(url, headers: _headers, body: body)
-          .timeout(
-            const Duration(seconds: 30),
-            onTimeout: () => throw Exception('Request timed out'),
-          );
+  Future<http.StreamedResponse> _sendMultipartRequest(
+    Uri url,
+    String title,
+    String description,
+    List<Map<String, dynamic>> exercises,
+    String? filePath,
+    Map<String, String>? additionalFields,
+  ) async {
+    final request = http.MultipartRequest('POST', url);
+    request.headers.addAll(_headers);
+    request.fields.addAll({
+      'title': title,
+      'description': description,
+      'exercises': json.encode(exercises),
+      ...?additionalFields,
+    });
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        dynamic decodedResponse = json.decode(response.body);
-        // Handle List response
-        if (decodedResponse is List) {
-          if (decodedResponse.isNotEmpty) {
-            decodedResponse = decodedResponse[0]; // Take first item if List
-          } else {
-            return {"success": true, "data": {}}; // Empty list case
-          }
-        }
-        return {"success": true, "data": decodedResponse};
-      } else {
-        dynamic decodedResponse;
-        try {
-          decodedResponse = json.decode(response.body);
-        } catch (e) {
-          decodedResponse = response.body; // Fallback to raw body if not JSON
-        }
-        debugPrint(' response: $decodedResponse');
-        debugPrint(' status code: ${response.statusCode}');
-        debugPrint(' User Token: ${StorageService.token}');
-        // String errorMessage;
-        // if (decodedResponse is List) {
-        //   errorMessage = decodedResponse.isNotEmpty
-        //       ? decodedResponse[0].toString()
-        //       : 'Unknown error: Empty response';
-        // } else if (decodedResponse is Map<String, dynamic>) {
-        //   errorMessage = decodedResponse['message'] ?? 'Failed to create workout: ${response.statusCode}';
-        // } else {
-        //   errorMessage = decodedResponse.toString();
-        // }
-
-        return {"success": false, "message": "errorMessage"};
+    if (filePath != null) {
+      try {
+        request.files.add(await http.MultipartFile.fromPath('image', filePath));
+      } catch (e) {
+        debugPrint("File Error: $e");
+        throw Exception('Failed to attach file: $e');
       }
-    } catch (e) {
-      isLoading.value = false;
-
-      return {"success": false, "message": 'Network error: $e'};
     }
+
+    debugPrint("Multipart Request Fields: ${request.fields}");
+    debugPrint("Multipart Request Files: ${request.files.map((f) => f.filename).toList()}");
+    return await request.send().timeout(const Duration(seconds: 30), onTimeout: () => throw Exception('Request timed out'));
+  }
+
+  Map<String, dynamic> _processResponse(dynamic response) {
+    late int statusCode;
+    late String responseBody;
+
+    if (response is http.Response) {
+      statusCode = response.statusCode;
+      responseBody = response.body;
+    } else if (response is http.StreamedResponse) {
+      statusCode = response.statusCode;
+      responseBody = response.stream.bytesToString().asStream().first as String;
+    } else {
+      isLoading.value = false;
+      return {"success": false, "message": "Invalid response type"};
+    }
+
+    debugPrint("Response Status: $statusCode");
+    debugPrint("Response Body: $responseBody");
+
+    dynamic decodedResponse;
+    try {
+      decodedResponse = json.decode(responseBody);
+    } catch (e) {
+      decodedResponse = responseBody;
+    }
+
+    if (statusCode == 200 || statusCode == 201) {
+      if (decodedResponse is List && decodedResponse.isNotEmpty) {
+        decodedResponse = decodedResponse[0];
+      } else if (decodedResponse is List && decodedResponse.isEmpty) {
+        decodedResponse = {};
+      }
+      return {"success": true, "data": decodedResponse};
+    }
+
+    String errorMessage;
+    if (decodedResponse is Map<String, dynamic>) {
+      final message = decodedResponse['message'];
+      if (message is List) {
+        errorMessage = message.join(', ');
+      } else if (message is String) {
+        errorMessage = message;
+      } else if (message is Map) {
+        errorMessage = message.values.join(', ');
+      } else {
+        errorMessage = decodedResponse['error'] ?? 'Failed to create workout: $statusCode';
+      }
+    } else if (decodedResponse is List) {
+      errorMessage = decodedResponse.isNotEmpty ? decodedResponse.join(', ') : 'Unknown error: Empty response';
+    } else {
+      errorMessage = decodedResponse.toString();
+    }
+
+    return {"success": false, "message": errorMessage};
   }
 }
