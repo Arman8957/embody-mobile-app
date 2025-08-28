@@ -1,6 +1,5 @@
-// lib/features/workout/services/workout_service.dart
-
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
@@ -27,20 +26,54 @@ class WorkoutService extends GetxController {
       "description": description,
       "exercises": exercises,
     });
-isLoading.value = true;
-    final response = await http.post(url, headers: _headers, body: body);
-    final duration = Duration(seconds: 30);
 
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      duration;
-      
-      return {"success": true, "data": json.decode(response.body)};
-      
-    } else {
+    isLoading.value = true;
+    try {
+      final response = await http
+          .post(url, headers: _headers, body: body)
+          .timeout(
+            const Duration(seconds: 30),
+            onTimeout: () => throw Exception('Request timed out'),
+          );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        dynamic decodedResponse = json.decode(response.body);
+        // Handle List response
+        if (decodedResponse is List) {
+          if (decodedResponse.isNotEmpty) {
+            decodedResponse = decodedResponse[0]; // Take first item if List
+          } else {
+            return {"success": true, "data": {}}; // Empty list case
+          }
+        }
+        return {"success": true, "data": decodedResponse};
+      } else {
+        dynamic decodedResponse;
+        try {
+          decodedResponse = json.decode(response.body);
+        } catch (e) {
+          decodedResponse = response.body; // Fallback to raw body if not JSON
+        }
+        debugPrint(' response: $decodedResponse');
+        debugPrint(' status code: ${response.statusCode}');
+        debugPrint(' User Token: ${StorageService.token}');
+        // String errorMessage;
+        // if (decodedResponse is List) {
+        //   errorMessage = decodedResponse.isNotEmpty
+        //       ? decodedResponse[0].toString()
+        //       : 'Unknown error: Empty response';
+        // } else if (decodedResponse is Map<String, dynamic>) {
+        //   errorMessage = decodedResponse['message'] ?? 'Failed to create workout: ${response.statusCode}';
+        // } else {
+        //   errorMessage = decodedResponse.toString();
+        // }
+
+        return {"success": false, "message": "errorMessage"};
+      }
+    } catch (e) {
       isLoading.value = false;
-      return {"success": false, "message": response.body};
-      
+
+      return {"success": false, "message": 'Network error: $e'};
     }
-    
   }
 }
