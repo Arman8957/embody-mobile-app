@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
+import 'package:michaelcurranmc/features/create/screen/post_share_workout.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 
 class CreateNewTabBar extends StatelessWidget {
@@ -95,7 +95,7 @@ class CreateNewTabBar extends StatelessWidget {
                                 child: Container(color: Colors.black.withOpacity(0.2)),
                               ),
                             ),
-                            const ShareWorkout(),
+                            const PostShareWorkout(),
                           ],
                         );
                       },
