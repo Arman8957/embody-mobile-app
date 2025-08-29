@@ -6,14 +6,16 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
+import 'package:michaelcurranmc/features/workout/models/set_model.dart';
 import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
 class AddExerciseDialog extends StatelessWidget {
   AddExerciseDialog({super.key});
 
   final ExerciseListController controller = Get.find();
-  final WorkoutService workoutService = Get.put(WorkoutService());
+
   final _formKey = GlobalKey<FormState>();
+
 
   @override
   Widget build(BuildContext context) {
@@ -200,55 +202,66 @@ class AddExerciseDialog extends StatelessWidget {
         ),
         ElevatedButton(
           onPressed: () async {
-            if (_formKey.currentState?.validate() ?? false) {
-              Get.snackbar("Posting", "Please wait...");
 
-              String formattedDuration = "00:00:00";
-              if (controller.timecontroller.text.isNotEmpty) {
-                String minutes = controller.timecontroller.text.padLeft(2, '0');
-                formattedDuration = "00:$minutes:00";
-              }
 
-              final result = await workoutService.postWorkout(
-                title: "Workout Title",
-                description: "Workout Description",
-                exercises: [
-                  {
-                    "name": controller.nameController.text.trim(),
-                    "type": controller.selectedType.value,
-                    "sets": [
-                      {
-                        "setNumber": 1,
-                        "distanceKm": controller.selectedUnit.value == "KM"
-                            ? int.tryParse(
-                                    controller.measurementController.text,
-                                  ) ??
-                                  0
-                            : 0,
-                        "weightKg": controller.selectedUnit.value == "KG"
-                            ? int.tryParse(
-                                    controller.measurementController.text,
-                                  ) ??
-                                  0
-                            : 0,
-                        "reps":
-                            int.tryParse(controller.repsController.text) ?? 0,
-                        "duration": formattedDuration,
-                      },
-                    ],
-                  },
-                ],
-              );
-              if (result != null && result["success"] == true) {
-                Get.back();
-                Get.snackbar("Success", "Workout added successfully!");
-              } else {
-                Get.snackbar(
-                  "Error",
-                  "Failed to add workout",
-                );
-              }
-            }
+
+
+
+
+
+
+            // if (_formKey.currentState?.validate() ?? false) {
+            //   Get.snackbar("Posting", "Please wait...");
+
+            //   String formattedDuration = "00:00:00";
+            //   if (controller.timecontroller.text.isNotEmpty) {
+            //     String minutes = controller.timecontroller.text.padLeft(2, '0');
+            //     formattedDuration = "00:$minutes:00";
+            //   }
+
+            //   final result = await workoutService.postWorkout(
+            //     title: "Workout Title",
+            //     description: "Workout Description",
+            //     exercises: [
+            //       {
+            //         "name": controller.nameController.text.trim(),
+            //         "type": controller.selectedType.value,
+            //         "sets": [
+            //           {
+            //             "setNumber": 1,
+            //             "distanceKm": controller.selectedUnit.value == "KM"
+            //                 ? int.tryParse(
+            //                         controller.measurementController.text,
+            //                       ) ??
+            //                       0
+            //                 : 0,
+            //             "weightKg": controller.selectedUnit.value == "KG"
+            //                 ? int.tryParse(
+            //                         controller.measurementController.text,
+            //                       ) ??
+            //                       0
+            //                 : 0,
+            //             "reps":
+            //                 int.tryParse(controller.repsController.text) ?? 0,
+            //             "duration": formattedDuration,
+            //           },
+            //         ],
+            //       },
+            //     ],
+            //   );
+            //   if (result != null && result["success"] == true) {
+            //     Get.back();
+            //     Get.snackbar("Success", "Workout added successfully!");
+            //   } else {
+            //     Get.snackbar(
+            //       "Error",
+            //       "Failed to add workout",
+            //     );
+            //   }
+            // }
+            // controller.addExercise(
+
+            // );
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.success,
