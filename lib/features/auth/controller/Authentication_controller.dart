@@ -12,7 +12,6 @@ import 'package:michaelcurranmc/core/utils/logging/logger.dart';
 import 'package:michaelcurranmc/features/auth/screen/mail_otp.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 
-
 class Authcontroller extends GetxController {
   // 🎛️ Form Controllers
   final nameController = TextEditingController(); // 👤 Name input
@@ -160,7 +159,7 @@ class Authcontroller extends GetxController {
         userid.value = loginResponse.user.id;
         // refreshToken.value = loginResponse.refreshToken;
 
-        StorageService.saveToken(
+      await  StorageService.saveToken(
           loginResponse.accessToken,
           loginResponse.user.id,
         );

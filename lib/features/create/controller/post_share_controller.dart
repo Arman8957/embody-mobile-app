@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:michaelcurranmc/core/services/storage_service.dart';
+import 'package:michaelcurranmc/routes/app_routes.dart';
 
 class PostShareController extends GetxController {
   final TextEditingController writeSomethingController =
@@ -75,168 +76,126 @@ class PostShareController extends GetxController {
     pickedImageFromCamera.value = null;
   }
 
-  Future<void> uploadPost() async {
-    final XFile? file =
-        pickedImageFromGallery.value ?? pickedImageFromCamera.value;
 
-    if (writeSomethingController.text.isEmpty) {
-      Get.snackbar(
-        'Validation Error',
-        'Please write a title for your post.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
 
-    if (contentController.text.isEmpty) {
-      Get.snackbar(
-        'Validation Error',
-        'Please write content for your post.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
 
-    if (file == null) {
-      Get.snackbar(
-        'Validation Error',
-        'Please select a photo or video to upload.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
+//Upload Post function by Jihad
 
-    final fileSize = await File(file.path).length();
-    if (fileSize > 10 * 1024 * 1024) {
-      Get.snackbar(
-        'Validation Error',
-        'File size exceeds 10MB limit.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
 
-    final mimeType = file.mimeType ?? _getMimeType(file.path);
-    if (!['image/jpeg', 'image/png', 'video/mp4'].contains(mimeType)) {
-      Get.snackbar(
-        'Validation Error',
-        'Unsupported file type. Please use JPEG, PNG, or MP4.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
+ Future<void> uploadPost() async {
+  final XFile? file = pickedImageFromGallery.value ?? pickedImageFromCamera.value;
 
-    final token = StorageService.token;
-    final userId = StorageService.userId;
+  if (writeSomethingController.text.isEmpty) {
+    Get.snackbar('Validation Error', 'Please write a title for your post.',
+        snackPosition: SnackPosition.BOTTOM);
+    return;
+  }
 
-    if (token == null || userId == null) {
-      Get.snackbar(
-        'Authentication Error',
-        'Authentication token or user ID not found. Please log in again.',
+  if (contentController.text.isEmpty) {
+    Get.snackbar('Validation Error', 'Please write content for your post.',
+        snackPosition: SnackPosition.BOTTOM);
+    return;
+  }
+
+  if (file == null) {
+    Get.snackbar('Validation Error', 'Please select a photo or video to upload.',
+        snackPosition: SnackPosition.BOTTOM);
+    return;
+  }
+
+  final fileSize = await File(file.path).length();
+  if (fileSize > 10 * 1024 * 1024) {
+    Get.snackbar('Validation Error', 'File size exceeds 10MB limit.',
+        snackPosition: SnackPosition.BOTTOM);
+    return;
+  }
+
+  final mimeType = file.mimeType ?? _getMimeType(file.path);
+  if (!['image/jpeg', 'image/png', 'video/mp4'].contains(mimeType)) {
+    Get.snackbar('Validation Error', 'Use JPEG, PNG, or MP4 files.',
+        snackPosition: SnackPosition.BOTTOM);
+    return;
+  }
+
+  final token = await StorageService.token;
+  final userId = await StorageService.userId;
+
+  if (token == null || userId == null) {
+    Get.snackbar('Authentication Error', 'Please log in again.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-      return;
-    }
+        colorText: Colors.white);
+    return;
+  }
 
-    isPosting.value = true;
-    Get.snackbar(
-      'Posting...',
-      'Uploading your post now.',
-      snackPosition: SnackPosition.BOTTOM,
-      showProgressIndicator: true,
-      duration: const Duration(seconds: 50),
-    );
+  isPosting.value = true;
+  Get.snackbar('Posting...', 'Uploading your post.',
+      snackPosition: SnackPosition.BOTTOM, showProgressIndicator: true);
 
-    const String apiUrl = 'https://embody-michaelcurranmc.onrender.com/posts';
+  const String apiUrl = 'https://embody-michaelcurranmc.onrender.com/posts';
 
-    try {
-      var request = http.MultipartRequest('POST', Uri.parse(apiUrl));
-      request.headers['Authorization'] = 'Bearer $token';
+  try {
+    var request = http.MultipartRequest('POST', Uri.parse(apiUrl))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..fields.addAll({
+        'title': writeSomethingController.text,
+        'content': contentController.text,
+        'caption': captionsController.text,
+        'is_public': 'true',
+        'is_featured': 'false',
+        'user_id': userId,
+      })
+      ..files.add(await http.MultipartFile.fromPath(
+        'file',
+        file.path,
+        contentType: mimeType != null ? MediaType.parse(mimeType) : null,
+      ));
 
-      request.fields['title'] = writeSomethingController.text;
-      request.fields['content'] = contentController.text;
-      request.fields['caption'] = captionsController.text;
-      request.fields['is_public'] = 'true';
-      request.fields['is_featured'] = 'false';
-      request.fields['user_id'] = StorageService.idKey;
+    final response = await http.Response.fromStream(await request.send());
 
-      print('Uploading post with fields: ${request.fields}');
-      print('File path: ${file.path}');
-      print('File exists: ${await File(file.path).exists()}');
-      print('File size: $fileSize bytes');
-      print('File MIME type: $mimeType');
-
-      final http.MultipartFile multipartFile =
-          await http.MultipartFile.fromPath(
-            'file',
-            file.path,
-            contentType: mimeType != null ? MediaType.parse(mimeType) : null,
-          );
-      request.files.add(multipartFile);
-
-      final http.StreamedResponse streamedResponse = await request.send();
-      final http.Response response = await http.Response.fromStream(
-        streamedResponse,
-      );
-
-      print('API Response Status: ${response.statusCode}');
-      print('API Response Body: ${response.body}');
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        Get.snackbar(
-          'Success',
-          'Post uploaded successfully!',
+    if (response.statusCode == 200 || response.statusCode == 201) {
+     
+      Get.snackbar('Success', 'Post uploaded successfully!',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green,
-          colorText: Colors.white,
-        );
-        clearAllImages();
-        writeSomethingController.clear();
-        contentController.clear();
-        captionsController.clear();
-        tagsController.clear();
-      } else {
-        Get.snackbar(
-          'Failed',
-          'Post failed with status code: ${response.statusCode}. Details: ${response.body}',
+          colorText: Colors.white);
+      clearAllImages();
+      writeSomethingController.clear();
+      contentController.clear();
+      captionsController.clear();
+      tagsController.clear();
+        Get.offAllNamed(AppRoute.bottomNavBar);
+    } else {
+      Get.snackbar('Failed', 'Post failed: ${response.body}',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-      }
-    } catch (e) {
-      print('Error during post: $e');
-      Get.snackbar(
-        'Error',
-        'An error occurred: $e',
+          colorText: Colors.white);
+    }
+  } catch (e) {
+    Get.snackbar('Error', 'Failed to upload post: $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-    } finally {
-      isPosting.value = false;
-      if (Get.isSnackbarOpen) {
-        Get.back();
-      }
-    }
+        colorText: Colors.white);
+  } finally {
+    isPosting.value = false;
+    if (Get.isSnackbarOpen) Get.back();
   }
+}
 
-  String? _getMimeType(String path) {
-    final extension = path.split('.').last.toLowerCase();
-    switch (extension) {
-      case 'jpg':
-      case 'jpeg':
-        return 'image/jpeg';
-      case 'png':
-        return 'image/png';
-      case 'mp4':
-        return 'video/mp4';
-      default:
-        return null;
-    }
-  }
+
+
+
+
+
+String? _getMimeType(String path) {
+  final extension = path.split('.').last.toLowerCase();
+  return {
+    'jpg': 'image/jpeg',
+    'jpeg': 'image/jpeg',
+    'png': 'image/png',
+    'mp4': 'video/mp4',
+  }[extension];
+}
 
   @override
   void onClose() {

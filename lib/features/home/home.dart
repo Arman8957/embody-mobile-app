@@ -30,6 +30,8 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
+        automaticallyImplyLeading: false
+        ,
         backgroundColor: Colors.white,
         elevation: 0,
         toolbarHeight: 70,
