@@ -11,7 +11,7 @@ import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
 import 'package:michaelcurranmc/core/utils/logging/logger.dart';
 import 'package:michaelcurranmc/features/auth/screen/mail_otp.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
 
 class Authcontroller extends GetxController {
   // 🎛️ Form Controllers
