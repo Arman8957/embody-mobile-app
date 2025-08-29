@@ -77,6 +77,18 @@ class _SingupPageState extends State<SingupPage> {
                   ),
                   SizedBox(height: h * 0.03),
                   _buildTextField(
+                    "Name",
+                    authController.nameController,
+                    false,
+                  ),
+                  SizedBox(height: h * 0.02),
+                   _buildTextField(
+                    "Display Name",
+                    authController.displayNameController,
+                    false,
+                  ),
+                       SizedBox(height: h * 0.02),
+                  _buildTextField(
                     "Email",
                     authController.emailController,
                     false,
