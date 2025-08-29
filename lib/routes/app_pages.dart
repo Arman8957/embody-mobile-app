@@ -6,6 +6,7 @@ import 'package:michaelcurranmc/features/auth/screen/rest_password_screen.dart';
 import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
 import 'package:michaelcurranmc/features/auth/screen/forgot_otp_page.dart';
 import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart';
+import 'package:michaelcurranmc/features/home/home_workouts/screen/home_page.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/info_tooltip_screen.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/basic_info_screen.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/experience_level_screen.dart';
@@ -60,6 +61,7 @@ class AppPages {
     GetPage(name: AppRoute.loginScreen, page: () => const LoginScreen()),
     GetPage(name: AppRoute.splashoScreen, page: () => const SplashoScreen()),
     GetPage(name: AppRoute.bottomNavBar, page: () => BottomNavbar()),
+    GetPage(name: AppRoute.homepage, page: () => HomePage()),
     GetPage(name: AppRoute.forgotPassword, page: () => const ForgotPasswordScreen()),
     GetPage(
       name: AppRoute.forgotOtpPage,

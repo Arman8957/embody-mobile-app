@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
@@ -10,6 +9,7 @@ import 'package:michaelcurranmc/core/services/storage_service.dart';
 class PostShareController extends GetxController {
   final TextEditingController writeSomethingController =
       TextEditingController();
+  final TextEditingController contentController = TextEditingController();
   final TextEditingController captionsController = TextEditingController();
   final TextEditingController tagsController = TextEditingController();
 
@@ -88,6 +88,15 @@ class PostShareController extends GetxController {
       return;
     }
 
+    if (contentController.text.isEmpty) {
+      Get.snackbar(
+        'Validation Error',
+        'Please write content for your post.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
     if (file == null) {
       Get.snackbar(
         'Validation Error',
@@ -107,7 +116,6 @@ class PostShareController extends GetxController {
       return;
     }
 
-    // Validate MIME type
     final mimeType = file.mimeType ?? _getMimeType(file.path);
     if (!['image/jpeg', 'image/png', 'video/mp4'].contains(mimeType)) {
       Get.snackbar(
@@ -148,18 +156,17 @@ class PostShareController extends GetxController {
       request.headers['Authorization'] = 'Bearer $token';
 
       request.fields['title'] = writeSomethingController.text;
-      request.fields['content'] = 'This website for testing purpose';
+      request.fields['content'] = contentController.text;
       request.fields['caption'] = captionsController.text;
       request.fields['is_public'] = 'true';
       request.fields['is_featured'] = 'false';
       request.fields['user_id'] = userId;
 
+      print('Uploading post with fields: ${request.fields}');
       print('File path: ${file.path}');
       print('File exists: ${await File(file.path).exists()}');
       print('File size: $fileSize bytes');
       print('File MIME type: $mimeType');
-      print('Request headers: ${request.headers}');
-      print('Request fields: ${request.fields}');
 
       final http.MultipartFile multipartFile =
           await http.MultipartFile.fromPath(
@@ -174,21 +181,23 @@ class PostShareController extends GetxController {
         streamedResponse,
       );
 
+      print('API Response Status: ${response.statusCode}');
+      print('API Response Body: ${response.body}');
+
       if (response.statusCode == 200 || response.statusCode == 201) {
         Get.snackbar(
           'Success',
-          'Post successful!',
+          'Post uploaded successfully!',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green,
           colorText: Colors.white,
         );
         clearAllImages();
         writeSomethingController.clear();
+        contentController.clear();
         captionsController.clear();
         tagsController.clear();
       } else {
-        print('Post failed with status code: ${response.statusCode}');
-        print('Response body: ${response.body}');
         Get.snackbar(
           'Failed',
           'Post failed with status code: ${response.statusCode}. Details: ${response.body}',
@@ -232,6 +241,7 @@ class PostShareController extends GetxController {
   @override
   void onClose() {
     writeSomethingController.dispose();
+    contentController.dispose();
     captionsController.dispose();
     tagsController.dispose();
     super.onClose();
