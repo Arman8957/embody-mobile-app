@@ -1,9 +1,9 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/create/controller/post_share_controller.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
+import 'package:michaelcurranmc/routes/app_routes.dart';
 
 class PostShareWorkout extends StatelessWidget {
   const PostShareWorkout({super.key});
@@ -17,7 +17,7 @@ class PostShareWorkout extends StatelessWidget {
       body: Center(
         child: Container(
           width: 350,
-          height: 650,
+          height: 700,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
@@ -36,7 +36,10 @@ class PostShareWorkout extends StatelessWidget {
                           icon: const Icon(Icons.close, size: 20),
                           onPressed: () {
                             controller.clearAllImages();
-                            Get.back();
+                            controller.writeSomethingController.clear();
+                            controller.contentController.clear();
+                            controller.captionsController.clear();
+                            controller.tagsController.clear();
                             Get.back();
                           },
                         ),
@@ -54,7 +57,16 @@ class PostShareWorkout extends StatelessWidget {
                       () => GestureDetector(
                         onTap: controller.isPosting.value
                             ? null
-                            : controller.uploadPost,
+                            : () async {
+                                await controller.uploadPost();
+                                if (!controller.isPosting.value &&
+                                    Get.isSnackbarOpen) {
+                                  Get.offNamed(
+                                    AppRoute.bottomNavBar,
+                                    arguments: {'refresh': true},
+                                  );
+                                }
+                              },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
@@ -88,7 +100,6 @@ class PostShareWorkout extends StatelessWidget {
                   ],
                 ),
               ),
-
               Expanded(
                 child: SingleChildScrollView(
                   child: Padding(
@@ -99,7 +110,7 @@ class PostShareWorkout extends StatelessWidget {
                         TextFormField(
                           controller: controller.writeSomethingController,
                           decoration: InputDecoration(
-                            hintText: 'Write something',
+                            hintText: 'Post Title',
                             filled: true,
                             fillColor: const Color(0xFFF5F5F5),
                             border: OutlineInputBorder(
@@ -109,13 +120,25 @@ class PostShareWorkout extends StatelessWidget {
                             contentPadding: const EdgeInsets.all(16),
                           ),
                         ),
-
                         const SizedBox(height: 20),
-
+                        TextFormField(
+                          controller: controller.contentController,
+                          decoration: InputDecoration(
+                            hintText: 'Post Content',
+                            filled: true,
+                            fillColor: const Color(0xFFF5F5F5),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide.none,
+                            ),
+                            contentPadding: const EdgeInsets.all(16),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
                         TextFormField(
                           controller: controller.captionsController,
                           decoration: InputDecoration(
-                            hintText: 'Captions',
+                            hintText: 'Caption (e.g., #LegDay)',
                             filled: true,
                             fillColor: const Color(0xFFF5F5F5),
                             border: OutlineInputBorder(
@@ -125,9 +148,7 @@ class PostShareWorkout extends StatelessWidget {
                             contentPadding: const EdgeInsets.all(16),
                           ),
                         ),
-
                         const SizedBox(height: 20),
-
                         TextFormField(
                           controller: controller.tagsController,
                           decoration: InputDecoration(
@@ -141,9 +162,7 @@ class PostShareWorkout extends StatelessWidget {
                             contentPadding: const EdgeInsets.all(16),
                           ),
                         ),
-
                         const SizedBox(height: 20),
-
                         Row(
                           children: [
                             Expanded(
@@ -273,9 +292,7 @@ class PostShareWorkout extends StatelessWidget {
                             ),
                           ],
                         ),
-
                         const SizedBox(height: 30),
-
                         GestureDetector(
                           onTap: () {
                             Navigator.of(context).push(
@@ -305,7 +322,7 @@ class PostShareWorkout extends StatelessWidget {
                                   'Add Workout',
                                   style: TextStyle(
                                     fontFamily: 'Manrope',
-                                    color: Color(0XFF18181B),
+                                    color: Color(0xFF18181B),
                                     fontWeight: FontWeight.w500,
                                     fontSize: 14,
                                   ),
@@ -313,7 +330,7 @@ class PostShareWorkout extends StatelessWidget {
                                 SizedBox(width: 8),
                                 Icon(
                                   Icons.add,
-                                  color: Color(0XFF18181B),
+                                  color: Color(0xFF18181B),
                                   size: 20,
                                 ),
                               ],

@@ -4,6 +4,7 @@ class AppRoute {
   static String loginScreen = "/loginScreen";
   static String splashoScreen = "/splashoScreen";
   static String bottomNavBar = "/bottomNavBar";
+   static String homepage = "/home";
   static const splash = '/';
   static const login = '/login';
   static const forgotPassword = '/forgot-password';
@@ -22,5 +23,6 @@ class AppRoute {
   static String getSplashoScreen() => splashoScreen;
   // static String getemailsent() => emailsent;
   static String getBottomNavBar() => bottomNavBar;
+  static String getHomepage() => homepage;
 
 }
