@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
+import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
+import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/friends.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/posts.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/profile_settings.dart';
@@ -10,6 +12,7 @@ import 'package:michaelcurranmc/features/profile/UserProfile/screens/subscriptio
 import 'package:michaelcurranmc/features/profile/controllers/profile_controller.dart';
 import 'package:michaelcurranmc/features/profile/widget/coustom_card.dart';
 import 'package:michaelcurranmc/features/profile/widget/premium_button.dart';
+import 'package:michaelcurranmc/routes/app_routes.dart';
 
 class TabBarItem extends StatelessWidget {
   const TabBarItem({super.key});
@@ -132,14 +135,14 @@ class TabBarItem extends StatelessWidget {
                               SizedBox(height: 8),
 
                               InkWell(
-                                onTap: (){
+                                onTap: () {
                                   Get.to(Subscription());
                                 },
                                 child: Text(
                                   "Manage Subscription",
                                   style: TextStyle(
                                     decoration: TextDecoration.underline,
-                                
+
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.greenbutton,
@@ -203,12 +206,26 @@ class TabBarItem extends StatelessWidget {
                   children: [
                     Icon(Icons.logout_outlined, size: 24),
                     SizedBox(width: 8),
-                    Text(
-                      'Logout',
-                      style: getTextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xff27272A),
+                    TextButton(
+                      onPressed: () async {
+                        StorageService.logoutUser();
+                        if (await StorageService.token == null) {
+                          Get.snackbar(
+                            'Logged Out',
+                            'You have been logged out successfully.',
+                            backgroundColor: Colors.green,
+                            colorText: Colors.white,
+                          );
+                          Get.to(LoginPage());
+                        }
+                      },
+                      child: Text(
+                        'Logout',
+                        style: getTextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xff27272A),
+                        ),
                       ),
                     ),
                   ],

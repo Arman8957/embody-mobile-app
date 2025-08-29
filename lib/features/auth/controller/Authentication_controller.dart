@@ -15,6 +15,7 @@ import 'package:michaelcurranmc/routes/app_routes.dart';
 class Authcontroller extends GetxController {
   // 🎛️ Form Controllers
   final nameController = TextEditingController(); // 👤 Name input
+  final displayNameController = TextEditingController();
   final emailController = TextEditingController(); // 📧 Email input
   final passwordController = TextEditingController();
   final confirmController = TextEditingController();
@@ -38,10 +39,10 @@ class Authcontroller extends GetxController {
       // clearError();
       // 📦 Prepare request body
       final requestBody = {
-        'name': "JihadMugdho",
+        'name': nameController.text.trim().toLowerCase(),
         'email': emailController.text.trim().toLowerCase(),
         'password': passwordController.text.trim(),
-        'displayName': "Mugdho",
+        'displayName':displayNameController.text.trim().toLowerCase(),
         'role': 'user', // 👔 Default role
       };
       print('🚀 Sending signup request...');
