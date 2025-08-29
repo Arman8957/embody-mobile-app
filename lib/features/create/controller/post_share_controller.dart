@@ -152,7 +152,7 @@ class PostShareController extends GetxController {
       request.fields['caption'] = captionsController.text;
       request.fields['is_public'] = 'true';
       request.fields['is_featured'] = 'false';
-      request.fields['user_id'] = userId;
+      request.fields['user_id'] = StorageService.idKey;
 
       print('File path: ${file.path}');
       print('File exists: ${await File(file.path).exists()}');

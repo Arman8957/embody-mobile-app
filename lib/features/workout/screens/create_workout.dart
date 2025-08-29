@@ -9,6 +9,7 @@ import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.
 import 'package:michaelcurranmc/features/workout/screens/Addexercise.dart';
 import 'package:michaelcurranmc/features/workout/widgets/congratulations_card.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
+import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
 class CreateWorkout extends StatefulWidget {
   const CreateWorkout({super.key});
@@ -26,6 +27,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
     permanent: true, // keeps alive while app runs
     ExerciseListController(),
   );
+  final WorkoutService workoutService = Get.put(WorkoutService());
   bool isLoading = false;
   @override
   Widget build(BuildContext context) {
@@ -107,6 +109,11 @@ class _CreateWorkoutState extends State<CreateWorkout> {
           child: TextButton(
             onPressed: () {
               // showCongratulationsDialog(context);
+              workoutService.postWorkout(
+                title: _titleController.text,
+                description: _descriptionController.text,
+                exercises: exercisecontroller.selectedExercises.map(  (e) => e.toJson()).toList(),
+              );
             },
             child: Text(
               'Finish',
