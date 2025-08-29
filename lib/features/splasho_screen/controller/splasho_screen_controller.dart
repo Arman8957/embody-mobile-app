@@ -18,11 +18,13 @@ class SplashController extends GetxController {
     try {
       // Check if token exists
       final token = await StorageService.token;
+      final userId = await StorageService.userId;
 
       if (token == null || token.isEmpty) {
         Get.toNamed(AppRoute.loginScreen);
       } else {
         debugPrint('✅ Token found: $token');
+        debugPrint('✅ User ID found: $userId');
         Get.toNamed(AppRoute.bottomNavBar);
       }
     } catch (e) {

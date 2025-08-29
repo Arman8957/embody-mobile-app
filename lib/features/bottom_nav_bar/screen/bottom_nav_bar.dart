@@ -43,6 +43,7 @@ class BottomNavbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      
       body: Obx(() => screens[controller.selectedIndex.value]),
       backgroundColor: AppColors.primaryBackground,
       bottomNavigationBar: Obx(

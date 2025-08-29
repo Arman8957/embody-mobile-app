@@ -36,7 +36,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<List<dynamic>> _fetchPosts() async {
-    final token = StorageService.token;
+    final token = await StorageService.token;
     if (token == null) {
       throw Exception('No authentication token found');
     }
