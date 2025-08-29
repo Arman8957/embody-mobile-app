@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/wellcome_page.dart';
+import 'package:michaelcurranmc/features/splasho_screen/controller/splasho_screen_controller.dart';
 
 class AppColors {
   AppColors._();
@@ -20,10 +21,7 @@ class _SplashoScreenState extends State<SplashoScreen> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(seconds: 3), () {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
+      SplashController().checkAuthentication();
     });
   }
 

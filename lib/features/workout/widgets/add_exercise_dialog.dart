@@ -209,7 +209,7 @@ class AddExerciseDialog extends StatelessWidget {
                 formattedDuration = "00:$minutes:00";
               }
 
-              final result = await workoutService.createWorkout(
+              final result = await workoutService.postWorkout(
                 title: "Workout Title",
                 description: "Workout Description",
                 exercises: [
@@ -239,13 +239,13 @@ class AddExerciseDialog extends StatelessWidget {
                   },
                 ],
               );
-              if (result["success"]) {
+              if (result != null && result["success"] == true) {
                 Get.back();
                 Get.snackbar("Success", "Workout added successfully!");
               } else {
                 Get.snackbar(
                   "Error",
-                  result["message"] ?? "Failed to add workout",
+                  "Failed to add workout",
                 );
               }
             }
