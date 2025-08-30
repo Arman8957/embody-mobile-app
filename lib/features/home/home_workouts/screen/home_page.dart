@@ -1,3 +1,4 @@
+// lib/features/home/home_workouts/screen/home_page.dart
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/screen/home_workdetails.dart';
@@ -42,7 +43,7 @@ class _HomePageState extends State<HomePage> {
     }
 
     final response = await http.get(
-      Uri.parse('$baseurl/posts?take=5'),
+      Uri.parse('$baseurl/posts?take=20'),
       headers: {'Authorization': 'Bearer $token'},
     );
 
@@ -181,11 +182,14 @@ class _HomePageState extends State<HomePage> {
               SocialIcon(
                 iconPath: IconPath.comment,
                 label: (post['comment_count'] ?? 0).toString(),
-                onTap: () {
-                  Navigator.push(
+                onTap: () async {
+                  await Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const CommentPage()),
+                    MaterialPageRoute(
+                      builder: (_) => CommentPage(postId: post['id']),
+                    ),
                   );
+                  _onRefresh(); // Refresh to update comment count
                 },
               ),
               const SizedBox(width: 40),
@@ -310,30 +314,30 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                     if (_currentPage == 0)
-                      Positioned(
-                        bottom: 32,
-                        left: 0,
-                        right: 0,
-                        child: Center(
-                          child: GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const HomeWorkoutDetails(),
-                                ),
-                              );
-                            },
-                            child: Text(
-                              'See 2 more exercises',
-                              style: TextStyle(
-                                color: Colors.grey.shade600,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      // Positioned(
+                      //   bottom: 32,
+                      //   left: 0,
+                      //   right: 0,
+                      //   child: Center(
+                      //     child: GestureDetector(
+                      //       onTap: () {
+                      //         Navigator.push(
+                      //           context,
+                      //           MaterialPageRoute(
+                      //             builder: (_) => const HomeWorkoutDetails(),
+                      //           ),
+                      //         );
+                      //       },
+                      //       child: Text(
+                      //         'See 2 more exercises',
+                      //         style: TextStyle(
+                      //           color: Colors.grey.shade600,
+                      //           fontWeight: FontWeight.w500,
+                      //         ),
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                     Positioned(
                       bottom: 8,
                       left: 0,
@@ -364,13 +368,16 @@ class _HomePageState extends State<HomePage> {
                     SocialIcon(
                       iconPath: IconPath.comment,
                       label: '10',
-                      onTap: () {
-                        Navigator.push(
+                      onTap: () async {
+                        await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const CommentPage(),
+                            builder: (_) => CommentPage(
+                              postId: 'd4885cb5-134a-4701-830a-fd1462f4f94d',
+                            ),
                           ),
                         );
+                        _onRefresh(); // Refresh to update comment count
                       },
                     ),
                     const SizedBox(width: 40),
