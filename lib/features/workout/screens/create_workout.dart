@@ -112,10 +112,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
               workoutService.postWorkout(
                 title: _titleController.text,
                 description: _descriptionController.text,
-                exercises: [
-                  {
-                    
-                }],
+                exercises: exercisecontroller.selectedExercises.map(  (e) => e.toJson()).toList(),
               );
             debugPrint('Finish Pressed');
             debugPrint(exercisecontroller.selectedExercises[0].sets[0].reps.toString());
