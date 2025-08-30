@@ -113,9 +113,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                 title: _titleController.text,
                 description: _descriptionController.text,
                 exercises: [
-                  {
-                    
-                }],
+                  {}],
               );
             debugPrint('Finish Pressed');
             debugPrint(exercisecontroller.selectedExercises[0].sets[0].reps.toString());
