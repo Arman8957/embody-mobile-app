@@ -6,16 +6,14 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
-import 'package:michaelcurranmc/features/workout/models/set_model.dart';
 import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
 class AddExerciseDialog extends StatelessWidget {
   AddExerciseDialog({super.key});
 
   final ExerciseListController controller = Get.find();
-
+  final WorkoutService workoutService = Get.put(WorkoutService());
   final _formKey = GlobalKey<FormState>();
-
 
   @override
   Widget build(BuildContext context) {
@@ -202,14 +200,6 @@ class AddExerciseDialog extends StatelessWidget {
         ),
         ElevatedButton(
           onPressed: () async {
-
-
-
-
-
-
-
-
             // if (_formKey.currentState?.validate() ?? false) {
             //   Get.snackbar("Posting", "Please wait...");
 
@@ -259,9 +249,13 @@ class AddExerciseDialog extends StatelessWidget {
             //     );
             //   }
             // }
-            // controller.addExercise(
-
-            // );
+            controller.addExercise(
+              name: controller.nameController.text.trim(),
+              type: controller.selectedType.value,
+              unit: controller.selectedUnit.value,
+              
+              
+            );
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.success,

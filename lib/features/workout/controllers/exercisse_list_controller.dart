@@ -91,8 +91,7 @@ class ExerciseListController extends GetxController {
   }
 
   // Add exercise
-  void addExercise({required String name, required String type, String? unit,
-    String? measurement, int? reps, int? duration,List<ExerciseSet>?sets}) {
+  void addExercise({required String name, required String type, String? unit}) {
     final id = DateTime.now().millisecondsSinceEpoch.toString();
     exercises.add(
       Exercise(
@@ -102,20 +101,7 @@ class ExerciseListController extends GetxController {
         type: type,
         timerActive: false,
         createdAt: DateTime.now(),
-        sets: <ExerciseSet>[
-          ExerciseSet(
-            weight: 12,
-            duration: 45.toString(),
-            timerActive: false,
-            distanceKm: 45,
-            setNumber: 3,
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
-            exerciseId: id,
-            reps: reps ?? 0,
-        
-            createdAt: DateTime.now(),
-          ),
-        ].obs,
+        sets: <ExerciseSet>[].obs,
       ),
     );
     filteredExercises.assignAll(exercises);
