@@ -253,6 +253,8 @@ class AddExerciseDialog extends StatelessWidget {
               name: controller.nameController.text.trim(),
               type: controller.selectedType.value,
               unit: controller.selectedUnit.value,
+              
+              
             );
           },
           style: ElevatedButton.styleFrom(

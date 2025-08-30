@@ -101,9 +101,7 @@ class ExerciseListController extends GetxController {
         type: type,
         timerActive: false,
         createdAt: DateTime.now(),
-        sets: <ExerciseSet>[
-          
-        ].obs,
+        sets: <ExerciseSet>[].obs,
       ),
     );
     filteredExercises.assignAll(exercises);

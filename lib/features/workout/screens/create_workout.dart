@@ -109,6 +109,11 @@ class _CreateWorkoutState extends State<CreateWorkout> {
           child: TextButton(
             onPressed: () {
               // showCongratulationsDialog(context);
+              if(exercisecontroller.nameController.text.isEmpty || exercisecontroller.selectedExercises.isEmpty){
+                Get.snackbar('Error', 'Please add an exercise');
+                return;
+              }
+
               workoutService.postWorkout(
                 title: _titleController.text,
                 description: _descriptionController.text,
