@@ -144,7 +144,9 @@ class _CommentPageState extends State<CommentPage> {
                     future: _commentsFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const Center(child: CircularProgressIndicator(
+                          color: Color(0xFF17D53A),
+                        ));
                       } else if (snapshot.hasError) {
                         return Center(child: Text('Error: ${snapshot.error}'));
                       } else if (snapshot.hasData &&
@@ -246,10 +248,7 @@ class _CommentCardState extends State<CommentCard> {
         throw Exception('No authentication token found');
       }
 
-      final body = {
-        'content': content,
-        'parent_id': widget.comment.id,
-      };
+      final body = {'content': content, 'parent_id': widget.comment.id};
 
       final response = await http.post(
         Uri.parse('$baseurl/posts/${widget.postId}/comment'),
@@ -272,9 +271,9 @@ class _CommentCardState extends State<CommentCard> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to post reply: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to post reply: $e')));
       }
     } finally {
       if (mounted) {
@@ -332,12 +331,18 @@ class _CommentCardState extends State<CommentCard> {
                         ),
                         if (isVerified) ...[
                           const SizedBox(width: 6),
-                          const Icon(Icons.verified, color: Colors.blue, size: 14),
+                          const Icon(
+                            Icons.verified,
+                            color: Colors.blue,
+                            size: 14,
+                          ),
                         ],
                       ],
                     ),
                     Text(
-                      widget.timeAgo(widget.comment.createdAt.toIso8601String()),
+                      widget.timeAgo(
+                        widget.comment.createdAt.toIso8601String(),
+                      ),
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 12,
@@ -373,7 +378,10 @@ class _CommentCardState extends State<CommentCard> {
                   });
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.green.shade50,
                     borderRadius: BorderRadius.circular(20),
@@ -382,11 +390,7 @@ class _CommentCardState extends State<CommentCard> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.reply,
-                        color: Colors.green.shade700,
-                        size: 14,
-                      ),
+                      Icon(Icons.reply, color: Colors.green.shade700, size: 14),
                       const SizedBox(width: 4),
                       Text(
                         'Reply',
@@ -409,7 +413,10 @@ class _CommentCardState extends State<CommentCard> {
                     });
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.blue.shade50,
                       borderRadius: BorderRadius.circular(20),
@@ -419,7 +426,9 @@ class _CommentCardState extends State<CommentCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                          _isExpanded
+                              ? Icons.keyboard_arrow_up
+                              : Icons.keyboard_arrow_down,
                           color: Colors.blue.shade600,
                           size: 14,
                         ),
@@ -455,11 +464,7 @@ class _CommentCardState extends State<CommentCard> {
                 children: [
                   Row(
                     children: [
-                      Icon(
-                        Icons.reply,
-                        color: Colors.green.shade600,
-                        size: 14,
-                      ),
+                      Icon(Icons.reply, color: Colors.green.shade600, size: 14),
                       const SizedBox(width: 6),
                       Text(
                         'Replying to ${widget.comment.user.displayName}',
@@ -489,13 +494,18 @@ class _CommentCardState extends State<CommentCard> {
                   Row(
                     children: [
                       const CircleAvatar(
-                        backgroundImage: AssetImage('assets/images/gymimage.png'),
+                        backgroundImage: AssetImage(
+                          'assets/images/gymimage.png',
+                        ),
                         radius: 14,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             border: Border.all(color: Colors.green.shade200),
@@ -535,7 +545,7 @@ class _CommentCardState extends State<CommentCard> {
                                   child: Container(
                                     padding: const EdgeInsets.all(6),
                                     decoration: BoxDecoration(
-                                      color: _hasReplyText 
+                                      color: _hasReplyText
                                           ? Colors.green.shade600
                                           : Colors.grey.shade300,
                                       borderRadius: BorderRadius.circular(15),
@@ -597,7 +607,8 @@ class _CommentCardState extends State<CommentCard> {
                   ...widget.comment.replies.asMap().entries.map((entry) {
                     final index = entry.key;
                     final reply = entry.value;
-                    final isLastReply = index == widget.comment.replies.length - 1;
+                    final isLastReply =
+                        index == widget.comment.replies.length - 1;
 
                     return Container(
                       margin: EdgeInsets.only(bottom: isLastReply ? 0 : 12),
@@ -646,7 +657,9 @@ class _CommentCardState extends State<CommentCard> {
                                   Row(
                                     children: [
                                       const CircleAvatar(
-                                        backgroundImage: AssetImage('assets/images/gymimage.png'),
+                                        backgroundImage: AssetImage(
+                                          'assets/images/gymimage.png',
+                                        ),
                                         radius: 12,
                                       ),
                                       const SizedBox(width: 8),
@@ -661,18 +674,28 @@ class _CommentCardState extends State<CommentCard> {
                                                 color: Colors.blue.shade700,
                                               ),
                                             ),
-                                            if (reply.user.displayName.startsWith('@')) ...[
+                                            if (reply.user.displayName
+                                                .startsWith('@')) ...[
                                               const SizedBox(width: 4),
-                                              const Icon(Icons.verified, color: Colors.blue, size: 12),
+                                              const Icon(
+                                                Icons.verified,
+                                                color: Colors.blue,
+                                                size: 12,
+                                              ),
                                             ],
                                           ],
                                         ),
                                       ),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.blue.shade100,
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
                                         ),
                                         child: Text(
                                           'Reply',
@@ -700,7 +723,9 @@ class _CommentCardState extends State<CommentCard> {
 
                                   // Reply timestamp
                                   Text(
-                                    widget.timeAgo(reply.createdAt.toIso8601String()),
+                                    widget.timeAgo(
+                                      reply.createdAt.toIso8601String(),
+                                    ),
                                     style: TextStyle(
                                       color: Colors.grey.shade600,
                                       fontSize: 11,
@@ -711,26 +736,23 @@ class _CommentCardState extends State<CommentCard> {
                             ),
                           ),
                         ],
-                      )
+                      ),
                     );
-                    }).toList(),
-                  ],
-                ),
+                  }).toList(),
+                ],
               ),
-            ],
+            ),
           ],
+        ],
       ),
     );
   }
 }
 
 class CommentInputBox extends StatefulWidget {
-  final void Function(String) onSend;
+  final Future<void> Function(String) onSend;
 
-  const CommentInputBox({
-    super.key,
-    required this.onSend,
-  });
+  const CommentInputBox({super.key, required this.onSend});
 
   @override
   State<CommentInputBox> createState() => _CommentInputBoxState();
@@ -765,13 +787,13 @@ class _CommentInputBoxState extends State<CommentInputBox> {
     });
 
     try {
-      widget.onSend(_controller.text);
+      await widget.onSend(_controller.text);
       _controller.clear();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to post comment: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to post comment: $e')));
       }
     } finally {
       if (mounted) {
@@ -825,14 +847,12 @@ class _CommentInputBoxState extends State<CommentInputBox> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: _hasText ? const Color(0xFFA4E0B3) : Colors.grey.shade300,
+                  color: _hasText
+                      ? const Color.fromARGB(255, 66, 158, 89)
+                      : Colors.grey.shade300,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Icon(
-                  Icons.send,
-                  color: Colors.white,
-                  size: 16,
-                ),
+                child: const Icon(Icons.send, color: Colors.white, size: 16),
               ),
             ),
         ],
