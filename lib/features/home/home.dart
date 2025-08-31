@@ -30,8 +30,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
-        automaticallyImplyLeading: false
-        ,
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         toolbarHeight: 70,
@@ -142,8 +141,13 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   }
 
   Widget _buildFriendsCard() {
+    var screenWidth = MediaQuery.of(context).size.width;
+
+    bool issmallphone = screenWidth < 600;
+    bool ismediumphone = screenWidth < 900;
+
     return Container(
-      padding: const EdgeInsets.all( 8),
+      padding: const EdgeInsets.all(8),
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -157,42 +161,49 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           ),
         ],
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const Text(
+            "Friends who went to gym today",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+      
+          Row(
             children: [
-              const Text(
-                "Friends who went to gym today",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _buildFriendAvatar('assets/images/avatarimage.png', true),
+                      _buildFriendAvatar('assets/images/avatarimage.png', true),
+                      _buildFriendAvatar('assets/images/avatarimage.png', true),
+                      _buildFriendAvatar('assets/images/avatarimage.png', true),
+                      _buildFriendAvatar('assets/images/avatarimage.png', true),
+                      _buildFriendAvatar('assets/images/avatarimage.png', true),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  _buildFriendAvatar("assets/images/profilepic.png", true),
-                  _buildFriendAvatar("assets/images/profilepic.png", true),
-                  _buildFriendAvatar("assets/images/profilepic.png", false),
-                  _buildFriendAvatar("assets/images/profilepic.png", true),
-                ],
+      
+              Container(
+                width: 100,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF57C773),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: TextButton(
+                  onPressed: () {},
+                  child: const Text(
+                    "Add Friend",
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
               ),
             ],
-          ),
-          ElevatedButton(
-            onPressed: () {},
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF57C773),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: const Text(
-              "Add Friend",
-              style: TextStyle(color: Colors.white),
-            ),
           ),
         ],
       ),
@@ -209,10 +220,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
           width: 2,
         ),
       ),
-      child: CircleAvatar(
-        radius: 20,
-        backgroundImage: AssetImage(imagePath),
-      ),
+      child: CircleAvatar(radius: 20, backgroundImage: AssetImage(imagePath)),
     );
   }
 }
