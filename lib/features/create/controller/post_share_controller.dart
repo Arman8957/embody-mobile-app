@@ -1,3 +1,5 @@
+// File: post_share_controller.dart
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -16,16 +18,36 @@ class PostShareController extends GetxController {
 
   final Rx<XFile?> pickedImageFromGallery = Rx<XFile?>(null);
   final Rx<XFile?> pickedImageFromCamera = Rx<XFile?>(null);
-
   final RxBool isPosting = false.obs;
 
   final ImagePicker _picker = ImagePicker();
 
+  bool get isVideoSelected {
+    if (pickedImageFromGallery.value != null) {
+      String path = pickedImageFromGallery.value!.path.toLowerCase();
+      return path.endsWith('.mp4') ||
+          path.endsWith('.mov') ||
+          path.endsWith('.avi') ||
+          path.endsWith('.wmv') ||
+          path.endsWith('.m4v') ||
+          path.endsWith('.3gp');
+    }
+    if (pickedImageFromCamera.value != null) {
+      String path = pickedImageFromCamera.value!.path.toLowerCase();
+      return path.endsWith('.mp4') ||
+          path.endsWith('.mov') ||
+          path.endsWith('.avi') ||
+          path.endsWith('.wmv') ||
+          path.endsWith('.m4v') ||
+          path.endsWith('.3gp');
+    }
+    return false;
+  }
+
   Future<void> pickPhotosVideos() async {
     try {
-      final XFile? pickedFile = await _picker.pickImage(
-        source: ImageSource.gallery,
-      );
+      // FIX: Use pickMedia() to allow both photos and videos.
+      final XFile? pickedFile = await _picker.pickMedia();
       if (pickedFile != null) {
         pickedImageFromCamera.value = null;
         pickedImageFromGallery.value = pickedFile;
@@ -65,137 +87,180 @@ class PostShareController extends GetxController {
 
   void clearGalleryImage() {
     pickedImageFromGallery.value = null;
+    if (!isVideoSelected) {
+      tagsController.clear();
+    }
   }
 
   void clearCameraImage() {
     pickedImageFromCamera.value = null;
+    if (!isVideoSelected) {
+      tagsController.clear();
+    }
   }
 
   void clearAllImages() {
     pickedImageFromGallery.value = null;
     pickedImageFromCamera.value = null;
+    tagsController.clear();
   }
 
-
-
-
-//Upload Post function by Jihad
-
-
- Future<void> uploadPost() async {
-  final XFile? file = pickedImageFromGallery.value ?? pickedImageFromCamera.value;
-
-  if (writeSomethingController.text.isEmpty) {
-    Get.snackbar('Validation Error', 'Please write a title for your post.',
-        snackPosition: SnackPosition.BOTTOM);
-    return;
+  void clearAllFields() {
+    writeSomethingController.clear();
+    contentController.clear();
+    captionsController.clear();
+    tagsController.clear();
+    clearAllImages();
   }
 
-  if (contentController.text.isEmpty) {
-    Get.snackbar('Validation Error', 'Please write content for your post.',
-        snackPosition: SnackPosition.BOTTOM);
-    return;
-  }
+  Future<void> uploadPost() async {
+    final XFile? file =
+        pickedImageFromGallery.value ?? pickedImageFromCamera.value;
 
-  if (file == null) {
-    Get.snackbar('Validation Error', 'Please select a photo or video to upload.',
-        snackPosition: SnackPosition.BOTTOM);
-    return;
-  }
+    if (writeSomethingController.text.isEmpty) {
+      Get.snackbar(
+        'Validation Error',
+        'Please write a title for your post.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
 
-  final fileSize = await File(file.path).length();
-  if (fileSize > 10 * 1024 * 1024) {
-    Get.snackbar('Validation Error', 'File size exceeds 10MB limit.',
-        snackPosition: SnackPosition.BOTTOM);
-    return;
-  }
+    if (contentController.text.isEmpty) {
+      Get.snackbar(
+        'Validation Error',
+        'Please write content for your post.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
 
-  final mimeType = file.mimeType ?? _getMimeType(file.path);
-  if (!['image/jpeg', 'image/png', 'video/mp4'].contains(mimeType)) {
-    Get.snackbar('Validation Error', 'Use JPEG, PNG, or MP4 files.',
-        snackPosition: SnackPosition.BOTTOM);
-    return;
-  }
+    if (file == null) {
+      Get.snackbar(
+        'Validation Error',
+        'Please select a photo or video to upload.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
 
-  final token = await StorageService.token;
-  final userId = await StorageService.userId;
+    final fileSize = await File(file.path).length();
+    if (fileSize > 10 * 1024 * 1024) {
+      Get.snackbar(
+        'Validation Error',
+        'File size exceeds 10MB limit.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
 
-  if (token == null || userId == null) {
-    Get.snackbar('Authentication Error', 'Please log in again.',
+    final mimeType = file.mimeType ?? _getMimeType(file.path);
+    if (!['image/jpeg', 'image/png', 'video/mp4'].contains(mimeType)) {
+      Get.snackbar(
+        'Validation Error',
+        'Use JPEG, PNG, or MP4 files.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final token = await StorageService.token;
+    final userId = await StorageService.userId;
+
+    if (token == null || userId == null) {
+      Get.snackbar(
+        'Authentication Error',
+        'Please log in again.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
-        colorText: Colors.white);
-    return;
-  }
+        colorText: Colors.white,
+      );
+      return;
+    }
 
-  isPosting.value = true;
-  Get.snackbar('Posting...', 'Uploading your post.',
-      snackPosition: SnackPosition.BOTTOM, showProgressIndicator: true);
+    isPosting.value = true;
+    Get.snackbar(
+      'Posting...',
+      'Uploading your post.',
+      snackPosition: SnackPosition.BOTTOM,
+      showProgressIndicator: true,
+    );
 
-  const String apiUrl = 'https://embody-michaelcurranmc.onrender.com/posts';
+    const String apiUrl = 'https://embody-michaelcurranmc.onrender.com/posts';
 
-  try {
-    var request = http.MultipartRequest('POST', Uri.parse(apiUrl))
-      ..headers['Authorization'] = 'Bearer $token'
-      ..fields.addAll({
-        'title': writeSomethingController.text,
-        'content': contentController.text,
-        'caption': captionsController.text,
-        'is_public': 'true',
-        'is_featured': 'false',
-        'user_id': userId,
-      })
-      ..files.add(await http.MultipartFile.fromPath(
-        'file',
-        file.path,
-        contentType: mimeType != null ? MediaType.parse(mimeType) : null,
-      ));
+    try {
+      var request = http.MultipartRequest('POST', Uri.parse(apiUrl))
+        ..headers['Authorization'] = 'Bearer $token'
+        ..fields.addAll({
+          'title': writeSomethingController.text,
+          'content': contentController.text,
+          'caption': captionsController.text,
+          'is_public': 'true',
+          'is_featured': 'false',
+          'user_id': userId,
+        });
 
-    final response = await http.Response.fromStream(await request.send());
+      if (isVideoSelected && tagsController.text.isNotEmpty) {
+        request.fields['tags'] = tagsController.text;
+      }
 
-    if (response.statusCode == 200 || response.statusCode == 201) {
-     
-      Get.snackbar('Success', 'Post uploaded successfully!',
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'file',
+          file.path,
+          contentType: mimeType != null ? MediaType.parse(mimeType) : null,
+        ),
+      );
+
+      final response = await http.Response.fromStream(await request.send());
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        Get.snackbar(
+          'Success',
+          'Post uploaded successfully!',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green,
-          colorText: Colors.white);
-      clearAllImages();
-      writeSomethingController.clear();
-      contentController.clear();
-      captionsController.clear();
-      tagsController.clear();
+          colorText: Colors.white,
+        );
+        clearAllFields();
         Get.offAllNamed(AppRoute.bottomNavBar);
-    } else {
-      Get.snackbar('Failed', 'Post failed: ${response.body}',
+      } else {
+        Get.snackbar(
+          'Failed',
+          'Post failed: ${response.body}',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.red,
-          colorText: Colors.white);
-    }
-  } catch (e) {
-    Get.snackbar('Error', 'Failed to upload post: $e',
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to upload post: $e',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
-        colorText: Colors.white);
-  } finally {
-    isPosting.value = false;
-    if (Get.isSnackbarOpen) Get.back();
+        colorText: Colors.white,
+      );
+    } finally {
+      isPosting.value = false;
+      if (Get.isSnackbarOpen) Get.back();
+    }
   }
-}
 
-
-
-
-
-
-String? _getMimeType(String path) {
-  final extension = path.split('.').last.toLowerCase();
-  return {
-    'jpg': 'image/jpeg',
-    'jpeg': 'image/jpeg',
-    'png': 'image/png',
-    'mp4': 'video/mp4',
-  }[extension];
-}
+  String? _getMimeType(String path) {
+    final extension = path.split('.').last.toLowerCase();
+    return {
+      'jpg': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'png': 'image/png',
+      'mp4': 'video/mp4',
+      'mov': 'video/quicktime',
+      'avi': 'video/x-msvideo',
+      'wmv': 'video/x-ms-wmv',
+      'm4v': 'video/x-m4v',
+      '3gp': 'video/3gpp',
+    }[extension];
+  }
 
   @override
   void onClose() {

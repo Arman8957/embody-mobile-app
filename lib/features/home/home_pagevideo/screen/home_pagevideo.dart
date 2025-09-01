@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:video_player/video_player.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'commentvideosheet.dart';
 import 'homevideo_plus.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:michaelcurranmc/core/services/storage_service.dart';
+
+const String baseurl = 'https://embody-michaelcurranmc.onrender.com';
 
 class HomePageVideo extends StatefulWidget {
   const HomePageVideo({super.key});
@@ -12,69 +17,94 @@ class HomePageVideo extends StatefulWidget {
 }
 
 class _HomePageVideoState extends State<HomePageVideo> {
-  final List<Map<String, dynamic>> videoData = [
-    {
-      'video_id': 'gNrhEse-yrg',
-      'avatar': 'assets/images/avatarimage.png',
-      'likes': '1.3M',
-      'comments': '10.7M',
-      'shares': '30.9K',
-      'username': 'JaneFisher',
-      'caption': 'Locked in a house together ....',
-      'tags': '#time #fyp #quarantine',
-    },
-    {
-      'video_id': 'us8a-veW-Lk',
-      'avatar': 'assets/images/avatarimage.png',
-      'likes': '530K',
-      'comments': '2.3M',
-      'shares': '12.5K',
-      'username': 'JohnDoe',
-      'caption': 'The grind never stops 💪',
-      'tags': '#motivation #workout #life',
-    },
-  ];
+  List<Map<String, dynamic>> videoData = [];
+  late PageController _pageController;
+  late List<VideoPlayerController> _videoControllers;
+  int _currentPageIndex = 0;
+  late Future<List<dynamic>> _postsFuture;
+  late Future<void> _initializeVideos;
 
   final Set<int> likedIndexes = {};
-  late PageController _pageController;
-  late List<YoutubePlayerController> _videoControllers;
-  int _currentPageIndex = 0;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
-    _videoControllers = videoData.map((data) {
-      return YoutubePlayerController(
-        initialVideoId: data['video_id'],
-        flags: const YoutubePlayerFlags(
-          mute: false,
-          autoPlay: false,
-          disableDragSeek: false,
-          loop: true,
-          isLive: false,
-          forceHD: false,
-        ),
-      );
-    }).toList();
+    _postsFuture = _fetchPosts();
+    _initializeVideos = _postsFuture
+        .then((posts) {
+          final videoPosts = posts
+              .where(
+                (p) =>
+                    p['video_url'] != null &&
+                    p['video_url'].toString().isNotEmpty,
+              )
+              .toList();
+          videoData = videoPosts.map((post) {
+            return {
+              'video_url': post['video_url'],
+              'avatar': 'assets/images/avatarimage.png',
+              'likes': _formatNumber(post['like_count'] ?? 0),
+              'comments': _formatNumber(post['comment_count'] ?? 0),
+              'shares': '0',
+              'username': post['user']['name'] ?? 'Unknown',
+              'caption': post['caption'] ?? post['content'] ?? '',
+              'tags': post['tags'] ?? '',
+              'is_video': true,
+            };
+          }).toList();
 
-    // Play the first video on initial load
-    if (_videoControllers.isNotEmpty) {
-      _videoControllers[0].play();
-    }
+          _videoControllers = videoData.map((data) {
+            return VideoPlayerController.networkUrl(
+              Uri.parse(data['video_url'] as String),
+            )..setLooping(true);
+          }).toList();
+
+          return Future.wait(
+            _videoControllers.map((ctrl) => ctrl.initialize()),
+          );
+        })
+        .then((_) {
+          if (_videoControllers.isNotEmpty) {
+            _videoControllers[0].play();
+          }
+        });
 
     _pageController.addListener(() {
       int nextPageIndex = _pageController.page!.round();
       if (nextPageIndex != _currentPageIndex) {
-        // Pause the video on the old page
         _videoControllers[_currentPageIndex].pause();
-        // Play the video on the new page
         _videoControllers[nextPageIndex].play();
         setState(() {
           _currentPageIndex = nextPageIndex;
         });
       }
     });
+  }
+
+  String _formatNumber(int num) {
+    if (num >= 1000000) return '${(num / 1000000).toStringAsFixed(1)}M';
+    if (num >= 1000) return '${(num / 1000).toStringAsFixed(1)}K';
+    return num.toString();
+  }
+
+  Future<List<dynamic>> _fetchPosts() async {
+    final token = await StorageService.token;
+    if (token == null) {
+      throw Exception('No authentication token found');
+    }
+
+    final response = await http.get(
+      Uri.parse('$baseurl/posts?take=5'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body);
+      return json['posts'] as List<dynamic>;
+    } else {
+      throw Exception('Failed to load posts: ${response.statusCode}');
+    }
   }
 
   @override
@@ -90,310 +120,319 @@ class _HomePageVideoState extends State<HomePageVideo> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: PageView.builder(
-        controller: _pageController,
-        scrollDirection: Axis.vertical,
-        itemCount: videoData.length,
-        itemBuilder: (context, index) {
-          final data = videoData[index];
-          final isLiked = likedIndexes.contains(index);
-
-          return Stack(
-            children: [
-              // Background Video Player
-              // Use SizedBox.expand to make the video fill the entire screen
-              SizedBox.expand(
-                child: YoutubePlayer(
-                  controller: _videoControllers[index],
-                  showVideoProgressIndicator: false,
-                  thumbnail: Container(color: Colors.black),
-                  onReady: () {
-                    // This is a good place for any post-initialization logic
-                  },
-                ),
+      body: FutureBuilder<void>(
+        future: _initializeVideos,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(
+              child: Text(
+                'Error: ${snapshot.error}',
+                style: const TextStyle(color: Colors.white),
               ),
+            );
+          } else {
+            return PageView.builder(
+              controller: _pageController,
+              scrollDirection: Axis.vertical,
+              itemCount: videoData.length,
+              itemBuilder: (context, index) {
+                final data = videoData[index];
+                final isLiked = likedIndexes.contains(index);
+                final isVideoPost = data['is_video'] ?? false;
 
-              // Top Tabs
-              const Positioned(
-                top: 20,
-                left: 16,
-                child: Row(
+                return Stack(
                   children: [
-                    Text(
-                      'Following',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        color: Colors.white70,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    SizedBox.expand(
+                      child: VideoPlayer(_videoControllers[index]),
                     ),
-                    SizedBox(width: 8),
-                    Text(
-                      '|',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        color: Colors.white38,
-                        fontSize: 16,
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Text(
-                      'For You',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Right side icons
-              Positioned(
-                right: 16,
-                bottom: 120,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircleAvatar(
-                      backgroundImage: AssetImage(data['avatar']),
-                      radius: 26,
-                    ),
-                    const SizedBox(height: 24),
-                    Column(
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              if (isLiked) {
-                                likedIndexes.remove(index);
-                              } else {
-                                likedIndexes.add(index);
-                              }
-                            });
-                          },
-                          child: Image.asset(
-                            isLiked
-                                ? IconPath.videoafterlike
-                                : 'assets/icons/likevideo.png',
-                            width: 32,
-                            height: 32,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          data['likes'],
-                          style: const TextStyle(
-                            fontFamily: 'Manrope',
-                            color: Colors.white,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    GestureDetector(
-                      onTap: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (context) => const CommentVideoBottomSheet(),
-                        );
-                      },
-                      child: Column(
+                    const Positioned(
+                      top: 20,
+                      left: 16,
+                      child: Row(
                         children: [
-                          Image.asset(
-                            'assets/icons/commentvideo.png',
-                            width: 32,
-                            height: 32,
-                          ),
-                          const SizedBox(height: 6),
                           Text(
-                            data['comments'],
-                            style: const TextStyle(
+                            'Following',
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              color: Colors.white70,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            '|',
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              color: Colors.white38,
+                              fontSize: 16,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'For You',
+                            style: TextStyle(
                               fontFamily: 'Manrope',
                               color: Colors.white,
-                              fontSize: 12,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
                     ),
-
-                    const SizedBox(height: 20),
-                    Column(
-                      children: [
-                        Image.asset(
-                          'assets/icons/sharevideo.png',
-                          width: 32,
-                          height: 32,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          data['shares'],
-                          style: const TextStyle(
-                            fontFamily: 'Manrope',
-                            color: Colors.white,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              // Bottom Video Info
-              Positioned(
-                left: 16,
-                bottom: 36,
-                right: 90,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 259,
-                      height: 60,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    Positioned(
+                      right: 16,
+                      bottom: 120,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
+                          CircleAvatar(
+                            backgroundImage: AssetImage(data['avatar']),
+                            radius: 26,
+                          ),
+                          const SizedBox(height: 24),
                           Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
-                              Text(
-                                'Morning Workout',
-                                style: TextStyle(
-                                  fontFamily: 'Manrope',
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14,
-                                  color: Colors.black,
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    if (isLiked) {
+                                      likedIndexes.remove(index);
+                                    } else {
+                                      likedIndexes.add(index);
+                                    }
+                                  });
+                                },
+                                child: Image.asset(
+                                  isLiked
+                                      ? IconPath.videoafterlike
+                                      : 'assets/icons/likevideo.png',
+                                  width: 32,
+                                  height: 32,
                                 ),
                               ),
-                              SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  Text(
-                                    'Time ',
-                                    style: TextStyle(
-                                      fontFamily: 'Manrope',
-                                      fontSize: 12,
-                                      color: Colors.black54,
-                                    ),
-                                  ),
-                                  Text(
-                                    '60 mins',
-                                    style: TextStyle(
-                                      fontFamily: 'Manrope',
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'Volume ',
-                                    style: TextStyle(
-                                      fontFamily: 'Manrope',
-                                      fontSize: 12,
-                                      color: Colors.black54,
-                                    ),
-                                  ),
-                                  Text(
-                                    '2.78 KG',
-                                    style: TextStyle(
-                                      fontFamily: 'Manrope',
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ],
+                              const SizedBox(height: 6),
+                              Text(
+                                data['likes'],
+                                style: const TextStyle(
+                                  fontFamily: 'Manrope',
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                ),
                               ),
                             ],
                           ),
-                          Align(
-                            alignment: AlignmentDirectional.topCenter,
-                            child: GestureDetector(
-                              onTap: () {
-                                showModalBottomSheet(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(24),
-                                    ),
+                          const SizedBox(height: 20),
+                          GestureDetector(
+                            onTap: () {
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (context) =>
+                                    const CommentVideoBottomSheet(),
+                              );
+                            },
+                            child: Column(
+                              children: [
+                                Image.asset(
+                                  'assets/icons/commentvideo.png',
+                                  width: 32,
+                                  height: 32,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  data['comments'],
+                                  style: const TextStyle(
+                                    fontFamily: 'Manrope',
+                                    color: Colors.white,
+                                    fontSize: 12,
                                   ),
-                                  backgroundColor: Colors.transparent,
-                                  builder: (context) => const HomeVideoPlus(),
-                                );
-                              },
-                              child: const Icon(
-                                Icons.add,
-                                size: 16,
-                                color: Colors.green,
-                              ),
+                                ),
+                              ],
                             ),
+                          ),
+                          const SizedBox(height: 20),
+                          Column(
+                            children: [
+                              Image.asset(
+                                'assets/icons/sharevideo.png',
+                                width: 32,
+                                height: 32,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                data['shares'],
+                                style: const TextStyle(
+                                  fontFamily: 'Manrope',
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-
-                    Row(
-                      children: [
-                        Text(
-                          data['username'],
-                          style: const TextStyle(
-                            fontFamily: 'Manrope',
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                            color: Colors.white,
+                    Positioned(
+                      left: 16,
+                      bottom: 36,
+                      right: 90,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 259,
+                            height: 60,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'Morning Workout',
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'Time ',
+                                          style: TextStyle(
+                                            fontFamily: 'Manrope',
+                                            fontSize: 12,
+                                            color: Colors.black54,
+                                          ),
+                                        ),
+                                        Text(
+                                          '60 mins',
+                                          style: TextStyle(
+                                            fontFamily: 'Manrope',
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 12,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text(
+                                          'Volume ',
+                                          style: TextStyle(
+                                            fontFamily: 'Manrope',
+                                            fontSize: 12,
+                                            color: Colors.black54,
+                                          ),
+                                        ),
+                                        Text(
+                                          '2.78 KG',
+                                          style: TextStyle(
+                                            fontFamily: 'Manrope',
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 12,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                Align(
+                                  alignment: AlignmentDirectional.topCenter,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      showModalBottomSheet(
+                                        context: context,
+                                        isScrollControlled: true,
+                                        shape: const RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.vertical(
+                                            top: Radius.circular(24),
+                                          ),
+                                        ),
+                                        backgroundColor: Colors.transparent,
+                                        builder: (context) =>
+                                            const HomeVideoPlus(),
+                                      );
+                                    },
+                                    child: const Icon(
+                                      Icons.add,
+                                      size: 16,
+                                      color: Colors.green,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.verified,
-                          color: Colors.blueAccent,
-                          size: 16,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      data['caption'],
-                      style: const TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 14,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
-                      data['tags'],
-                      style: const TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 14,
-                        color: Colors.white,
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Text(
+                                data['username'],
+                                style: const TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Icons.verified,
+                                color: Colors.blueAccent,
+                                size: 16,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            data['caption'],
+                            style: const TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 14,
+                              color: Colors.white,
+                            ),
+                          ),
+                          if (isVideoPost &&
+                              data['tags'] != null &&
+                              data['tags'].toString().isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                data['tags'],
+                                style: const TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 14,
+                                  color: Colors.greenAccent,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ],
-                ),
-              ),
-            ],
-          );
+                );
+              },
+            );
+          }
         },
       ),
     );

@@ -1,9 +1,11 @@
+// File: post_share_workout.dart
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/create/controller/post_share_controller.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
+import 'package:video_player/video_player.dart';
 
 class PostShareWorkout extends StatelessWidget {
   const PostShareWorkout({super.key});
@@ -149,26 +151,45 @@ class PostShareWorkout extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        TextFormField(
-                          controller: controller.tagsController,
-                          decoration: InputDecoration(
-                            hintText: 'Tags for videos',
-                            filled: true,
-                            fillColor: const Color(0xFFF5F5F5),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide.none,
-                            ),
-                            contentPadding: const EdgeInsets.all(16),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
+                        Obx(() {
+                          bool showTagsField = controller.isVideoSelected;
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            height: showTagsField ? 70 : 0,
+                            child: showTagsField
+                                ? Column(
+                                    children: [
+                                      // TextFormField(
+                                      //   controller: controller.tagsController,
+                                      //   decoration: InputDecoration(
+                                      //     hintText: 'Tags for videos',
+                                      //     filled: true,
+                                      //     fillColor: const Color(0xFFF5F5F5),
+                                      //     border: OutlineInputBorder(
+                                      //       borderRadius: BorderRadius.circular(
+                                      //         8,
+                                      //       ),
+                                      //       borderSide: BorderSide.none,
+                                      //     ),
+                                      //     contentPadding: const EdgeInsets.all(
+                                      //       16,
+                                      //     ),
+                                      //   ),
+                                      // ),
+                                      const SizedBox(height: 20),
+                                    ],
+                                  )
+                                : const SizedBox.shrink(),
+                          );
+                        }),
                         Row(
                           children: [
                             Expanded(
                               child: Obx(() {
                                 if (controller.pickedImageFromGallery.value !=
                                     null) {
+                                  // This getter already checks if it's a video
+                                  bool isVideo = controller.isVideoSelected;
                                   return GestureDetector(
                                     onTap: controller.clearGalleryImage,
                                     child: Container(
@@ -178,15 +199,24 @@ class PostShareWorkout extends StatelessWidget {
                                       ),
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(8),
-                                        child: Image.file(
-                                          File(
-                                            controller
-                                                .pickedImageFromGallery
-                                                .value!
-                                                .path,
-                                          ),
-                                          fit: BoxFit.cover,
-                                        ),
+                                        child: isVideo
+                                            ? VideoPlayerThumbnail(
+                                                videoFile: File(
+                                                  controller
+                                                      .pickedImageFromGallery
+                                                      .value!
+                                                      .path,
+                                                ),
+                                              )
+                                            : Image.file(
+                                                File(
+                                                  controller
+                                                      .pickedImageFromGallery
+                                                      .value!
+                                                      .path,
+                                                ),
+                                                fit: BoxFit.cover,
+                                              ),
                                       ),
                                     ),
                                   );
@@ -232,6 +262,8 @@ class PostShareWorkout extends StatelessWidget {
                               child: Obx(() {
                                 if (controller.pickedImageFromCamera.value !=
                                     null) {
+                                  // Check if the selected file from camera is a video
+                                  bool isVideo = controller.isVideoSelected;
                                   return GestureDetector(
                                     onTap: controller.clearCameraImage,
                                     child: Container(
@@ -241,15 +273,24 @@ class PostShareWorkout extends StatelessWidget {
                                       ),
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(8),
-                                        child: Image.file(
-                                          File(
-                                            controller
-                                                .pickedImageFromCamera
-                                                .value!
-                                                .path,
-                                          ),
-                                          fit: BoxFit.cover,
-                                        ),
+                                        child: isVideo
+                                            ? VideoPlayerThumbnail(
+                                                videoFile: File(
+                                                  controller
+                                                      .pickedImageFromCamera
+                                                      .value!
+                                                      .path,
+                                                ),
+                                              )
+                                            : Image.file(
+                                                File(
+                                                  controller
+                                                      .pickedImageFromCamera
+                                                      .value!
+                                                      .path,
+                                                ),
+                                                fit: BoxFit.cover,
+                                              ),
                                       ),
                                     ),
                                   );
@@ -347,5 +388,55 @@ class PostShareWorkout extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class VideoPlayerThumbnail extends StatefulWidget {
+  final File videoFile;
+
+  const VideoPlayerThumbnail({super.key, required this.videoFile});
+
+  @override
+  _VideoPlayerThumbnailState createState() => _VideoPlayerThumbnailState();
+}
+
+class _VideoPlayerThumbnailState extends State<VideoPlayerThumbnail> {
+  late VideoPlayerController _controller;
+  bool _isInitialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.file(widget.videoFile)
+      ..initialize()
+          .then((_) {
+            setState(() {
+              _isInitialized = true;
+            });
+          })
+          .catchError((error) {
+            debugPrint('Error initializing video controller: $error');
+          });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isInitialized) {
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          VideoPlayer(_controller),
+          const Icon(Icons.play_circle_fill, color: Colors.white, size: 40),
+        ],
+      );
+    } else {
+      return const Center(child: CircularProgressIndicator());
+    }
   }
 }

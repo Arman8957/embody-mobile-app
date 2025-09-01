@@ -1,7 +1,5 @@
-// lib/features/home/home_workouts/screen/home_page.dart
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import 'package:michaelcurranmc/features/home/home_workdetails/screen/home_workdetails.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/widget/suggested_user_card.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/widget/workout_step.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/widget/info_card.dart';
@@ -43,7 +41,7 @@ class _HomePageState extends State<HomePage> {
     }
 
     final response = await http.get(
-      Uri.parse('$baseurl/posts?take=20'),
+      Uri.parse('$baseurl/posts?take=5'),
       headers: {'Authorization': 'Bearer $token'},
     );
 
@@ -100,10 +98,18 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  // Helper method to check if post contains video
+  bool _isVideoPost(Map<String, dynamic> post) {
+    return post['video_url'] != null && post['video_url'].toString().isNotEmpty;
+  }
+
   Widget _buildPostWidget(Map<String, dynamic> post) {
+    bool isVideoPost = _isVideoPost(post);
+
     debugPrint(
-      'Post Data: title=${post['title']}, content=${post['content']}, caption=${post['caption']}',
+      'Post Data: title=${post['title']}, content=${post['content']}, caption=${post['caption']}, tags=${post['tags']}, isVideo=$isVideoPost',
     );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -142,7 +148,9 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         const SizedBox(height: 10),
-        if (post['image_url'] != null)
+
+        // Show image for photo posts (non-video posts)
+        if (post['image_url'] != null && !isVideoPost)
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.network(
@@ -154,8 +162,8 @@ class _HomePageState extends State<HomePage> {
                   const Text('Failed to load image'),
             ),
           ),
-        if (post['video_url'] != null)
-          const Text('Video content available (implement video player here)'),
+
+        // Show caption for all posts
         if (post['caption'] != null && post['caption'].toString().isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -168,6 +176,7 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+
         const SizedBox(height: 20),
         Padding(
           padding: const EdgeInsets.only(left: 10.0, right: 8.0),
@@ -189,7 +198,7 @@ class _HomePageState extends State<HomePage> {
                       builder: (_) => CommentPage(postId: post['id']),
                     ),
                   );
-                  _onRefresh(); // Refresh to update comment count
+                  _onRefresh();
                 },
               ),
               const SizedBox(width: 40),
@@ -313,31 +322,6 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ],
                     ),
-                    if (_currentPage == 0)
-                      // Positioned(
-                      //   bottom: 32,
-                      //   left: 0,
-                      //   right: 0,
-                      //   child: Center(
-                      //     child: GestureDetector(
-                      //       onTap: () {
-                      //         Navigator.push(
-                      //           context,
-                      //           MaterialPageRoute(
-                      //             builder: (_) => const HomeWorkoutDetails(),
-                      //           ),
-                      //         );
-                      //       },
-                      //       child: Text(
-                      //         'See 2 more exercises',
-                      //         style: TextStyle(
-                      //           color: Colors.grey.shade600,
-                      //           fontWeight: FontWeight.w500,
-                      //         ),
-                      //       ),
-                      //     ),
-                      //   ),
-                      // ),
                     Positioned(
                       bottom: 8,
                       left: 0,
@@ -432,13 +416,16 @@ class _HomePageState extends State<HomePage> {
                   } else if (snapshot.hasError) {
                     return Text('Error: ${snapshot.error}');
                   } else if (snapshot.hasData && snapshot.data!.isNotEmpty) {
-                    final posts = snapshot.data!;
+                    final allPosts = snapshot.data!;
+                    final photoPosts = allPosts
+                        .where((p) => !_isVideoPost(p))
+                        .toList();
                     return ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: posts.length,
+                      itemCount: photoPosts.length,
                       itemBuilder: (context, index) {
-                        final post = posts[index];
+                        final post = photoPosts[index];
                         return _buildPostWidget(post);
                       },
                     );
