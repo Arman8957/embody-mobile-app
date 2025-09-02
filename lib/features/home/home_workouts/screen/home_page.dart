@@ -11,6 +11,7 @@ import 'package:get/get.dart';
 import '../../../../core/utils/constants/icon_path.dart';
 import '../../home_workdetails/widget/social_icon.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/screen/comment.dart';
+import 'package:shimmer/shimmer.dart'; // ✅ Added for shimmer
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -22,47 +23,87 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-  late Future<List<dynamic>> _postsFuture;
+  final ScrollController _scrollController = ScrollController();
+  List<dynamic> _allPosts = [];
+  int _page = 1;
+  bool _isLoadingMore = false;
+  bool _hasMorePosts = true;
 
   @override
   void initState() {
     super.initState();
-    _postsFuture = _fetchPosts();
-    // Check for refresh argument from navigation
+    _scrollController.addListener(_onScroll);
+    _fetchPosts();
     if (Get.arguments != null && Get.arguments['refresh'] == true) {
       _onRefresh();
     }
   }
 
-  Future<List<dynamic>> _fetchPosts() async {
+  Future<void> _fetchPosts() async {
+    if (_isLoadingMore) return;
+
+    setState(() {
+      _isLoadingMore = true;
+    });
+
     final token = await StorageService.token;
     if (token == null) {
+      setState(() {
+        _isLoadingMore = false;
+      });
       throw Exception('No authentication token found');
     }
 
     final response = await http.get(
-      Uri.parse('$baseurl/posts?take=5'),
+      Uri.parse('$baseurl/posts?take=10&page=$_page'),
       headers: {'Authorization': 'Bearer $token'},
     );
 
     if (response.statusCode == 200) {
       final json = jsonDecode(response.body);
-      debugPrint('API Response: ${response.body}');
-      return json['posts'] as List<dynamic>;
+      final newPosts = json['posts'] as List<dynamic>;
+
+      if (newPosts.isEmpty) {
+        setState(() {
+          _hasMorePosts = false;
+        });
+      } else {
+        setState(() {
+          _allPosts.addAll(newPosts);
+          _page++;
+        });
+      }
     } else {
       throw Exception('Failed to load posts: ${response.statusCode}');
+    }
+
+    setState(() {
+      _isLoadingMore = false;
+    });
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels ==
+            _scrollController.position.maxScrollExtent &&
+        !_isLoadingMore &&
+        _hasMorePosts) {
+      _fetchPosts();
     }
   }
 
   Future<void> _onRefresh() async {
     setState(() {
-      _postsFuture = _fetchPosts();
+      _allPosts.clear();
+      _page = 1;
+      _hasMorePosts = true;
     });
+    await _fetchPosts();
   }
 
   @override
   void dispose() {
     _pageController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -98,17 +139,10 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // Helper method to check if post contains video
-  bool _isVideoPost(Map<String, dynamic> post) {
-    return post['video_url'] != null && post['video_url'].toString().isNotEmpty;
-  }
-
   Widget _buildPostWidget(Map<String, dynamic> post) {
-    bool isVideoPost = _isVideoPost(post);
-
-    debugPrint(
-      'Post Data: title=${post['title']}, content=${post['content']}, caption=${post['caption']}, tags=${post['tags']}, isVideo=$isVideoPost',
-    );
+    if (post['image_url'] == null || post['image_url'].toString().isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,35 +182,17 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         const SizedBox(height: 10),
-
-        // Show image for photo posts (non-video posts)
-        if (post['image_url'] != null && !isVideoPost)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.network(
-              post['image_url'],
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: 200,
-              errorBuilder: (context, error, stackTrace) =>
-                  const Text('Failed to load image'),
-            ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.network(
+            post['image_url'],
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: 200,
+            errorBuilder: (context, error, stackTrace) =>
+                const Text('Failed to load image'),
           ),
-
-        // Show caption for all posts
-        if (post['caption'] != null && post['caption'].toString().isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Text(
-              post['caption'],
-              style: const TextStyle(
-                color: Colors.blue,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-
+        ),
         const SizedBox(height: 20),
         Padding(
           padding: const EdgeInsets.only(left: 10.0, right: 8.0),
@@ -220,6 +236,7 @@ class _HomePageState extends State<HomePage> {
         onRefresh: _onRefresh,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(10),
+          controller: _scrollController,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -361,7 +378,7 @@ class _HomePageState extends State<HomePage> {
                             ),
                           ),
                         );
-                        _onRefresh(); // Refresh to update comment count
+                        _onRefresh();
                       },
                     ),
                     const SizedBox(width: 40),
@@ -408,32 +425,52 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(height: 20),
-              FutureBuilder<List<dynamic>>(
-                future: _postsFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  } else if (snapshot.hasError) {
-                    return Text('Error: ${snapshot.error}');
-                  } else if (snapshot.hasData && snapshot.data!.isNotEmpty) {
-                    final allPosts = snapshot.data!;
-                    final photoPosts = allPosts
-                        .where((p) => !_isVideoPost(p))
-                        .toList();
-                    return ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: photoPosts.length,
-                      itemBuilder: (context, index) {
-                        final post = photoPosts[index];
-                        return _buildPostWidget(post);
-                      },
-                    );
-                  } else {
-                    return const Text('No posts available');
-                  }
-                },
-              ),
+              // ✅ Shimmer instead of CircularProgressIndicator
+              if (_allPosts.isEmpty && _isLoadingMore)
+                Center(
+                  child: Shimmer.fromColors(
+                    baseColor: Colors.grey[800]!,
+                    highlightColor: Colors.grey[500]!,
+                    child: const Text(
+                      "⚠️ Check your internet connection or Login again",
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              else
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _allPosts.length + (_isLoadingMore ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index == _allPosts.length) {
+                      return Center(
+                        child: Shimmer.fromColors(
+                          baseColor: Colors.grey[800]!,
+                          highlightColor: Colors.grey[500]!,
+                          child: const Text(
+                            "⚠️ Check your internet connection or Login Again..!!",
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      );
+                    }
+                    final post = _allPosts[index];
+                    return _buildPostWidget(post);
+                  },
+                ),
             ],
           ),
         ),

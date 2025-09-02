@@ -6,7 +6,7 @@ class HomePageVideo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Sample mock data
+
     final List<Map<String, dynamic>> videoData = [
       {
         'image': 'assets/images/image1.png',
@@ -28,7 +28,7 @@ class HomePageVideo extends StatelessWidget {
         'caption': 'The grind never stops 💪',
         'tags': '#motivation #workout #life',
       },
-      // Add more items as needed
+
     ];
 
     return Scaffold(

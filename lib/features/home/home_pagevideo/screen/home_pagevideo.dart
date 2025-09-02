@@ -6,6 +6,7 @@ import 'homevideo_plus.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
+import 'package:shimmer/shimmer.dart';
 
 const String baseurl = 'https://embody-michaelcurranmc.onrender.com';
 
@@ -21,7 +22,6 @@ class _HomePageVideoState extends State<HomePageVideo> {
   late PageController _pageController;
   late List<VideoPlayerController> _videoControllers;
   int _currentPageIndex = 0;
-  late Future<List<dynamic>> _postsFuture;
   late Future<void> _initializeVideos;
 
   final Set<int> likedIndexes = {};
@@ -30,56 +30,53 @@ class _HomePageVideoState extends State<HomePageVideo> {
   void initState() {
     super.initState();
     _pageController = PageController();
-    _postsFuture = _fetchPosts();
-    _initializeVideos = _postsFuture
-        .then((posts) {
-          final videoPosts = posts
-              .where(
-                (p) =>
-                    p['video_url'] != null &&
-                    p['video_url'].toString().isNotEmpty,
-              )
-              .toList();
-          videoData = videoPosts.map((post) {
-            return {
-              'video_url': post['video_url'],
-              'avatar': 'assets/images/avatarimage.png',
-              'likes': _formatNumber(post['like_count'] ?? 0),
-              'comments': _formatNumber(post['comment_count'] ?? 0),
-              'shares': '0',
-              'username': post['user']['name'] ?? 'Unknown',
-              'caption': post['caption'] ?? post['content'] ?? '',
-              'tags': post['tags'] ?? '',
-              'is_video': true,
-            };
-          }).toList();
+    _initializeVideos = _loadVideos();
+    _pageController.addListener(_pageScrollListener);
+  }
 
-          _videoControllers = videoData.map((data) {
-            return VideoPlayerController.networkUrl(
-              Uri.parse(data['video_url'] as String),
-            )..setLooping(true);
-          }).toList();
+  Future<void> _loadVideos() async {
+    final posts = await _fetchPosts();
+    final videoPosts = posts
+        .where(
+          (p) => p['video_url'] != null && p['video_url'].toString().isNotEmpty,
+        )
+        .toList();
 
-          return Future.wait(
-            _videoControllers.map((ctrl) => ctrl.initialize()),
-          );
-        })
-        .then((_) {
-          if (_videoControllers.isNotEmpty) {
-            _videoControllers[0].play();
-          }
-        });
+    videoData = videoPosts.map((post) {
+      return {
+        'video_url': post['video_url'],
+        'avatar': 'assets/images/avatarimage.png',
+        'likes': _formatNumber(post['like_count'] ?? 0),
+        'comments': _formatNumber(post['comment_count'] ?? 0),
+        'shares': '0',
+        'username': post['user']['name'] ?? 'Unknown',
+        'caption': post['caption'] ?? post['content'] ?? '',
+        'tags': post['tags'] ?? '',
+        'is_video': true,
+      };
+    }).toList();
 
-    _pageController.addListener(() {
-      int nextPageIndex = _pageController.page!.round();
-      if (nextPageIndex != _currentPageIndex) {
-        _videoControllers[_currentPageIndex].pause();
-        _videoControllers[nextPageIndex].play();
-        setState(() {
-          _currentPageIndex = nextPageIndex;
-        });
-      }
-    });
+    _videoControllers = videoData.map((data) {
+      return VideoPlayerController.networkUrl(
+        Uri.parse(data['video_url'] as String),
+      )..setLooping(true);
+    }).toList();
+
+    await Future.wait(_videoControllers.map((ctrl) => ctrl.initialize()));
+    if (_videoControllers.isNotEmpty) {
+      _videoControllers[0].play();
+    }
+  }
+
+  void _pageScrollListener() {
+    int nextPageIndex = _pageController.page!.round();
+    if (nextPageIndex != _currentPageIndex) {
+      _videoControllers[_currentPageIndex].pause();
+      _videoControllers[nextPageIndex].play();
+      setState(() {
+        _currentPageIndex = nextPageIndex;
+      });
+    }
   }
 
   String _formatNumber(int num) {
@@ -124,12 +121,45 @@ class _HomePageVideoState extends State<HomePageVideo> {
         future: _initializeVideos,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(color: Colors.green),
+            );
           } else if (snapshot.hasError) {
             return Center(
-              child: Text(
-                'Error: ${snapshot.error}',
-                style: const TextStyle(color: Colors.white),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Shimmer.fromColors(
+                    baseColor: Colors.grey[800]!,
+                    highlightColor: Colors.grey[500]!,
+                    child: const Text(
+                      "⚠️ Check your internet connection or Login again..!!",
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _initializeVideos = _loadVideos();
+                      });
+                    },
+                    icon: const Icon(Icons.refresh),
+                    label: const Text("Retry"),
+                  ),
+                ],
               ),
             );
           } else {
@@ -147,6 +177,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                     SizedBox.expand(
                       child: VideoPlayer(_videoControllers[index]),
                     ),
+                    // ===== TOP BAR =====
                     const Positioned(
                       top: 20,
                       left: 16,
@@ -183,6 +214,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                         ],
                       ),
                     ),
+                    // ===== ACTION BUTTONS (RIGHT SIDE) =====
                     Positioned(
                       right: 16,
                       bottom: 120,
@@ -277,6 +309,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                         ],
                       ),
                     ),
+                    // ===== BOTTOM INFO =====
                     Positioned(
                       left: 16,
                       bottom: 36,
