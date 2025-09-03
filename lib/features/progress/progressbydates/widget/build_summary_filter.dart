@@ -8,14 +8,14 @@ class BuildSummaryFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     switch (filter) {
-      case "1M":
-        return const Text("Showing summary for the past 1 Month");
-      case "3M":
-        return const Text("Showing summary for the past 3 Months");
+      case "2W":
+        return const Text("Showing summary for the past 2 Weeks");
+      case "4W":
+        return const Text("Showing summary for the past 4 Weeks");
+      case "6M":
+        return const Text("Showing summary for the past 6 Months");
       case "1Y":
         return const Text("Showing summary for the past 1 Year");
-      case "All":
-        return const Text("Showing summary for All Time");
       default:
         return const SizedBox.shrink();
     }
