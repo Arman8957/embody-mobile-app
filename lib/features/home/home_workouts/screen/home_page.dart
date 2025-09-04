@@ -43,18 +43,23 @@ class _HomePageState extends State<HomePage> {
   Future<void> _fetchPosts() async {
     if (_isLoadingMore) return;
 
-    setState(() {
-      _isLoadingMore = true;
-      _errorMessage = null;
-    });
+    if (mounted) {
+      setState(() {
+        _isLoadingMore = true;
+        _errorMessage = null;
+      });
+    }
 
     try {
       final token = await StorageService.token;
       if (token == null) {
-        setState(() {
-          _isLoadingMore = false;
-          _errorMessage = "No authentication token found. Please log in again.";
-        });
+        if (mounted) {
+          setState(() {
+            _isLoadingMore = false;
+            _errorMessage =
+                "No authentication token found. Please log in again.";
+          });
+        }
         return;
       }
 
@@ -67,40 +72,55 @@ class _HomePageState extends State<HomePage> {
         final json = jsonDecode(response.body);
         final newPosts = json['posts'] as List<dynamic>;
 
-        if (newPosts.isEmpty) {
-          setState(() {
-            _hasMorePosts = false;
-          });
-        } else {
-          setState(() {
-            _allPosts.addAll(newPosts);
-            _page++;
-          });
+        if (mounted) {
+          if (newPosts.isEmpty) {
+            setState(() {
+              _hasMorePosts = false;
+            });
+          } else {
+            setState(() {
+              _allPosts.addAll(newPosts);
+              _page++;
+            });
+          }
         }
       } else if (response.statusCode == 401) {
-        // token expired or invalid
+        // Token expired or invalid
         await StorageService.logoutUser();
-        setState(() {
-          _errorMessage = "Session expired. Please log in again.";
-        });
-        Future.delayed(Duration(milliseconds: 500), () {
-          Get.offAllNamed('/login'); // ✅ redirect to login screen
+        if (mounted) {
+          setState(() {
+            _errorMessage = "Session expired. Please log in again.";
+          });
+        }
+        // Redirect to login screen after a short delay
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            Get.offAllNamed('/login');
+          }
         });
       } else {
-        setState(() {
-          _errorMessage = "Failed to load posts. Code: ${response.statusCode}";
-        });
+        if (mounted) {
+          setState(() {
+            _errorMessage =
+                "Failed to load posts. Code: ${response.statusCode}";
+          });
+        }
       }
     } catch (e) {
       debugPrint("Error fetching posts: $e");
-      setState(() {
-        _errorMessage = "Something went wrong. Please try again later.";
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage =
+              "Something went wrong. Please check your internet connection.";
+        });
+      }
     }
 
-    setState(() {
-      _isLoadingMore = false;
-    });
+    if (mounted) {
+      setState(() {
+        _isLoadingMore = false;
+      });
+    }
   }
 
   void _onScroll() {
@@ -113,18 +133,21 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _onRefresh() async {
-    setState(() {
-      _allPosts.clear();
-      _page = 1;
-      _hasMorePosts = true;
-      _errorMessage = null;
-    });
+    if (mounted) {
+      setState(() {
+        _allPosts.clear();
+        _page = 1;
+        _hasMorePosts = true;
+        _errorMessage = null;
+      });
+    }
     await _fetchPosts();
   }
 
   @override
   void dispose() {
     _pageController.dispose();
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
   }
@@ -311,9 +334,11 @@ class _HomePageState extends State<HomePage> {
                     PageView(
                       controller: _pageController,
                       onPageChanged: (index) {
-                        setState(() {
-                          _currentPage = index;
-                        });
+                        if (mounted) {
+                          setState(() {
+                            _currentPage = index;
+                          });
+                        }
                       },
                       children: [
                         Align(

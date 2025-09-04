@@ -1,37 +1,61 @@
 // lib/features/home/home_workouts/model/comment.dart
 import 'dart:convert';
 
-// -------------------- Response Wrapper (GET) --------------------
+/// -------------------- JSON Helpers --------------------
 Welcome welcomeFromJson(String str) => Welcome.fromJson(json.decode(str));
 String welcomeToJson(Welcome data) => json.encode(data.toJson());
 
+/// -------------------- Response Wrapper --------------------
 class Welcome {
+  /// For single comment response
+  Comment? comment;
+
+  /// For multiple comments response
   List<Comment> comments;
-  int totalComments;
+
+  int? totalComments;
   int commentCount;
 
   Welcome({
-    required this.comments,
-    required this.totalComments,
+    this.comment,
+    this.comments = const [],
+    this.totalComments,
     required this.commentCount,
   });
 
-  factory Welcome.fromJson(Map<String, dynamic> json) => Welcome(
-    comments: List<Comment>.from(
-      json["comments"].map((x) => Comment.fromJson(x)),
-    ),
-    totalComments: json["totalComments"],
-    commentCount: json["commentCount"],
-  );
+  factory Welcome.fromJson(Map<String, dynamic> json) {
+    if (json.containsKey("comment")) {
+      // Single comment response
+      return Welcome(
+        comment: Comment.fromJson(json["comment"]),
+        commentCount: json["commentCount"],
+      );
+    } else {
+      // Multiple comments response
+      return Welcome(
+        comments: List<Comment>.from(
+          json["comments"].map((x) => Comment.fromJson(x)),
+        ),
+        totalComments: json["totalComments"],
+        commentCount: json["commentCount"],
+      );
+    }
+  }
 
-  Map<String, dynamic> toJson() => {
-    "comments": List<dynamic>.from(comments.map((x) => x.toJson())),
-    "totalComments": totalComments,
-    "commentCount": commentCount,
-  };
+  Map<String, dynamic> toJson() {
+    if (comment != null) {
+      return {"comment": comment!.toJson(), "commentCount": commentCount};
+    } else {
+      return {
+        "comments": comments.map((x) => x.toJson()).toList(),
+        "totalComments": totalComments,
+        "commentCount": commentCount,
+      };
+    }
+  }
 }
 
-// -------------------- Comment Model (used in POST + GET) --------------------
+/// -------------------- Comment Model --------------------
 class Comment {
   String id;
   String content;
@@ -40,7 +64,7 @@ class Comment {
   String? parentId;
   DateTime createdAt;
   DateTime updatedAt;
-  User user;
+  User? user;
   List<Comment> replies;
 
   Comment({
@@ -51,8 +75,8 @@ class Comment {
     this.parentId,
     required this.createdAt,
     required this.updatedAt,
-    required this.user,
-    required this.replies,
+    this.user,
+    this.replies = const [],
   });
 
   factory Comment.fromJson(Map<String, dynamic> json) => Comment(
@@ -63,7 +87,7 @@ class Comment {
     parentId: json["parent_id"],
     createdAt: DateTime.parse(json["created_at"]),
     updatedAt: DateTime.parse(json["updated_at"]),
-    user: User.fromJson(json["user"]),
+    user: json["user"] != null ? User.fromJson(json["user"]) : null,
     replies:
         (json["replies"] as List<dynamic>?)
             ?.map((x) => Comment.fromJson(x))
@@ -79,12 +103,12 @@ class Comment {
     "parent_id": parentId,
     "created_at": createdAt.toIso8601String(),
     "updated_at": updatedAt.toIso8601String(),
-    "user": user.toJson(),
+    if (user != null) "user": user!.toJson(),
     "replies": replies.map((x) => x.toJson()).toList(),
   };
 }
 
-// -------------------- User Model --------------------
+/// -------------------- User Model --------------------
 class User {
   String id;
   String displayName;
