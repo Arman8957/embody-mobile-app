@@ -20,7 +20,7 @@ class HomePageVideo extends StatefulWidget {
 class _HomePageVideoState extends State<HomePageVideo> {
   List<Map<String, dynamic>> videoData = [];
   late PageController _pageController;
-  late List<VideoPlayerController> _videoControllers;
+  List<VideoPlayerController> _videoControllers = []; // ✅ initialized
   int _currentPageIndex = 0;
   late Future<void> _initializeVideos;
 
@@ -56,6 +56,11 @@ class _HomePageVideoState extends State<HomePageVideo> {
       };
     }).toList();
 
+    // Dispose previous controllers safely
+    for (var ctrl in _videoControllers) {
+      ctrl.dispose();
+    }
+
     _videoControllers = videoData.map((data) {
       return VideoPlayerController.networkUrl(
         Uri.parse(data['video_url'] as String),
@@ -69,8 +74,10 @@ class _HomePageVideoState extends State<HomePageVideo> {
   }
 
   void _pageScrollListener() {
+    if (!_pageController.hasClients || _videoControllers.isEmpty) return;
     int nextPageIndex = _pageController.page!.round();
-    if (nextPageIndex != _currentPageIndex) {
+    if (nextPageIndex != _currentPageIndex &&
+        nextPageIndex < _videoControllers.length) {
       _videoControllers[_currentPageIndex].pause();
       _videoControllers[nextPageIndex].play();
       setState(() {
@@ -121,8 +128,27 @@ class _HomePageVideoState extends State<HomePageVideo> {
         future: _initializeVideos,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(color: Colors.green),
+            // ✅ Show shimmer instead of crash
+            return Center(
+              child: Shimmer.fromColors(
+                baseColor: Colors.grey[800]!,
+                highlightColor: Colors.grey[500]!,
+                child: Container(
+                  width: double.infinity,
+                  height: double.infinity,
+                  color: Colors.black,
+                  alignment: Alignment.center,
+                  child: const Text(
+                    "⏳ Loading videos...",
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
             );
           } else if (snapshot.hasError) {
             return Center(
@@ -163,6 +189,15 @@ class _HomePageVideoState extends State<HomePageVideo> {
               ),
             );
           } else {
+            if (videoData.isEmpty || _videoControllers.isEmpty) {
+              return const Center(
+                child: Text(
+                  "No videos available",
+                  style: TextStyle(color: Colors.white),
+                ),
+              );
+            }
+
             return PageView.builder(
               controller: _pageController,
               scrollDirection: Axis.vertical,
@@ -175,8 +210,15 @@ class _HomePageVideoState extends State<HomePageVideo> {
                 return Stack(
                   children: [
                     SizedBox.expand(
-                      child: VideoPlayer(_videoControllers[index]),
+                      child: _videoControllers[index].value.isInitialized
+                          ? VideoPlayer(_videoControllers[index])
+                          : Shimmer.fromColors(
+                              baseColor: Colors.grey[800]!,
+                              highlightColor: Colors.grey[500]!,
+                              child: Container(color: Colors.black),
+                            ),
                     ),
+
                     // ===== TOP BAR =====
                     const Positioned(
                       top: 20,
@@ -214,6 +256,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                         ],
                       ),
                     ),
+
                     // ===== ACTION BUTTONS (RIGHT SIDE) =====
                     Positioned(
                       right: 16,
@@ -309,6 +352,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                         ],
                       ),
                     ),
+
                     // ===== BOTTOM INFO =====
                     Positioned(
                       left: 16,

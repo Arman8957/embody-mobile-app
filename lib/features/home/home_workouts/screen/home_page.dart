@@ -11,7 +11,7 @@ import 'package:get/get.dart';
 import '../../../../core/utils/constants/icon_path.dart';
 import '../../home_workdetails/widget/social_icon.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/screen/comment.dart';
-import 'package:shimmer/shimmer.dart'; // ✅ Added for shimmer
+import 'package:shimmer/shimmer.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -28,6 +28,7 @@ class _HomePageState extends State<HomePage> {
   int _page = 1;
   bool _isLoadingMore = false;
   bool _hasMorePosts = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -44,37 +45,57 @@ class _HomePageState extends State<HomePage> {
 
     setState(() {
       _isLoadingMore = true;
+      _errorMessage = null;
     });
 
-    final token = await StorageService.token;
-    if (token == null) {
-      setState(() {
-        _isLoadingMore = false;
-      });
-      throw Exception('No authentication token found');
-    }
-
-    final response = await http.get(
-      Uri.parse('$baseurl/posts?take=10&page=$_page'),
-      headers: {'Authorization': 'Bearer $token'},
-    );
-
-    if (response.statusCode == 200) {
-      final json = jsonDecode(response.body);
-      final newPosts = json['posts'] as List<dynamic>;
-
-      if (newPosts.isEmpty) {
+    try {
+      final token = await StorageService.token;
+      if (token == null) {
         setState(() {
-          _hasMorePosts = false;
+          _isLoadingMore = false;
+          _errorMessage = "No authentication token found. Please log in again.";
+        });
+        return;
+      }
+
+      final response = await http.get(
+        Uri.parse('$baseurl/posts?take=10&page=$_page'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (response.statusCode == 200) {
+        final json = jsonDecode(response.body);
+        final newPosts = json['posts'] as List<dynamic>;
+
+        if (newPosts.isEmpty) {
+          setState(() {
+            _hasMorePosts = false;
+          });
+        } else {
+          setState(() {
+            _allPosts.addAll(newPosts);
+            _page++;
+          });
+        }
+      } else if (response.statusCode == 401) {
+        // token expired or invalid
+        await StorageService.logoutUser();
+        setState(() {
+          _errorMessage = "Session expired. Please log in again.";
+        });
+        Future.delayed(Duration(milliseconds: 500), () {
+          Get.offAllNamed('/login'); // ✅ redirect to login screen
         });
       } else {
         setState(() {
-          _allPosts.addAll(newPosts);
-          _page++;
+          _errorMessage = "Failed to load posts. Code: ${response.statusCode}";
         });
       }
-    } else {
-      throw Exception('Failed to load posts: ${response.statusCode}');
+    } catch (e) {
+      debugPrint("Error fetching posts: $e");
+      setState(() {
+        _errorMessage = "Something went wrong. Please try again later.";
+      });
     }
 
     setState(() {
@@ -96,6 +117,7 @@ class _HomePageState extends State<HomePage> {
       _allPosts.clear();
       _page = 1;
       _hasMorePosts = true;
+      _errorMessage = null;
     });
     await _fetchPosts();
   }
@@ -122,21 +144,13 @@ class _HomePageState extends State<HomePage> {
     final now = DateTime.now();
     final diff = now.difference(date);
 
-    if (diff.inDays > 1) {
-      return '${diff.inDays} days ago';
-    } else if (diff.inDays == 1) {
-      return 'Yesterday';
-    } else if (diff.inHours > 1) {
-      return '${diff.inHours} hours ago';
-    } else if (diff.inHours == 1) {
-      return '1 hour ago';
-    } else if (diff.inMinutes > 1) {
-      return '${diff.inMinutes} minutes ago';
-    } else if (diff.inMinutes == 1) {
-      return '1 minute ago';
-    } else {
-      return 'Just now';
-    }
+    if (diff.inDays > 1) return '${diff.inDays} days ago';
+    if (diff.inDays == 1) return 'Yesterday';
+    if (diff.inHours > 1) return '${diff.inHours} hours ago';
+    if (diff.inHours == 1) return '1 hour ago';
+    if (diff.inMinutes > 1) return '${diff.inMinutes} minutes ago';
+    if (diff.inMinutes == 1) return '1 minute ago';
+    return 'Just now';
   }
 
   Widget _buildPostWidget(Map<String, dynamic> post) {
@@ -197,7 +211,6 @@ class _HomePageState extends State<HomePage> {
         Padding(
           padding: const EdgeInsets.only(left: 10.0, right: 8.0),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               SocialIcon(
                 iconPath: IconPath.react,
@@ -240,6 +253,7 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // --- Example post (static) ---
               ListTile(
                 leading: const CircleAvatar(
                   radius: 24,
@@ -283,6 +297,7 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
               const SizedBox(height: 20),
+              // --- PageView example ---
               Container(
                 decoration: const BoxDecoration(
                   border: Border(
@@ -362,7 +377,6 @@ class _HomePageState extends State<HomePage> {
               Padding(
                 padding: const EdgeInsets.only(left: 10.0, right: 8.0),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     const SocialIcon(iconPath: IconPath.react, label: '1.3k'),
                     const SizedBox(width: 40),
@@ -387,6 +401,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(height: 16),
+              // Suggested users
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Row(
@@ -425,14 +440,30 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(height: 20),
-              // ✅ Shimmer instead of CircularProgressIndicator
-              if (_allPosts.isEmpty && _isLoadingMore)
+              // --- Posts Section ---
+              if (_errorMessage != null)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Text(
+                      _errorMessage!,
+                      style: const TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.red,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              else if (_allPosts.isEmpty && _isLoadingMore)
                 Center(
                   child: Shimmer.fromColors(
                     baseColor: Colors.grey[800]!,
                     highlightColor: Colors.grey[500]!,
                     child: const Text(
-                      "⚠️ Check your internet connection or Login again",
+                      "Loading posts...",
                       style: TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 16,
@@ -455,7 +486,7 @@ class _HomePageState extends State<HomePage> {
                           baseColor: Colors.grey[800]!,
                           highlightColor: Colors.grey[500]!,
                           child: const Text(
-                            "⚠️ Check your internet connection or Login Again..!!",
+                            "Loading more posts...",
                             style: TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 16,
