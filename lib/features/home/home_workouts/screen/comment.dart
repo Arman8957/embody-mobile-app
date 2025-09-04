@@ -43,21 +43,70 @@ class _CommentPageState extends State<CommentPage> {
       headers: {'Authorization': 'Bearer $token'},
     );
 
+    print('GET comments response: ${response.statusCode} - ${response.body}'); // Debug log
+
     if (response.statusCode == 200) {
       final json = jsonDecode(response.body);
       final commentsData = Welcome.fromJson(json);
-      // Sort root comments by createdAt
-      commentsData.comments.sort((a, b) => a.createdAt.compareTo(b.createdAt));
-      // Sort replies for each comment
-      for (var comment in commentsData.comments) {
-        comment.replies.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      final isNested = commentsData.comments.any((c) => c.replies.isNotEmpty);
+      print('Comments are ${isNested ? "nested" : "flat"}'); // Debug log
+      if (isNested) {
+        // Sort root comments
+        commentsData.comments.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+        // Sort replies recursively
+        void sortReplies(Comment comment) {
+          comment.replies.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+          for (var reply in comment.replies) {
+            sortReplies(reply);
+          }
+        }
+        for (var root in commentsData.comments) {
+          sortReplies(root);
+        }
+        return commentsData.comments;
+      } else {
+        return _buildCommentTree(commentsData.comments);
       }
-      return commentsData.comments;
     } else {
-      throw Exception(
-        'Failed to load comments: ${response.statusCode} - ${response.body}',
-      );
+      throw Exception('Failed to load comments: ${response.statusCode} - ${response.body}');
     }
+  }
+
+  List<Comment> _buildCommentTree(List<Comment> allComments) {
+    final Map<String, Comment> commentMap = {for (var comment in allComments) comment.id: comment};
+    final List<Comment> rootComments = [];
+
+    print('All comments for tree building: ${allComments.map((c) => {"id": c.id, "content": c.content, "parentId": c.parentId}).toList()}'); // Debug log
+
+    for (var comment in allComments) {
+      if (comment.parentId == null) {
+        rootComments.add(comment);
+      } else {
+        final parent = commentMap[comment.parentId];
+        if (parent != null) {
+          parent.replies.add(comment);
+        } else {
+          print('Warning: No parent found for comment ${comment.id} with parentId ${comment.parentId}');
+        }
+      }
+    }
+
+    // Sort replies recursively
+    void sortReplies(Comment comment) {
+      comment.replies.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      for (var reply in comment.replies) {
+        sortReplies(reply);
+      }
+    }
+
+    rootComments.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    for (var root in rootComments) {
+      sortReplies(root);
+    }
+
+    print('Built comment tree: ${rootComments.map((c) => {"id": c.id, "content": c.content, "replies": c.replies.map((r) => {"id": r.id, "content": r.content}).toList()}).toList()}'); // Debug log
+
+    return rootComments;
   }
 
   Future<void> _postMainComment(String content) async {
@@ -83,14 +132,10 @@ class _CommentPageState extends State<CommentPage> {
       body: jsonEncode(body),
     );
 
-    print(
-      'Main comment response: ${response.statusCode} - ${response.body}',
-    ); // Debug log
+    print('Main comment response: ${response.statusCode} - ${response.body}'); // Debug log
 
     if (response.statusCode != 201 && response.statusCode != 200) {
-      throw Exception(
-        'Failed to post comment: ${response.statusCode} - ${response.body}',
-      );
+      throw Exception('Failed to post comment: ${response.statusCode} - ${response.body}');
     }
   }
 
@@ -208,6 +253,9 @@ class _CommentPageState extends State<CommentPage> {
                 onSend: (content) async {
                   await _postMainComment(content);
                   _onRefresh();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Comment posted successfully')),
+                  );
                 },
                 placeholder: 'Add a comment...',
               ),
@@ -257,7 +305,7 @@ class _CommentCardState extends State<CommentCard> {
 
       final body = {
         'content': content,
-        'parentId': widget.comment.id, // Changed to parentId to match backend
+        'parentId': widget.comment.id, // Matches backend's expected field
       };
 
       print('Posting reply with body: ${jsonEncode(body)}'); // Debug log
@@ -271,26 +319,27 @@ class _CommentCardState extends State<CommentCard> {
         body: jsonEncode(body),
       );
 
-      print(
-        'Reply response: ${response.statusCode} - ${response.body}',
-      ); // Debug log
+      print('Reply response: ${response.statusCode} - ${response.body}'); // Debug log
 
       if (response.statusCode != 201 && response.statusCode != 200) {
-        throw Exception(
-          'Failed to post reply: ${response.statusCode} - ${response.body}',
-        );
+        throw Exception('Failed to post reply: ${response.statusCode} - ${response.body}');
       }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reply posted successfully')),
+      );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to post reply: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to post reply: $e')),
+        );
       }
     } finally {
       if (mounted) {
         widget.onCommentPosted();
         setState(() {
           _showReplyInput = false;
+          _isExpanded = true; // Auto-expand replies after posting
         });
       }
     }
@@ -299,8 +348,7 @@ class _CommentCardState extends State<CommentCard> {
   @override
   Widget build(BuildContext context) {
     final hasReplies = widget.comment.replies.isNotEmpty;
-    final isVerified =
-        widget.comment.user?.displayName.startsWith('@') ?? false;
+    final isVerified = widget.comment.user?.displayName.startsWith('@') ?? false;
     final isReply = widget.comment.parentId != null;
 
     return Padding(
@@ -356,9 +404,7 @@ class _CommentCardState extends State<CommentCard> {
                         ],
                       ),
                       Text(
-                        widget.timeAgo(
-                          widget.comment.createdAt.toIso8601String(),
-                        ),
+                        widget.timeAgo(widget.comment.createdAt.toIso8601String()),
                         style: TextStyle(
                           color: Colors.grey.shade600,
                           fontSize: 12,
@@ -392,10 +438,7 @@ class _CommentCardState extends State<CommentCard> {
                     });
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: Colors.green.shade50,
                       borderRadius: BorderRadius.circular(16),
@@ -404,11 +447,7 @@ class _CommentCardState extends State<CommentCard> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.reply,
-                          color: Colors.green.shade700,
-                          size: 14,
-                        ),
+                        Icon(Icons.reply, color: Colors.green.shade700, size: 14),
                         const SizedBox(width: 4),
                         Text(
                           'Reply',
@@ -431,10 +470,7 @@ class _CommentCardState extends State<CommentCard> {
                       });
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: Colors.blue.shade50,
                         borderRadius: BorderRadius.circular(16),
@@ -444,9 +480,7 @@ class _CommentCardState extends State<CommentCard> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            _isExpanded
-                                ? Icons.keyboard_arrow_up
-                                : Icons.keyboard_arrow_down,
+                            _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                             color: Colors.blue.shade600,
                             size: 14,
                           ),
@@ -475,8 +509,7 @@ class _CommentCardState extends State<CommentCard> {
                   onSend: (content) async {
                     await _postReply(content);
                   },
-                  placeholder:
-                      'Replying to ${widget.comment.user?.displayName ?? 'Unknown'}',
+                  placeholder: 'Replying to ${widget.comment.user?.displayName ?? 'Unknown'}',
                   isReply: true,
                 ),
               ),
@@ -552,9 +585,9 @@ class _CommentInputBoxState extends State<CommentInputBox> {
       _controller.clear();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to post: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to post: $e')),
+        );
       }
     } finally {
       if (mounted) {
@@ -611,9 +644,7 @@ class _CommentInputBoxState extends State<CommentInputBox> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: _hasText
-                      ? const Color.fromARGB(255, 66, 158, 89)
-                      : Colors.grey.shade300,
+                  color: _hasText ? const Color.fromARGB(255, 66, 158, 89) : Colors.grey.shade300,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Icon(Icons.send, color: Colors.white, size: 16),
