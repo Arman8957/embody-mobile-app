@@ -6,13 +6,13 @@ class TimeFilter extends StatelessWidget {
 
   const TimeFilter({
     super.key,
-    this.selected = "1M",
+    this.selected = "2W",
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final options = ["1M", "3M", "1Y", "All"];
+    final options = ["2W", "4W", "6M", "1Y"];
 
     return Container(
       width: 186,
