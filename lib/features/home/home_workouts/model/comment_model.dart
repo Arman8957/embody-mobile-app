@@ -1,4 +1,3 @@
-// lib/features/home/home_workouts/model/comment.dart
 import 'dart:convert';
 
 /// -------------------- JSON Helpers --------------------
@@ -7,12 +6,8 @@ String welcomeToJson(Welcome data) => json.encode(data.toJson());
 
 /// -------------------- Response Wrapper --------------------
 class Welcome {
-  /// For single comment response
   Comment? comment;
-
-  /// For multiple comments response
   List<Comment> comments;
-
   int? totalComments;
   int commentCount;
 
@@ -25,13 +20,11 @@ class Welcome {
 
   factory Welcome.fromJson(Map<String, dynamic> json) {
     if (json.containsKey("comment")) {
-      // Single comment response
       return Welcome(
         comment: Comment.fromJson(json["comment"]),
         commentCount: json["commentCount"],
       );
     } else {
-      // Multiple comments response
       return Welcome(
         comments: List<Comment>.from(
           json["comments"].map((x) => Comment.fromJson(x)),
@@ -66,6 +59,7 @@ class Comment {
   DateTime updatedAt;
   User? user;
   List<Comment> replies;
+  int depth;
 
   Comment({
     required this.id,
@@ -77,6 +71,7 @@ class Comment {
     required this.updatedAt,
     this.user,
     this.replies = const [],
+    this.depth = 0,
   });
 
   factory Comment.fromJson(Map<String, dynamic> json) => Comment(
@@ -93,6 +88,7 @@ class Comment {
             ?.map((x) => Comment.fromJson(x))
             .toList() ??
         [],
+    depth: json["depth"] ?? 0,
   );
 
   Map<String, dynamic> toJson() => {
@@ -105,6 +101,7 @@ class Comment {
     "updated_at": updatedAt.toIso8601String(),
     if (user != null) "user": user!.toJson(),
     "replies": replies.map((x) => x.toJson()).toList(),
+    "depth": depth,
   };
 }
 

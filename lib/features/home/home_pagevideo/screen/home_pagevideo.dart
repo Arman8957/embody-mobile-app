@@ -44,6 +44,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
 
     videoData = videoPosts.map((post) {
       return {
+        'id': post['id'],
         'video_url': post['video_url'],
         'avatar': 'assets/images/avatarimage.png',
         'likes': _formatNumber(post['like_count'] ?? 0),
@@ -307,8 +308,9 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                 context: context,
                                 isScrollControlled: true,
                                 backgroundColor: Colors.transparent,
-                                builder: (context) =>
-                                    const CommentVideoBottomSheet(),
+                                builder: (context) => CommentVideoBottomSheet(
+                                  postId: data['id'],
+                                ),
                               );
                             },
                             child: Column(

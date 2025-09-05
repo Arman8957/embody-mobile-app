@@ -8,6 +8,8 @@ import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:path/path.dart' as p;
 
 class PostShareController extends GetxController {
   final TextEditingController writeSomethingController =
@@ -46,14 +48,43 @@ class PostShareController extends GetxController {
 
   Future<void> pickPhotosVideos() async {
     try {
-      // FIX: Use pickMedia() to allow both photos and videos.
       final XFile? pickedFile = await _picker.pickMedia();
       if (pickedFile != null) {
         pickedImageFromCamera.value = null;
-        pickedImageFromGallery.value = pickedFile;
-        final fileSize = await File(pickedFile.path).length();
+
+        // Get the file extension
+        final fileExtension = p.extension(pickedFile.path).toLowerCase();
+
+        // Check if the file is an HEIC image
+        if (fileExtension == '.heic' || fileExtension == '.heif') {
+          // Compress and convert the HEIC file to JPEG
+          final result = await FlutterImageCompress.compressAndGetFile(
+            pickedFile.path,
+            '${pickedFile.path}.jpeg', // Save to a new path with .jpeg extension
+            quality: 88,
+          );
+
+          if (result != null) {
+            pickedImageFromGallery.value = XFile(result.path);
+          } else {
+            Get.snackbar(
+              'Error',
+              'Failed to convert HEIC image.',
+              snackPosition: SnackPosition.BOTTOM,
+            );
+            return;
+          }
+        } else {
+          pickedImageFromGallery.value = pickedFile;
+        }
+
+        final fileSize = await File(
+          pickedImageFromGallery.value!.path,
+        ).length();
         print('Picked file size: $fileSize bytes');
-        print('Picked file MIME type: ${pickedFile.mimeType ?? "unknown"}');
+        print(
+          'Picked file MIME type: ${pickedImageFromGallery.value!.mimeType ?? "unknown"}',
+        );
       }
     } catch (e) {
       Get.snackbar(
@@ -155,7 +186,16 @@ class PostShareController extends GetxController {
     }
 
     final mimeType = file.mimeType ?? _getMimeType(file.path);
-    if (!['image/jpeg', 'image/png', 'video/mp4'].contains(mimeType)) {
+
+    // Check for both common and converted types.
+    if (![
+      'image/jpeg',
+      'image/png',
+      'video/mp4',
+      'video/quicktime',
+      'image/heic',
+      'image/heif',
+    ].contains(mimeType)) {
       Get.snackbar(
         'Validation Error',
         'Use JPEG, PNG, or MP4 files.',
@@ -208,7 +248,7 @@ class PostShareController extends GetxController {
         await http.MultipartFile.fromPath(
           'file',
           file.path,
-          contentType: mimeType != null ? MediaType.parse(mimeType) : null,
+          contentType: MediaType.parse(mimeType!),
         ),
       );
 
@@ -253,6 +293,8 @@ class PostShareController extends GetxController {
       'jpg': 'image/jpeg',
       'jpeg': 'image/jpeg',
       'png': 'image/png',
+      'heic': 'image/heic',
+      'heif': 'image/heif',
       'mp4': 'video/mp4',
       'mov': 'video/quicktime',
       'avi': 'video/x-msvideo',

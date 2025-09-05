@@ -12,14 +12,13 @@ import 'package:michaelcurranmc/features/profile/UserProfile/screens/subscriptio
 import 'package:michaelcurranmc/features/profile/controllers/profile_controller.dart';
 import 'package:michaelcurranmc/features/profile/widget/coustom_card.dart';
 import 'package:michaelcurranmc/features/profile/widget/premium_button.dart';
-import 'package:michaelcurranmc/routes/app_routes.dart';
 
 class TabBarItem extends StatelessWidget {
   const TabBarItem({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final EditProfileController controller = Get.put(EditProfileController());
+    final ProfileController controller = Get.put(ProfileController());
     return Obx(
       () => SizedBox(
         height: MediaQuery.of(context).size.height * 0.80,

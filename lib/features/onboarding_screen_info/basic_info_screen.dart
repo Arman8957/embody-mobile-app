@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/auth/controller/basic_info_controllers.dart';
+import 'package:michaelcurranmc/features/onboarding_screen_info/controller/basic_info_controller.dart';
 
 class BasicInfoScreen extends StatelessWidget {
   BasicInfoScreen({super.key});
@@ -34,7 +34,9 @@ class BasicInfoScreen extends StatelessWidget {
                             margin: const EdgeInsets.symmetric(horizontal: 4),
                             height: 4,
                             decoration: BoxDecoration(
-                              color: index == 0 ? Colors.green : Colors.grey[300],
+                              color: index == 0
+                                  ? Colors.green
+                                  : Colors.grey[300],
                               borderRadius: BorderRadius.circular(20),
                             ),
                           ),
@@ -87,11 +89,11 @@ class BasicInfoScreen extends StatelessWidget {
                             return Theme(
                               data: Theme.of(context).copyWith(
                                 colorScheme: ColorScheme.light(
-                                  primary: const Color(0xFF57C773), // header background color
-                                  onPrimary: Colors.white, // header text color
-                                  onSurface: Colors.black, // body text color
+                                  primary: const Color(0xFF57C773),
+                                  onPrimary: Colors.white,
+                                  onSurface: Colors.black,
                                 ),
-                                dialogBackgroundColor: pickerBgColor, // background color
+                                dialogBackgroundColor: pickerBgColor,
                               ),
                               child: child!,
                             );
@@ -115,17 +117,18 @@ class BasicInfoScreen extends StatelessWidget {
                             color: pickerBgColor,
                             child: ListView(
                               shrinkWrap: true,
-                              children: [
-                                "Male",
-                                "Female",
-                                "Other",
-                                "Prefer not to say",
-                              ].map((e) {
-                                return ListTile(
-                                  title: Text(e),
-                                  onTap: () => Navigator.pop(context, e),
-                                );
-                              }).toList(),
+                              children:
+                                  [
+                                    "Male",
+                                    "Female",
+                                    "Other",
+                                    "Prefer not to say",
+                                  ].map((e) {
+                                    return ListTile(
+                                      title: Text(e),
+                                      onTap: () => Navigator.pop(context, e),
+                                    );
+                                  }).toList(),
                             ),
                           ),
                         );
@@ -134,22 +137,17 @@ class BasicInfoScreen extends StatelessWidget {
                     ),
 
                     SizedBox(height: h * 0.020),
-                    _buildLabel("Height"),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField("Feet", controller.feetController, w / 2 - 4),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _buildTextField("Inch", controller.inchController, w / 2 - 4),
-                        ),
-                      ],
+                    _buildLabel("Height (cm)"),
+                    _buildTextField(
+                      "Enter your height in cm",
+                      controller.heightController,
+                      w,
                     ),
 
                     SizedBox(height: h * 0.025),
                     _buildLabel("Weight"),
                     _buildWeightField(w, controller),
+
                     SizedBox(height: h * 0.04),
                     Row(
                       children: [
@@ -181,15 +179,7 @@ class BasicInfoScreen extends StatelessWidget {
                           width: w * 0.42,
                           height: 40,
                           child: ElevatedButton(
-                            onPressed: controller.isFormValid
-                                ? controller.goToGoalScreen
-                                : () {
-                              Get.snackbar(
-                                "Incomplete",
-                                "Please fill all fields",
-                                backgroundColor: Colors.red.shade100,
-                              );
-                            },
+                            onPressed: controller.saveUserData,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF57C773),
                               shape: RoundedRectangleBorder(
@@ -221,7 +211,11 @@ class BasicInfoScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTextField(String hint, TextEditingController controller, double width) {
+  Widget _buildTextField(
+    String hint,
+    TextEditingController controller,
+    double width,
+  ) {
     return SizedBox(
       height: 48,
       width: width,
@@ -242,12 +236,14 @@ class BasicInfoScreen extends StatelessWidget {
             borderSide: BorderSide(color: Color(0xFFD2D6DB)),
           ),
         ),
-        onChanged: (_) => Get.find<BasicInfoController>().update(),
+        keyboardType: TextInputType.number,
+        onChanged: (_) => Get.find<BasicInfoController>().checkFormValidity(),
       ),
     );
   }
 
-  Widget _buildDropdown(double width, {
+  Widget _buildDropdown(
+    double width, {
     required String text,
     required IconData icon,
     required VoidCallback onTap,
@@ -294,7 +290,7 @@ class BasicInfoScreen extends StatelessWidget {
                 border: InputBorder.none,
               ),
               keyboardType: TextInputType.number,
-              onChanged: (_) => controller.update(),
+              onChanged: (_) => controller.checkFormValidity(),
             ),
           ),
           const SizedBox(width: 4),

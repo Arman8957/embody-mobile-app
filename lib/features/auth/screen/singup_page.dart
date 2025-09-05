@@ -77,13 +77,13 @@ class _SingupPageState extends State<SingupPage> {
                   ),
                   SizedBox(height: h * 0.03),
                   _buildTextField(
-                    "Name",
+                    "Full Name",
                     authController.nameController,
                     false,
                   ),
                   SizedBox(height: h * 0.02),
                    _buildTextField(
-                    "Display Name",
+                    "Username (Unique)",
                     authController.displayNameController,
                     false,
                   ),

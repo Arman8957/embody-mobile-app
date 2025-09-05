@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:michaelcurranmc/features/home/home_workouts/screen/see_all.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/widget/suggested_user_card.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/widget/workout_step.dart';
@@ -12,6 +13,7 @@ import '../../../../core/utils/constants/icon_path.dart';
 import '../../home_workdetails/widget/social_icon.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/screen/comment.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:michaelcurranmc/features/home/home_workdetails/screen/home_workdetails.dart'; // Import the HomeWorkDetailsPage
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -345,18 +347,38 @@ class _HomePageState extends State<HomePage> {
                           alignment: Alignment.topCenter,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
-                            children: const [
-                              WorkoutStep(title: '6 sets Bench Press'),
-                              WorkoutStep(title: '4 sets Chest Dip'),
-                              WorkoutStep(
+                            children: [
+                              const WorkoutStep(title: '6 sets Bench Press'),
+                              const WorkoutStep(title: '4 sets Chest Dip'),
+                              const WorkoutStep(
                                 title: '1 sets Triceps Extension (Cable)',
                               ),
-                              WorkoutStep(
+                              const WorkoutStep(
                                 title:
                                     '1 sets Single Arm Triceps Pushdown (Cable)',
                               ),
-                              WorkoutStep(title: 'Treadmill'),
-                              SizedBox(height: 30),
+                              const WorkoutStep(title: 'Treadmill'),
+                              const SizedBox(height: 0),
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const HomeWorkoutDetails(),
+                                    ),
+                                  );
+                                },
+                                child: const Text(
+                                  'See 2 more exercises',
+                                  style: TextStyle(
+                                    fontFamily: 'Manrope',
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 30),
                             ],
                           ),
                         ),
@@ -440,7 +462,14 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     GestureDetector(
-                      onTap: _navigateToSeeAll,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SeeAllPage(),
+                          ),
+                        );
+                      },
                       child: const Text(
                         'See All',
                         style: TextStyle(
@@ -452,6 +481,7 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
+
               const SizedBox(height: 10),
               SizedBox(
                 height: 200,
