@@ -20,15 +20,16 @@ class ProfileOverview extends StatefulWidget {
 }
 
 class _ProfileOverviewState extends State<ProfileOverview> {
+  late final ProfileController controller;
+
   @override
   void initState() {
     super.initState();
-    // Initialize ProfileController
-    Get.put(ProfileController());
+    // Initialize ProfileController and assign directly to avoid Get.find() race condition
+    controller = Get.put(ProfileController());
   }
 
   final ImagePicker _picker = ImagePicker();
-  final ProfileController controller = Get.find<ProfileController>();
 
   // Unified function to pick an image from the gallery
   Future<void> _pickImage({required bool isCoverPhoto}) async {
@@ -65,6 +66,7 @@ class _ProfileOverviewState extends State<ProfileOverview> {
           child: Obx(() {
             final user = controller.user.value;
             return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 4),
                 SizedBox(
@@ -121,135 +123,98 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                               ),
                       ),
 
-                      // Cover Photo Image Uploading Camera Icon
-                      Positioned(
-                        right: 10,
-                        bottom: 90,
-                        child: InkWell(
-                          onTap: () {
-                            print('Cover camera icon tapped');
-                            _pickImage(isCoverPhoto: true);
-                          },
-                          child: Image.asset(
-                            ImagePath.camera,
-                            width: 40,
-                            height: 40,
-                          ),
-                        ),
-                      ),
-
-                      // Profile Photo Image Uploading Camera Icon
-                      Positioned(
-                        left: (width - 120) / 2 + 90,
-                        top: 60 + 90,
-                        child: InkWell(
-                          onTap: () {
-                            print('Profile camera icon tapped');
-                            _pickImage(isCoverPhoto: false);
-                          },
-                          child: Image.asset(
-                            ImagePath.camera,
-                            width: 40,
-                            height: 40,
-                          ),
-                        ),
-                      ),
+                      // Removed camera icons here
                     ],
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 16, right: 16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      user.name.isNotEmpty
-                                          ? user.name
-                                          : 'Unknown User',
-                                      style: getTextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.blackColor,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      user.displayName.isNotEmpty
-                                          ? '@${user.displayName}'
-                                          : '@unknown',
-                                      style: getTextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.blackColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                if (user.isPremium ?? false)
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 10),
-                                    child: Image.asset(
-                                      ImagePath.check,
-                                      width: 16,
-                                      height: 16,
+                      const SizedBox(height: 8), // Reduced top padding
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    user.name.isNotEmpty
+                                        ? user.name
+                                        : 'Unknown User',
+                                    style: getTextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.blackColor,
                                     ),
                                   ),
-                              ],
-                            ),
-                            OutlinedButton(
-                              onPressed: () {
-                                Get.to(const EditProfileScreen());
-                              },
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColors.backgroundLight,
-                                side: const BorderSide(
-                                  color: AppColors.borderColor,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
+                                  const SizedBox(height: 4), // Reduced gap
+                                  Text(
+                                    user.displayName.isNotEmpty
+                                        ? '@${user.displayName}'
+                                        : '@unknown',
+                                    style: getTextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.blackColor,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              child: FittedBox(
-                                child: Text(
-                                  'Edit Profile',
-                                  style: getTextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.blackColor,
+                              if (user.isPremium ?? false)
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 10),
+                                  child: Image.asset(
+                                    ImagePath.check,
+                                    width: 16,
+                                    height: 16,
                                   ),
                                 ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          left: 16,
-                          right: 16,
-                          bottom: 24,
-                          top: 16,
-                        ),
-                        child: Text(
-                          user.bio.isNotEmpty ? user.bio : 'No bio available',
-                          style: getTextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.blackColor,
-                            lineHeight: 1.5,
+                            ],
                           ),
+                          OutlinedButton(
+                            onPressed: () {
+                              Get.to(const EditProfileScreen());
+                            },
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: AppColors.backgroundLight,
+                              side: const BorderSide(
+                                color: AppColors.borderColor,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: FittedBox(
+                              child: Text(
+                                'Edit Profile',
+                                style: getTextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.blackColor,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4), // Gap before bio
+                      Text(
+                        user.bio.isNotEmpty ? user.bio : 'No bio available',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.blackColor,
+                          height: 1.15, // Slightly increased line height
                         ),
                       ),
+                      const SizedBox(height: 6), // Increased space after bio
+                      const SizedBox(
+                        height: 8,
+                      ), // Space before TabBar (overview)
                       Container(
                         color: AppColors.backgroundLight,
                         child: TabBar(

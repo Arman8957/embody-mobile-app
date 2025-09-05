@@ -5,7 +5,6 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
 import 'package:michaelcurranmc/features/profile/controllers/edit_profile_controller.dart';
-import 'package:michaelcurranmc/features/profile/controllers/profile_controller.dart';
 
 class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
@@ -345,7 +344,7 @@ class EditProfileScreen extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 controller: controller.feetController,
                 decoration: InputDecoration(
-                  hintText: 'Feet',
+                  hintText: 'cm',
                   hintStyle: getTextStyle(color: AppColors.hinttext),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -367,32 +366,32 @@ class EditProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
-                keyboardType: TextInputType.number,
-                controller: controller.inchController,
-                decoration: InputDecoration(
-                  hintText: 'Inch',
-                  hintStyle: getTextStyle(color: AppColors.hinttext),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.borderColor),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppColors.borderColor),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Colors.blue),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                ),
-              ),
-            ),
+            // Expanded(
+            //   child: TextField(
+            //     keyboardType: TextInputType.number,
+            //     controller: controller.inchController,
+            //     decoration: InputDecoration(
+            //       hintText: 'Inch',
+            //       hintStyle: getTextStyle(color: AppColors.hinttext),
+            //       border: OutlineInputBorder(
+            //         borderRadius: BorderRadius.circular(8),
+            //         borderSide: const BorderSide(color: AppColors.borderColor),
+            //       ),
+            //       enabledBorder: OutlineInputBorder(
+            //         borderRadius: BorderRadius.circular(8),
+            //         borderSide: const BorderSide(color: AppColors.borderColor),
+            //       ),
+            //       focusedBorder: OutlineInputBorder(
+            //         borderRadius: BorderRadius.circular(8),
+            //         borderSide: const BorderSide(color: Colors.blue),
+            //       ),
+            //       contentPadding: const EdgeInsets.symmetric(
+            //         horizontal: 16,
+            //         vertical: 12,
+            //       ),
+            //     ),
+            //   ),
+            // ),
           ],
         ),
       ],
