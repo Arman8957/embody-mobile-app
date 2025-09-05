@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/profile_overview.dart';
 import 'package:michaelcurranmc/features/profile/controllers/profile_controller.dart';
@@ -19,7 +18,8 @@ class _SubscriptionState extends State<Subscription> {
 
   @override
   Widget build(BuildContext context) {
-     final EditProfileController controller = Get.put(EditProfileController());
+    // Initialize ProfileController with Get.put to register it
+    final ProfileController controller = Get.put(ProfileController());
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
       body: SafeArea(
@@ -108,7 +108,7 @@ class _SubscriptionState extends State<Subscription> {
                           Row(
                             children: [
                               Text(
-                                '\$49.9 ',
+                                '\$49.99 ',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColors.textSecondary,
@@ -129,15 +129,15 @@ class _SubscriptionState extends State<Subscription> {
                       ),
                     ),
 
-                    SizedBox(height: 24),
+                    const SizedBox(height: 24),
 
                     // Continue Button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () {
-                          Get.to(ProfileOverview());
-                           controller.updatePremiumStatus(true);
+                        onPressed: () async {
+                          await controller.updatePremiumStatus(true);
+                          Get.to(() => const ProfileOverview());
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.greenbutton,

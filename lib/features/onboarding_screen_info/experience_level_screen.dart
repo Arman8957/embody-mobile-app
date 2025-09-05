@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart'; // Import ScreenUtil
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/train_selection_screen.dart';
-import 'workout_frequency_screen.dart';
 
 class ExperienceLevelScreen extends StatefulWidget {
   const ExperienceLevelScreen({super.key});

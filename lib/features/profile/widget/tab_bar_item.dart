@@ -19,7 +19,7 @@ class TabBarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final EditProfileController controller = Get.put(EditProfileController());
+    final ProfileController controller = Get.put(ProfileController());
     return Obx(
       () => SizedBox(
         height: MediaQuery.of(context).size.height * 0.80,
