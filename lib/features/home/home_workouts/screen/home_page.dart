@@ -9,11 +9,15 @@ import 'package:http/http.dart' as http;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
 import 'package:get/get.dart';
+import 'package:michaelcurranmc/features/home/home_workouts/model/all_user_model.dart';
 import '../../../../core/utils/constants/icon_path.dart';
 import '../../home_workdetails/widget/social_icon.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/screen/comment.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:michaelcurranmc/features/home/home_workdetails/screen/home_workdetails.dart'; // Import the HomeWorkDetailsPage
+import 'package:michaelcurranmc/features/home/home_workdetails/screen/home_workdetails.dart';
+import '../../../../core/utils/constants/colors.dart';
+import '../../../../core/common/styles/global_text_style.dart';
+import '../../../../core/utils/constants/image_path.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -27,16 +31,20 @@ class _HomePageState extends State<HomePage> {
   int _currentPage = 0;
   final ScrollController _scrollController = ScrollController();
   List<dynamic> _allPosts = [];
+  List<User> _suggestedUsers = [];
   int _page = 1;
   bool _isLoadingMore = false;
   bool _hasMorePosts = true;
   String? _errorMessage;
+  bool _isLoadingUsers = false;
+  String? _userErrorMessage;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
     _fetchPosts();
+    _fetchSuggestedUsers();
     if (Get.arguments != null && Get.arguments['refresh'] == true) {
       _onRefresh();
     }
@@ -61,6 +69,11 @@ class _HomePageState extends State<HomePage> {
             _errorMessage =
                 "No authentication token found. Please log in again.";
           });
+          Get.snackbar(
+            'Error',
+            'No authentication token found. Please log in again.',
+          );
+          Get.offAllNamed('/login');
         }
         return;
       }
@@ -69,6 +82,8 @@ class _HomePageState extends State<HomePage> {
         Uri.parse('$baseurl/posts?take=10&page=$_page'),
         headers: {'Authorization': 'Bearer $token'},
       );
+
+      print('GET posts response: ${response.statusCode} - ${response.body}');
 
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body);
@@ -87,25 +102,25 @@ class _HomePageState extends State<HomePage> {
           }
         }
       } else if (response.statusCode == 401) {
-        // Token expired or invalid
         await StorageService.logoutUser();
         if (mounted) {
           setState(() {
             _errorMessage = "Session expired. Please log in again.";
           });
+          Get.snackbar('Error', 'Session expired. Please log in again.');
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted) {
+              Get.offAllNamed('/login');
+            }
+          });
         }
-        // Redirect to login screen after a short delay
-        Future.delayed(const Duration(seconds: 2), () {
-          if (mounted) {
-            Get.offAllNamed('/login');
-          }
-        });
       } else {
         if (mounted) {
           setState(() {
             _errorMessage =
                 "Failed to load posts. Code: ${response.statusCode}";
           });
+          Get.snackbar('Error', 'Failed to load posts: ${response.statusCode}');
         }
       }
     } catch (e) {
@@ -115,12 +130,95 @@ class _HomePageState extends State<HomePage> {
           _errorMessage =
               "Something went wrong. Please check your internet connection.";
         });
+        Get.snackbar('Error', 'Failed to load posts: $e');
       }
     }
 
     if (mounted) {
       setState(() {
         _isLoadingMore = false;
+      });
+    }
+  }
+
+  Future<void> _fetchSuggestedUsers() async {
+    if (_isLoadingUsers) return;
+
+    if (mounted) {
+      setState(() {
+        _isLoadingUsers = true;
+        _userErrorMessage = null;
+      });
+    }
+
+    try {
+      final token = await StorageService.token;
+      if (token == null) {
+        if (mounted) {
+          setState(() {
+            _isLoadingUsers = false;
+            _userErrorMessage =
+                "No authentication token found. Please log in again.";
+          });
+          Get.snackbar(
+            'Error',
+            'No authentication token found. Please log in again.',
+          );
+          Get.offAllNamed('/login');
+        }
+        return;
+      }
+
+      final response = await http.get(
+        Uri.parse('$baseurl/users?skip=0&take=5&sort=lastLoginAt&order=desc'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      print('GET users response: ${response.statusCode} - ${response.body}');
+
+      if (response.statusCode == 200) {
+        final json = jsonDecode(response.body);
+        final welcome = Welcome.fromJson(json);
+        if (mounted) {
+          setState(() {
+            _suggestedUsers = welcome.users;
+          });
+        }
+      } else if (response.statusCode == 401) {
+        await StorageService.logoutUser();
+        if (mounted) {
+          setState(() {
+            _userErrorMessage = "Session expired. Please log in again.";
+          });
+          Get.snackbar('Error', 'Session expired. Please log in again.');
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted) {
+              Get.offAllNamed('/login');
+            }
+          });
+        }
+      } else {
+        if (mounted) {
+          setState(() {
+            _userErrorMessage = "Failed to load users: ${response.statusCode}";
+          });
+          Get.snackbar('Error', 'Failed to load users: ${response.statusCode}');
+        }
+      }
+    } catch (e) {
+      debugPrint("Error fetching users: $e");
+      if (mounted) {
+        setState(() {
+          _userErrorMessage =
+              "Something went wrong. Please check your internet connection.";
+        });
+        Get.snackbar('Error', 'Failed to load users: $e');
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _isLoadingUsers = false;
       });
     }
   }
@@ -138,12 +236,14 @@ class _HomePageState extends State<HomePage> {
     if (mounted) {
       setState(() {
         _allPosts.clear();
+        _suggestedUsers.clear();
         _page = 1;
         _hasMorePosts = true;
         _errorMessage = null;
+        _userErrorMessage = null;
       });
     }
-    await _fetchPosts();
+    await Future.wait([_fetchPosts(), _fetchSuggestedUsers()]);
   }
 
   @override
@@ -152,16 +252,6 @@ class _HomePageState extends State<HomePage> {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _navigateToSeeAll() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            const Scaffold(body: Center(child: Text('See All Page'))),
-      ),
-    );
   }
 
   String _timeAgo(String dateStr) {
@@ -187,36 +277,70 @@ class _HomePageState extends State<HomePage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ListTile(
-          leading: const CircleAvatar(
+          leading: CircleAvatar(
             radius: 24,
-            backgroundImage: AssetImage('assets/images/avatarimage.png'),
+            backgroundColor: AppColors.logoBg,
+            child: post['user']['userImageUrl']?.isNotEmpty == true
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.network(
+                      post['user']['userImageUrl'],
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Text(
+                        _getInitials(post['user']['name'] ?? 'Unknown'),
+                        style: getTextStyle(
+                          color: AppColors.primaryBackground,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  )
+                : Text(
+                    _getInitials(post['user']['name'] ?? 'Unknown'),
+                    style: getTextStyle(
+                      color: AppColors.primaryBackground,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
           ),
           title: Row(
             children: [
               Text(
                 post['user']['name'] ?? 'Unknown User',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: getTextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  color: AppColors.blackColor,
+                ),
               ),
               const SizedBox(width: 4),
-              if (post['user']['name']?.startsWith('@') ?? false)
-                const Icon(Icons.verified, color: Colors.blue, size: 18),
+              if (post['user']['is_premium'] == true)
+                Image.asset(ImagePath.check, width: 16, height: 16),
             ],
           ),
           subtitle: Text(
             _timeAgo(post['created_at'] ?? DateTime.now().toIso8601String()),
+            style: getTextStyle(fontSize: 14, color: AppColors.blackText),
           ),
         ),
         const SizedBox(height: 8),
         Text(
           post['title'] ?? 'No Title',
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          style: getTextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppColors.blackColor,
+          ),
         ),
         const SizedBox(height: 8),
         Text(
           post['content'] ?? 'No Content',
-          style: const TextStyle(
-            fontFamily: 'Manrope',
-            color: Colors.grey,
+          style: getTextStyle(
+            color: AppColors.blackText,
             fontSize: 14,
           ),
         ),
@@ -228,8 +352,10 @@ class _HomePageState extends State<HomePage> {
             fit: BoxFit.cover,
             width: double.infinity,
             height: 200,
-            errorBuilder: (context, error, stackTrace) =>
-                const Text('Failed to load image'),
+            errorBuilder: (context, error, stackTrace) => Text(
+              'Failed to load image',
+              style: getTextStyle(fontSize: 14, color: AppColors.blackText),
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -266,10 +392,17 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  String _getInitials(String name) {
+    if (name.trim().isEmpty) return 'U';
+    final parts = name.trim().split(' ');
+    if (parts.length == 1) return parts[0][0].toUpperCase();
+    return (parts[0][0] + (parts.length > 1 ? parts[1][0] : '')).toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.primaryBackground,
       body: RefreshIndicator(
         onRefresh: _onRefresh,
         child: SingleChildScrollView(
@@ -280,33 +413,51 @@ class _HomePageState extends State<HomePage> {
             children: [
               // --- Example post (static) ---
               ListTile(
-                leading: const CircleAvatar(
+                leading: CircleAvatar(
                   radius: 24,
-                  backgroundImage: AssetImage('assets/images/avatarimage.png'),
+                  backgroundColor: AppColors.logoBg,
+                  child: Text(
+                    'JF',
+                    style: getTextStyle(
+                      color: AppColors.primaryBackground,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
                 title: Row(
-                  children: const [
+                  children: [
                     Text(
                       'JaneFisher',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: getTextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        color: AppColors.blackColor,
+                      ),
                     ),
-                    SizedBox(width: 4),
-                    Icon(Icons.verified, color: Colors.blue, size: 18),
+                    const SizedBox(width: 4),
+                    Image.asset(ImagePath.check, width: 16, height: 16),
                   ],
                 ),
-                subtitle: const Text('Yesterday'),
+                subtitle: Text(
+                  'Yesterday',
+                  style: getTextStyle(fontSize: 14, color: AppColors.blackText),
+                ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Chest + Tris',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: getTextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.blackColor,
+                ),
               ),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Overall: A. Pump: A. Stamina: A. Sleep: 9. Calories: 804',
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  color: Colors.grey,
+                style: getTextStyle(
+                  color: AppColors.blackText,
                   fontSize: 14,
                 ),
               ),
@@ -326,8 +477,8 @@ class _HomePageState extends State<HomePage> {
               Container(
                 decoration: const BoxDecoration(
                   border: Border(
-                    top: BorderSide(color: Color(0xFFD4D4D8), width: 1),
-                    bottom: BorderSide(color: Color(0xFFD4D4D8), width: 1),
+                    top: BorderSide(color: AppColors.borderColor, width: 1),
+                    bottom: BorderSide(color: AppColors.borderColor, width: 1),
                   ),
                 ),
                 height: 300,
@@ -369,12 +520,12 @@ class _HomePageState extends State<HomePage> {
                                     ),
                                   );
                                 },
-                                child: const Text(
+                                child: Text(
                                   'See 2 more exercises',
-                                  style: TextStyle(
-                                    fontFamily: 'Manrope',
+                                  style: getTextStyle(
                                     fontWeight: FontWeight.w500,
                                     fontSize: 10,
+                                    color: AppColors.blackColor,
                                   ),
                                 ),
                               ),
@@ -412,7 +563,7 @@ class _HomePageState extends State<HomePage> {
                           effect: const WormEffect(
                             dotHeight: 8,
                             dotWidth: 8,
-                            activeDotColor: Colors.green,
+                            activeDotColor: AppColors.greenbutton,
                           ),
                         ),
                       ),
@@ -454,11 +605,12 @@ class _HomePageState extends State<HomePage> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Suggested For You',
-                      style: TextStyle(
+                      style: getTextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
+                        color: AppColors.blackColor,
                       ),
                     ),
                     GestureDetector(
@@ -470,30 +622,69 @@ class _HomePageState extends State<HomePage> {
                           ),
                         );
                       },
-                      child: const Text(
+                      child: Text(
                         'See All',
-                        style: TextStyle(
-                          color: Colors.green,
+                        style: getTextStyle(
+                          color: AppColors.greenbutton,
                           fontWeight: FontWeight.w500,
+                          fontSize: 14,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-
               const SizedBox(height: 10),
-              SizedBox(
-                height: 200,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: 5,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: 10),
-                  itemBuilder: (context, index) => const SuggestedUserCard(),
+              if (_userErrorMessage != null)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Text(
+                      _userErrorMessage!,
+                      style: getTextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.red,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              else if (_isLoadingUsers)
+                SizedBox(
+                  height: 200,
+                  child: Shimmer.fromColors(
+                    baseColor: Colors.grey[800]!,
+                    highlightColor: Colors.grey[500]!,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: 5,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 10),
+                      itemBuilder: (context, index) => Container(
+                        width: 150,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SizedBox(
+                  height: 200,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _suggestedUsers.length,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: 10),
+                    itemBuilder: (context, index) =>
+                        SuggestedUserCard(user: _suggestedUsers[index]),
+                  ),
                 ),
-              ),
               const SizedBox(height: 20),
               // --- Posts Section ---
               if (_errorMessage != null)
@@ -502,8 +693,7 @@ class _HomePageState extends State<HomePage> {
                     padding: const EdgeInsets.all(20.0),
                     child: Text(
                       _errorMessage!,
-                      style: const TextStyle(
-                        fontFamily: 'Manrope',
+                      style: getTextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: Colors.red,
@@ -517,13 +707,12 @@ class _HomePageState extends State<HomePage> {
                   child: Shimmer.fromColors(
                     baseColor: Colors.grey[800]!,
                     highlightColor: Colors.grey[500]!,
-                    child: const Text(
+                    child: Text(
                       "Loading posts...",
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
+                      style: getTextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.primaryBackground,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -540,13 +729,12 @@ class _HomePageState extends State<HomePage> {
                         child: Shimmer.fromColors(
                           baseColor: Colors.grey[800]!,
                           highlightColor: Colors.grey[500]!,
-                          child: const Text(
+                          child: Text(
                             "Loading more posts...",
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
+                            style: getTextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: AppColors.primaryBackground,
                             ),
                             textAlign: TextAlign.center,
                           ),

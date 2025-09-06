@@ -193,7 +193,7 @@ class TabBarItem extends StatelessWidget {
                             backgroundColor: Colors.green,
                             colorText: Colors.white,
                           );
-                          Get.toNamed('/login');
+                          Get.toNamed('/loginScreen');
                         }
                       },
                       child: Text(

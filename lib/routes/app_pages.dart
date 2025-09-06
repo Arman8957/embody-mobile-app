@@ -48,7 +48,7 @@ class AppPages {
       page: () => const WorkoutTypeScreen(),
     ),
     GetPage(name: AppRoute.workoutType, page: () => const WorkoutTypeScreen()),
-    GetPage(name: '/login', page: () => LoginPage()),
+    //GetPage(name: '/login', page: () => LoginPage()),
     GetPage(name: '/profile', page: () => ProfileOverview()),
     GetPage(name: '/edit-profile', page: () => EditProfileScreen()),
 
