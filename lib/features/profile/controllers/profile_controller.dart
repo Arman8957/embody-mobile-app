@@ -1,243 +1,268 @@
-import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
+import 'package:get/get.dart' hide FormData, MultipartFile, Response;
+import 'package:path/path.dart' as p;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
-import '../model/user_model.dart';
+import 'package:michaelcurranmc/features/profile/model/user_model.dart';
 
 class ProfileController extends GetxController {
-  // User data
-  Rx<User> user = User(
-    id: '',
-    email: '',
-    name: '',
-    displayName: '',
-    role: '',
-    bio: '',
-    userImageUrl: '',
-    userImageBackurl: '',
-    heightCm: null,
-    weightKg: null,
-    birthdate: null,
-    gender: null,
-    location: null,
-    isPremium: false,
-    privecySetting: null,
-    lastLoginAt: null,
-    createdAt: DateTime.now(),
-    updatedAt: DateTime.now(),
-  ).obs;
+  Rx<User> user = Rx<User>(
+    User(
+      id: '',
+      email: '',
+      name: '',
+      displayName: '',
+      role: '',
+      bio: '',
+      userImageUrl: '',
+      userImageBackurl: '',
+      isPremium: false,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    ),
+  );
 
-  final String baseUrl = 'https://embody-michaelcurranmc.onrender.com';
-
-  // Edit profile form controllers
-  final TextEditingController fullNameController = TextEditingController();
-  final TextEditingController usernameController = TextEditingController();
-  final TextEditingController bioController = TextEditingController();
-  final TextEditingController feetController = TextEditingController();
-  final TextEditingController inchController = TextEditingController();
-  final TextEditingController weightController = TextEditingController();
-
-  // State variables
-  var isPremium = false.obs;
-  var selectedBirthday = Rx<DateTime?>(null);
-  var selectedGender = Rx<String?>(null);
-  var selectedWeightUnit = 'KG'.obs;
+  final Dio _dio = Dio();
+  static const String _baseUrl = 'https://embody-michaelcurranmc.onrender.com';
 
   @override
   void onInit() {
     super.onInit();
-    fetchUser();
+    initializeUser();
   }
 
-  // Fetch user data from backend
+  Future<void> initializeUser() async {
+    try {
+      final userId = await StorageService.userId;
+      if (userId != null && userId.isNotEmpty) {
+        user.value = user.value.copyWith(id: userId);
+        await fetchUser();
+      } else {
+        Get.snackbar('Error', 'No user ID found. Please log in again.');
+        Get.toNamed('/login');
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to initialize user: $e');
+    }
+  }
+
   Future<void> fetchUser() async {
     try {
-      final userId = await StorageService.userId;
-      final token = await StorageService.token;
-
-      if (userId == null || token == null) {
-        Get.snackbar('Error', 'User ID or token not found');
+      String? token = await StorageService.token;
+      if (token == null || token.isEmpty) {
+        Get.snackbar('Error', 'No authentication token found.');
+        Get.toNamed('/login');
         return;
       }
 
-      final response = await http.get(
-        Uri.parse('$baseUrl/users/$userId'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
-
-      if (response.statusCode == 200) {
-        final fetchedUser = User.fromJson(json.decode(response.body));
-        user.value = fetchedUser;
-
-        // Prefill form fields
-        fullNameController.text = fetchedUser.name;
-        usernameController.text = fetchedUser.displayName;
-        bioController.text = fetchedUser.bio;
-        selectedGender.value = fetchedUser.gender;
-        selectedBirthday.value = fetchedUser.birthdate;
-        isPremium.value = fetchedUser.isPremium ?? false;
-
-        if (fetchedUser.heightCm != null) {
-          double heightInch = fetchedUser.heightCm! / 2.54;
-          int feet = (heightInch / 12).floor();
-          int inch = (heightInch % 12).round();
-          feetController.text = feet.toString();
-          inchController.text = inch.toString();
-        }
-        if (fetchedUser.weightKg != null) {
-          weightController.text = fetchedUser.weightKg.toString();
-          selectedWeightUnit.value =
-              'KG'; // Assume KG; adjust if unit is stored
-        }
-      } else {
-        Get.snackbar(
-          'Error',
-          'Failed to fetch user data: ${response.statusCode}',
-        );
-      }
-    } catch (e) {
-      Get.snackbar('Error', 'An error occurred: $e');
-    }
-  }
-
-  // Update profile image
-  Future<void> updateProfileImage(bool isCover, File file) async {
-    try {
-      final userId = await StorageService.userId;
-      final token = await StorageService.token;
-
-      if (userId == null || token == null) {
-        Get.snackbar('Error', 'User ID or token not found');
+      if (user.value.id.isEmpty) {
+        Get.snackbar('Error', 'No user ID found.');
+        Get.toNamed('/login');
         return;
       }
 
-      var request = http.MultipartRequest(
-        'PUT',
-        Uri.parse('$baseUrl/users/$userId'),
+      final response = await _dio.get(
+        '$_baseUrl/users/${user.value.id}',
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
-      request.headers['Authorization'] = 'Bearer $token';
 
-      if (isCover) {
-        request.files.add(
-          await http.MultipartFile.fromPath('userImageBackurl', file.path),
-        );
-      } else {
-        request.files.add(
-          await http.MultipartFile.fromPath('userImageUrl', file.path),
-        );
-      }
-
-      var response = await request.send();
       if (response.statusCode == 200) {
-        await fetchUser();
-        Get.snackbar('Success', 'Image updated successfully');
+        user.value = User.fromJson(response.data);
       } else {
-        Get.snackbar('Error', 'Failed to update image: ${response.statusCode}');
+        Get.snackbar('Error', 'Failed to fetch user: ${response.statusCode}');
       }
-    } catch (e) {
-      Get.snackbar('Error', 'An error occurred: $e');
+    } on DioException catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to fetch user: ${e.response?.data ?? e.message}',
+      );
     }
   }
 
-  // Update profile data
   Future<void> saveProfile({
     required String name,
     required String displayName,
     required String bio,
-    required DateTime? birthdate,
-    required String? gender,
-    required int heightCm,
-    required int weightKg,
+    DateTime? birthdate,
+    String? gender,
+    int? heightCm,
+    int? weightKg,
   }) async {
     try {
-      final userId = await StorageService.userId;
-      final token = await StorageService.token;
-
-      if (userId == null || token == null) {
-        Get.snackbar('Error', 'User ID or token not found');
+      String? token = await StorageService.token;
+      if (token == null || token.isEmpty) {
+        Get.snackbar('Error', 'No authentication token found.');
+        Get.toNamed('/login');
         return;
       }
 
-      var request = http.MultipartRequest(
-        'PUT',
-        Uri.parse('$baseUrl/users/$userId'),
+      if (user.value.id.isEmpty) {
+        Get.snackbar('Error', 'No user ID found.');
+        Get.toNamed('/login');
+        return;
+      }
+
+      final response = await _dio.put(
+        '$_baseUrl/users/${user.value.id}',
+        data: {
+          'name': name,
+          'displayName': displayName,
+          'bio': bio,
+          'birthdate': birthdate?.toIso8601String(),
+          'gender': gender,
+          'height_cm': heightCm,
+          'weight_kg': weightKg,
+        },
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
       );
-      request.headers['Authorization'] = 'Bearer $token';
-      request.headers['Content-Type'] = 'multipart/form-data';
 
-      request.fields['name'] = name;
-      request.fields['displayName'] = displayName;
-      request.fields['bio'] = bio;
-      if (birthdate != null) {
-        request.fields['birthdate'] = birthdate.toIso8601String();
-      }
-      if (gender != null) {
-        request.fields['gender'] = gender;
-      }
-      request.fields['height_cm'] = heightCm.toString();
-      request.fields['weight_kg'] = weightKg.toString();
-
-      var response = await request.send();
       if (response.statusCode == 200) {
-        await fetchUser();
-        Get.back();
-        Get.snackbar('Success', 'Profile updated successfully');
+        user.value = User.fromJson(response.data);
       } else {
-        Get.snackbar(
-          'Error',
-          'Failed to update profile: ${response.statusCode}',
-        );
+        Get.snackbar('Error', 'Failed to save profile: ${response.statusCode}');
       }
-    } catch (e) {
-      Get.snackbar('Error', 'An error occurred: $e');
+    } on DioException catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to save profile: ${e.response?.data ?? e.message}',
+      );
     }
   }
 
-  // Update premium status
-  Future<void> updatePremiumStatus(bool isPremium) async {
-    try {
-      final userId = await StorageService.userId;
-      final token = await StorageService.token;
+  Future<void> updateProfileImage(bool isCoverPhoto, File imageFile) async {
+    final userId = user.value.id;
+    final url = '$_baseUrl/users/$userId';
 
-      if (userId == null || token == null) {
-        Get.snackbar('Error', 'User ID or token not found');
+    if (userId.isEmpty) {
+      Get.snackbar('Error', 'No user ID found.');
+      Get.toNamed('/login');
+      return;
+    }
+
+    if (!await imageFile.exists()) {
+      Get.snackbar('Error', 'File does not exist at path: ${imageFile.path}');
+      return;
+    }
+
+    String? token;
+    try {
+      token = await StorageService.token;
+      if (token == null || token.isEmpty) {
+        Get.snackbar(
+          'Error',
+          'No authentication token found. Please log in again.',
+        );
+        Get.toNamed('/login');
         return;
       }
 
-      var request = http.MultipartRequest(
-        'PUT',
-        Uri.parse('$baseUrl/users/$userId'),
+      String fileName = p.basename(imageFile.path);
+      String fieldName = isCoverPhoto ? 'userImageBackurl' : 'userImageUrl';
+
+      FormData formData = FormData.fromMap({
+        fieldName: await MultipartFile.fromFile(
+          imageFile.path,
+          filename: fileName,
+        ),
+      });
+
+      _dio.interceptors.add(
+        LogInterceptor(
+          requestBody: true,
+          responseBody: true,
+          requestHeader: true,
+        ),
       );
-      request.headers['Authorization'] = 'Bearer $token';
-      request.headers['Content-Type'] = 'multipart/form-data';
 
-      request.fields['is_premium'] = isPremium.toString();
+      Response response = await _dio.put(
+        url,
+        data: formData,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'multipart/form-data',
+          },
+        ),
+      );
 
-      var response = await request.send();
       if (response.statusCode == 200) {
-        await fetchUser();
-        Get.snackbar('Success', 'Premium status updated successfully');
+        try {
+          final updatedUser = User.fromJson(response.data);
+          user.value = updatedUser.copyWith(id: userId);
+          Get.snackbar('Success', 'Image updated successfully!');
+          await fetchUser(); // Refresh user data to ensure consistency
+        } catch (e) {
+          Get.snackbar('Error', 'Failed to parse updated user data: $e');
+        }
+      } else {
+        Get.snackbar('Error', 'Failed to upload image: ${response.statusCode}');
+      }
+    } on DioException catch (e) {
+      String errorMessage = 'Failed to update image.';
+      if (e.response != null) {
+        errorMessage =
+            'Failed to update image: ${e.response!.statusCode}. Server response: ${e.response!.data}';
+        if (e.response!.statusCode == 401) {
+          errorMessage = 'Unauthorized. Please log in again.';
+          Get.toNamed('/login');
+        } else if (e.response!.statusCode == 400) {
+          errorMessage =
+              'Invalid request: ${e.response!.data['message'] ?? 'Please check the file or server requirements.'}';
+        }
+      } else {
+        errorMessage = 'Network error: ${e.message}';
+      }
+      Get.snackbar('Error', errorMessage);
+    } catch (e) {
+      Get.snackbar('Error', 'An unexpected error occurred: $e');
+    }
+  }
+
+  Future<void> updatePremiumStatus(bool isPremium) async {
+    try {
+      String? token = await StorageService.token;
+      if (token == null || token.isEmpty) {
+        Get.snackbar('Error', 'No authentication token found.');
+        Get.toNamed('/login');
+        return;
+      }
+
+      if (user.value.id.isEmpty) {
+        Get.snackbar('Error', 'No user ID found.');
+        Get.toNamed('/login');
+        return;
+      }
+
+      final response = await _dio.put(
+        '$_baseUrl/users/${user.value.id}',
+        data: {'isPremium': isPremium},
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        user.value = User.fromJson(response.data);
+        Get.snackbar('Success', 'Premium status updated successfully!');
       } else {
         Get.snackbar(
           'Error',
           'Failed to update premium status: ${response.statusCode}',
         );
       }
-    } catch (e) {
-      Get.snackbar('Error', 'An error occurred: $e');
+    } on DioException catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to update premium status: ${e.response?.data ?? e.message}',
+      );
     }
-  }
-
-  @override
-  void onClose() {
-    fullNameController.dispose();
-    usernameController.dispose();
-    bioController.dispose();
-    feetController.dispose();
-    inchController.dispose();
-    weightController.dispose();
-    super.onClose();
   }
 }

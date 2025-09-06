@@ -16,9 +16,9 @@ class Welcome {
   Welcome({required this.total, required this.count, required this.users});
 
   factory Welcome.fromJson(Map<String, dynamic> json) => Welcome(
-    total: json["total"],
-    count: json["count"],
-    users: List<User>.from(json["users"].map((x) => User.fromJson(x))),
+    total: json["total"] ?? 0,
+    count: json["count"] ?? 0,
+    users: List<User>.from(json["users"]?.map((x) => User.fromJson(x)) ?? []),
   );
 
   Map<String, dynamic> toJson() => {
@@ -31,9 +31,9 @@ class Welcome {
 class User {
   String id;
   String email;
-  Name name;
-  Name displayName;
-  Role role;
+  String name;
+  String displayName;
+  String role;
   bool isPremium;
   List<Post> posts;
   DateTime lastLoginAt;
@@ -54,24 +54,30 @@ class User {
   });
 
   factory User.fromJson(Map<String, dynamic> json) => User(
-    id: json["id"],
-    email: json["email"],
-    name: nameValues.map[json["name"]]!,
-    displayName: nameValues.map[json["displayName"]]!,
-    role: roleValues.map[json["role"]]!,
-    isPremium: json["is_premium"],
-    posts: List<Post>.from(json["posts"].map((x) => Post.fromJson(x))),
-    lastLoginAt: DateTime.parse(json["last_login_at"]),
-    createdAt: DateTime.parse(json["createdAt"]),
-    updatedAt: DateTime.parse(json["updatedAt"]),
+    id: json["id"] ?? "",
+    email: json["email"] ?? "",
+    name: json["name"] ?? "Unknown",
+    displayName: json["displayName"] ?? "Unknown",
+    role: json["role"] ?? "user",
+    isPremium: json["is_premium"] ?? false,
+    posts: List<Post>.from(json["posts"]?.map((x) => Post.fromJson(x)) ?? []),
+    lastLoginAt: DateTime.parse(
+      json["last_login_at"] ?? DateTime.now().toIso8601String(),
+    ),
+    createdAt: DateTime.parse(
+      json["createdAt"] ?? DateTime.now().toIso8601String(),
+    ),
+    updatedAt: DateTime.parse(
+      json["updatedAt"] ?? DateTime.now().toIso8601String(),
+    ),
   );
 
   Map<String, dynamic> toJson() => {
     "id": id,
     "email": email,
-    "name": nameValues.reverse[name],
-    "displayName": nameValues.reverse[displayName],
-    "role": roleValues.reverse[role],
+    "name": name,
+    "displayName": displayName,
+    "role": role,
     "is_premium": isPremium,
     "posts": List<dynamic>.from(posts.map((x) => x.toJson())),
     "last_login_at": lastLoginAt.toIso8601String(),
@@ -80,13 +86,6 @@ class User {
   };
 }
 
-enum Name { MUGDHO, SOLIM1234 }
-
-final nameValues = EnumValues({
-  "Mugdho": Name.MUGDHO,
-  "@solim1234": Name.SOLIM1234,
-});
-
 class Post {
   String id;
   String title;
@@ -94,23 +93,7 @@ class Post {
   Post({required this.id, required this.title});
 
   factory Post.fromJson(Map<String, dynamic> json) =>
-      Post(id: json["id"], title: json["title"]);
+      Post(id: json["id"] ?? "", title: json["title"] ?? "");
 
   Map<String, dynamic> toJson() => {"id": id, "title": title};
-}
-
-enum Role { USER }
-
-final roleValues = EnumValues({"user": Role.USER});
-
-class EnumValues<T> {
-  Map<String, T> map;
-  late Map<T, String> reverseMap;
-
-  EnumValues(this.map);
-
-  Map<T, String> get reverse {
-    reverseMap = map.map((k, v) => MapEntry(v, k));
-    return reverseMap;
-  }
 }

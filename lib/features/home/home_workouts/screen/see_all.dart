@@ -49,8 +49,8 @@ class _SeeAllPageState extends State<SeeAllPage> {
 
   // Generate initials from the user's name
   String _getInitials(String name) {
+    if (name.trim().isEmpty) return 'U';
     final parts = name.trim().split(' ');
-    if (parts.isEmpty) return 'U';
     if (parts.length == 1) return parts[0][0].toUpperCase();
     return (parts[0][0] + (parts.length > 1 ? parts[1][0] : '')).toUpperCase();
   }
@@ -86,7 +86,7 @@ class _SeeAllPageState extends State<SeeAllPage> {
               itemCount: users.length,
               itemBuilder: (context, index) {
                 final user = users[index];
-                final isVerified = user.displayName.toString().startsWith('@');
+                final isVerified = user.displayName.startsWith('@');
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12.0),
                   padding: const EdgeInsets.all(12.0),
@@ -108,7 +108,7 @@ class _SeeAllPageState extends State<SeeAllPage> {
                         radius: 24,
                         backgroundColor: Colors.orange,
                         child: Text(
-                          _getInitials(user.name.toString()),
+                          _getInitials(user.name),
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -124,7 +124,7 @@ class _SeeAllPageState extends State<SeeAllPage> {
                             Row(
                               children: [
                                 Text(
-                                  user.name.toString(),
+                                  user.name,
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
@@ -144,7 +144,7 @@ class _SeeAllPageState extends State<SeeAllPage> {
                             Row(
                               children: [
                                 Text(
-                                  user.displayName.toString(),
+                                  user.displayName,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: Colors.grey[600],
