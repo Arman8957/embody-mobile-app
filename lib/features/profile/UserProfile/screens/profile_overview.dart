@@ -1,9 +1,6 @@
-import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/common/widgets/coustom_app_bar.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
@@ -25,31 +22,8 @@ class _ProfileOverviewState extends State<ProfileOverview> {
   @override
   void initState() {
     super.initState();
-    // Initialize ProfileController and assign directly to avoid Get.find() race condition
     controller = Get.put(ProfileController());
-  }
-
-  final ImagePicker _picker = ImagePicker();
-
-  // Unified function to pick an image from the gallery
-  Future<void> _pickImage({required bool isCoverPhoto}) async {
-    var status = await Permission.photos.request();
-    if (status.isGranted) {
-      final pickedFile = await _picker.pickImage(source: ImageSource.gallery);
-      if (pickedFile != null) {
-        File file = File(pickedFile.path);
-        await controller.updateProfileImage(isCoverPhoto, file);
-      } else {
-        print('No image selected');
-      }
-    } else {
-      print('Gallery permission denied');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please grant gallery access to select photos'),
-        ),
-      );
-    }
+    controller.initializeUser();
   }
 
   @override
@@ -74,7 +48,6 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      // Cover Photo Section
                       user.userImageBackurl.isNotEmpty
                           ? Image.network(
                               user.userImageBackurl,
@@ -95,8 +68,6 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                               height: 124,
                               fit: BoxFit.cover,
                             ),
-
-                      // Profile Picture Section
                       Positioned(
                         top: 65,
                         left: (width - 120) / 2,
@@ -122,8 +93,6 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                                 height: 120,
                               ),
                       ),
-
-                      // Removed camera icons here
                     ],
                   ),
                 ),
@@ -132,7 +101,7 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 8), // Reduced top padding
+                      const SizedBox(height: 8),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -151,7 +120,7 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                                       color: AppColors.blackColor,
                                     ),
                                   ),
-                                  const SizedBox(height: 4), // Reduced gap
+                                  const SizedBox(height: 4),
                                   Text(
                                     user.displayName.isNotEmpty
                                         ? '@${user.displayName}'
@@ -164,7 +133,7 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                                   ),
                                 ],
                               ),
-                              if (user.isPremium ?? false)
+                              if (user.isPremium == true)
                                 Padding(
                                   padding: const EdgeInsets.only(left: 10),
                                   child: Image.asset(
@@ -176,7 +145,11 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                             ],
                           ),
                           OutlinedButton(
-                            onPressed: () {
+                            onPressed: () async {
+                              if (user.id.isEmpty) {
+                                await controller.initializeUser();
+                                if (user.id.isEmpty) return;
+                              }
                               Get.to(const EditProfileScreen());
                             },
                             style: OutlinedButton.styleFrom(
@@ -201,20 +174,18 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4), // Gap before bio
+                      const SizedBox(height: 4),
                       Text(
                         user.bio.isNotEmpty ? user.bio : 'No bio available',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
                           color: AppColors.blackColor,
-                          height: 1.15, // Slightly increased line height
+                          height: 1.15,
                         ),
                       ),
-                      const SizedBox(height: 6), // Increased space after bio
-                      const SizedBox(
-                        height: 8,
-                      ), // Space before TabBar (overview)
+                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Container(
                         color: AppColors.backgroundLight,
                         child: TabBar(

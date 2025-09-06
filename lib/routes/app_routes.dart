@@ -1,12 +1,10 @@
-
-
 class AppRoute {
   static String loginScreen = "/loginScreen";
   static String splashoScreen = "/splashoScreen";
   static String bottomNavBar = "/bottomNavBar";
-   static String homepage = "/home";
+  static String homepage = "/home";
   static const splash = '/';
-  static const login = '/login';
+  //static const login = '/login';
   static const forgotPassword = '/forgot-password';
   static const forgotOtpPage = '/forgot-otp-page';
   static const resetPassword = '/reset-password';

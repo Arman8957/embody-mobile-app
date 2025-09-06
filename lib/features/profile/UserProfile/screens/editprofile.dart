@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
+import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/features/profile/controllers/edit_profile_controller.dart';
 
 class EditProfileScreen extends StatelessWidget {
@@ -14,188 +15,216 @@ class EditProfileScreen extends StatelessWidget {
     final controller = Get.put(EditProfileController());
     double width = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      appBar: _buildAppBar(context, controller),
-      backgroundColor: AppColors.primaryBackground,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 21,
-                ),
+    return FutureBuilder<List<String?>>(
+      future: Future.wait([StorageService.token, StorageService.userId]),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        final token = snapshot.data?[0];
+        final userId = snapshot.data?[1];
+
+        return Obx(() {
+          if (token == null ||
+              userId == null ||
+              controller.profileController.user.value.id.isEmpty) {
+            return Scaffold(
+              body: Center(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Images Section
-                    SizedBox(
-                      height: 200,
-                      child: Obx(() {
-                        return Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            // Cover Photo
-                            controller.coverImage.value != null
-                                ? Image.file(
-                                    controller.coverImage.value!,
-                                    width: double.infinity,
-                                    height: 124,
-                                    fit: BoxFit.cover,
-                                  )
-                                : controller.coverUrl.value.isNotEmpty
-                                ? Image.network(
-                                    controller.coverUrl.value,
-                                    width: double.infinity,
-                                    height: 124,
-                                    fit: BoxFit.cover,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            Image.asset(
+                    Text(
+                      'No user data available. Please log in again.',
+                      style: getTextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => Get.toNamed('/login'),
+                      child: const Text('Go to Login'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          return Scaffold(
+            // ignore: use_build_context_synchronously
+            appBar: _buildAppBar(context, controller),
+            backgroundColor: AppColors.primaryBackground,
+            body: SafeArea(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 21,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: 200,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                controller.coverImage.value != null
+                                    ? Image.file(
+                                        controller.coverImage.value!,
+                                        width: double.infinity,
+                                        height: 124,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : controller.coverUrl.value.isNotEmpty
+                                        ? Image.network(
+                                            controller.coverUrl.value,
+                                            width: double.infinity,
+                                            height: 124,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error,
+                                                    stackTrace) =>
+                                                Image.asset(
                                               ImagePath.coverpic,
                                               width: double.infinity,
                                               height: 124,
                                               fit: BoxFit.cover,
                                             ),
-                                  )
-                                : Image.asset(
-                                    ImagePath.coverpic,
-                                    width: double.infinity,
-                                    height: 124,
-                                    fit: BoxFit.cover,
-                                  ),
-                            // Profile Photo
-                            Positioned(
-                              top: 65,
-                              left: (width - 120) / 2,
-                              child: controller.profileImage.value != null
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(60),
-                                      child: Image.file(
-                                        controller.profileImage.value!,
-                                        width: 120,
-                                        height: 120,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    )
-                                  : controller.profileUrl.value.isNotEmpty
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(60),
-                                      child: Image.network(
-                                        controller.profileUrl.value,
-                                        width: 120,
-                                        height: 120,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                Image.asset(
+                                          )
+                                        : Image.asset(
+                                            ImagePath.coverpic,
+                                            width: double.infinity,
+                                            height: 124,
+                                            fit: BoxFit.cover,
+                                          ),
+                                Positioned(
+                                  top: 65,
+                                  left: (width - 120) / 2,
+                                  child:
+                                      controller.profileImage.value != null
+                                          ? ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(60),
+                                              child: Image.file(
+                                                controller.profileImage.value!,
+                                                width: 120,
+                                                height: 120,
+                                                fit: BoxFit.cover,
+                                              ),
+                                            )
+                                          : controller
+                                                  .profileUrl.value.isNotEmpty
+                                              ? ClipRRect(
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          60),
+                                                  child: Image.network(
+                                                    controller
+                                                        .profileUrl.value,
+                                                    width: 120,
+                                                    height: 120,
+                                                    fit: BoxFit.cover,
+                                                    errorBuilder: (context,
+                                                            error,
+                                                            stackTrace) =>
+                                                        Image.asset(
+                                                      ImagePath.profilepic,
+                                                      width: 120,
+                                                      height: 120,
+                                                    ),
+                                                  ),
+                                                )
+                                              : Image.asset(
                                                   ImagePath.profilepic,
                                                   width: 120,
                                                   height: 120,
                                                 ),
-                                      ),
-                                    )
-                                  : Image.asset(
-                                      ImagePath.profilepic,
-                                      width: 120,
-                                      height: 120,
+                                ),
+                                Positioned(
+                                  right: 10,
+                                  bottom: 90,
+                                  child: InkWell(
+                                    onTap: () => controller.pickImage(
+                                        isCoverPhoto: true),
+                                    child: Image.asset(
+                                      ImagePath.camera,
+                                      width: 40,
+                                      height: 40,
                                     ),
-                            ),
-                            // Cover Camera
-                            Positioned(
-                              right: 10,
-                              bottom: 90,
-                              child: InkWell(
-                                onTap: () =>
-                                    controller.pickImage(isCoverPhoto: true),
-                                child: Image.asset(
-                                  ImagePath.camera,
-                                  width: 40,
-                                  height: 40,
+                                  ),
                                 ),
-                              ),
-                            ),
-                            // Profile Camera
-                            Positioned(
-                              left: (width - 120) / 2 + 90,
-                              top: 60 + 90,
-                              child: InkWell(
-                                onTap: () =>
-                                    controller.pickImage(isCoverPhoto: false),
-                                child: Image.asset(
-                                  ImagePath.camera,
-                                  width: 40,
-                                  height: 40,
+                                Positioned(
+                                  left: (width - 120) / 2 + 90,
+                                  top: 60 + 90,
+                                  child: InkWell(
+                                    onTap: () => controller.pickImage(
+                                        isCoverPhoto: false),
+                                    child: Image.asset(
+                                      ImagePath.camera,
+                                      width: 40,
+                                      height: 40,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
-                          ],
-                        );
-                      }),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Full Name
-                    _buildInputField(
-                      'Full Name',
-                      'Enter your full name',
-                      controller.fullNameController,
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Username
-                    _buildUsernameField(controller),
-                    const SizedBox(height: 24),
-
-                    // Bio
-                    _buildInputField(
-                      'Bio',
-                      '',
-                      controller.bioController,
-                      maxLines: 3,
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Birthday
-                    Obx(
-                      () => _buildSelectField(
-                        'Birthday',
-                        'Select Date',
-                        controller.selectedBirthday.value == null
-                            ? null
-                            : '${controller.selectedBirthday.value!.day}/${controller.selectedBirthday.value!.month}/${controller.selectedBirthday.value!.year}',
-                        () {
-                          _showDatePicker(controller);
-                        },
+                          ),
+                          const SizedBox(height: 24),
+                          _buildInputField(
+                            'Full Name',
+                            'Enter your full name',
+                            controller.fullNameController,
+                          ),
+                          const SizedBox(height: 24),
+                          _buildUsernameField(controller),
+                          const SizedBox(height: 24),
+                          _buildInputField(
+                            'Bio',
+                            '',
+                            controller.bioController,
+                            maxLines: 3,
+                          ),
+                          const SizedBox(height: 24),
+                          Obx(
+                            () => _buildSelectField(
+                              'Birthday',
+                              'Select Date',
+                              controller.selectedBirthday.value == null
+                                  ? null
+                                  : '${controller.selectedBirthday.value!.day}/${controller.selectedBirthday.value!.month}/${controller.selectedBirthday.value!.year}',
+                              () {
+                                _showDatePicker(controller);
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          _buildSelectField(
+                            'Gender',
+                            'Select Gender',
+                            controller.selectedGender.value,
+                            () {
+                              _showGenderPicker(controller);
+                            },
+                          ),
+                          const SizedBox(height: 24),
+                          _buildHeightFields(controller),
+                          const SizedBox(height: 24),
+                          _buildWeightField(controller),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-
-                    // Gender
-                    _buildSelectField(
-                      'Gender',
-                      'Select Gender',
-                      controller.selectedGender.value,
-                      () {
-                        _showGenderPicker(controller);
-                      },
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Height
-                    _buildHeightFields(controller),
-                    const SizedBox(height: 24),
-
-                    // Current Weight
-                    _buildWeightField(controller),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
+          );
+        });
+      },
     );
   }
 
@@ -365,33 +394,6 @@ class EditProfileScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
-            // Expanded(
-            //   child: TextField(
-            //     keyboardType: TextInputType.number,
-            //     controller: controller.inchController,
-            //     decoration: InputDecoration(
-            //       hintText: 'Inch',
-            //       hintStyle: getTextStyle(color: AppColors.hinttext),
-            //       border: OutlineInputBorder(
-            //         borderRadius: BorderRadius.circular(8),
-            //         borderSide: const BorderSide(color: AppColors.borderColor),
-            //       ),
-            //       enabledBorder: OutlineInputBorder(
-            //         borderRadius: BorderRadius.circular(8),
-            //         borderSide: const BorderSide(color: AppColors.borderColor),
-            //       ),
-            //       focusedBorder: OutlineInputBorder(
-            //         borderRadius: BorderRadius.circular(8),
-            //         borderSide: const BorderSide(color: Colors.blue),
-            //       ),
-            //       contentPadding: const EdgeInsets.symmetric(
-            //         horizontal: 16,
-            //         vertical: 12,
-            //       ),
-            //     ),
-            //   ),
-            // ),
           ],
         ),
       ],

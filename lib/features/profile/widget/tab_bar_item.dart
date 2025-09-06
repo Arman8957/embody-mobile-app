@@ -18,7 +18,7 @@ class TabBarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ProfileController controller = Get.put(ProfileController());
+    final ProfileController controller = Get.find<ProfileController>();
     return Obx(
       () => SizedBox(
         height: MediaQuery.of(context).size.height * 0.80,
@@ -52,22 +52,6 @@ class TabBarItem extends StatelessWidget {
                     ),
                   ],
                 ),
-
-                // Padding(
-                //   padding: const EdgeInsets.all(16),
-                //   child: Column(
-                //     children: [
-                //       CoustomCard(
-                //         width: double.infinity,
-                //         value: '125',
-                //         title: 'Workouts',
-                //         color: Color(0xffEDFCF2),
-                //         borderColor: Color(0xff57C773),
-                //         subtitle: "sdgyssdgsdsudusd",
-                //       ),
-                //     ],
-                //   ),
-                // ),
                 Padding(
                   padding: const EdgeInsets.only(top: 20),
                   child: Row(
@@ -89,7 +73,6 @@ class TabBarItem extends StatelessWidget {
                   height: MediaQuery.of(context).size.height * 0.25,
                   child: ListView.builder(
                     shrinkWrap: true,
-
                     itemCount: 15,
                     itemBuilder: (context, index) {
                       return ListTile(
@@ -121,8 +104,7 @@ class TabBarItem extends StatelessWidget {
                         color: AppColors.blackText,
                       ),
                     ),
-
-                    controller.isPremium.value
+                    controller.user.value.isPremium == true
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
@@ -132,7 +114,6 @@ class TabBarItem extends StatelessWidget {
                                 },
                               ),
                               SizedBox(height: 8),
-
                               InkWell(
                                 onTap: () {
                                   Get.to(Subscription());
@@ -141,7 +122,6 @@ class TabBarItem extends StatelessWidget {
                                   "Manage Subscription",
                                   style: TextStyle(
                                     decoration: TextDecoration.underline,
-
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.greenbutton,
@@ -155,7 +135,6 @@ class TabBarItem extends StatelessWidget {
                               Get.to(Subscription());
                             },
                             child: Card(
-                              // margin: EdgeInsets.only(top: 16, right: 16),
                               color: Color(0xff6C737F),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(4),
@@ -178,7 +157,6 @@ class TabBarItem extends StatelessWidget {
                           ),
                   ],
                 ),
-
                 Row(
                   children: [
                     Icon(Icons.settings_outlined, size: 24),
@@ -207,7 +185,7 @@ class TabBarItem extends StatelessWidget {
                     SizedBox(width: 8),
                     TextButton(
                       onPressed: () async {
-                        StorageService.logoutUser();
+                        await StorageService.logoutUser();
                         if (await StorageService.token == null) {
                           Get.snackbar(
                             'Logged Out',
@@ -215,7 +193,7 @@ class TabBarItem extends StatelessWidget {
                             backgroundColor: Colors.green,
                             colorText: Colors.white,
                           );
-                          Get.to(LoginPage());
+                          Get.toNamed('/loginScreen');
                         }
                       },
                       child: Text(

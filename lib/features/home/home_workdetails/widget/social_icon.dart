@@ -5,12 +5,13 @@ class SocialIcon extends StatefulWidget {
   final String iconPath;
   final String label;
   final VoidCallback? onTap; // 👈 Add this
-
+  final bool isLiked;
   const SocialIcon({
     super.key,
     required this.iconPath,
     required this.label,
     this.onTap, // 👈 Add this
+    this.isLiked = false,
   });
 
   @override
