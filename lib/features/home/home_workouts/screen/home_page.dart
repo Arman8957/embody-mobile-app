@@ -66,13 +66,9 @@ class _HomePageState extends State<HomePage> {
         if (mounted) {
           setState(() {
             _isLoadingMore = false;
-            _errorMessage =
-                "No authentication token found. Please log in again.";
+            _errorMessage = "No authentication token found. Please log in again.";
           });
-          Get.snackbar(
-            'Error',
-            'No authentication token found. Please log in again.',
-          );
+          Get.snackbar('Error', 'No authentication token found. Please log in again.');
           Get.offAllNamed('/login');
         }
         return;
@@ -99,6 +95,10 @@ class _HomePageState extends State<HomePage> {
               _allPosts.addAll(newPosts);
               _page++;
             });
+            // Fetch like statuses for new posts
+            for (var post in newPosts) {
+              await _fetchLikeStatus(post);
+            }
           }
         }
       } else if (response.statusCode == 401) {
@@ -117,8 +117,7 @@ class _HomePageState extends State<HomePage> {
       } else {
         if (mounted) {
           setState(() {
-            _errorMessage =
-                "Failed to load posts. Code: ${response.statusCode}";
+            _errorMessage = "Failed to load posts. Code: ${response.statusCode}";
           });
           Get.snackbar('Error', 'Failed to load posts: ${response.statusCode}');
         }
@@ -127,8 +126,7 @@ class _HomePageState extends State<HomePage> {
       debugPrint("Error fetching posts: $e");
       if (mounted) {
         setState(() {
-          _errorMessage =
-              "Something went wrong. Please check your internet connection.";
+          _errorMessage = "Something went wrong. Please check your internet connection.";
         });
         Get.snackbar('Error', 'Failed to load posts: $e');
       }
@@ -157,13 +155,9 @@ class _HomePageState extends State<HomePage> {
         if (mounted) {
           setState(() {
             _isLoadingUsers = false;
-            _userErrorMessage =
-                "No authentication token found. Please log in again.";
+            _userErrorMessage = "No authentication token found. Please log in again.";
           });
-          Get.snackbar(
-            'Error',
-            'No authentication token found. Please log in again.',
-          );
+          Get.snackbar('Error', 'No authentication token found. Please log in again.');
           Get.offAllNamed('/login');
         }
         return;
@@ -209,8 +203,7 @@ class _HomePageState extends State<HomePage> {
       debugPrint("Error fetching users: $e");
       if (mounted) {
         setState(() {
-          _userErrorMessage =
-              "Something went wrong. Please check your internet connection.";
+          _userErrorMessage = "Something went wrong. Please check your internet connection.";
         });
         Get.snackbar('Error', 'Failed to load users: $e');
       }
@@ -266,6 +259,15 @@ class _HomePageState extends State<HomePage> {
     if (diff.inMinutes > 1) return '${diff.inMinutes} minutes ago';
     if (diff.inMinutes == 1) return '1 minute ago';
     return 'Just now';
+  }
+
+  // Helper to format like count (e.g., 1300 -> "1.3k")
+  String _formatLikeCount(int count) {
+    if (count >= 1000) {
+      double kCount = count / 1000;
+      return '${kCount.toStringAsFixed(kCount.truncateToDouble() == kCount ? 0 : 1)}k';
+    }
+    return count.toString();
   }
 
   Widget _buildPostWidget(Map<String, dynamic> post) {
@@ -365,7 +367,9 @@ class _HomePageState extends State<HomePage> {
             children: [
               SocialIcon(
                 iconPath: IconPath.react,
-                label: (post['like_count'] ?? 0).toString(),
+                label: _formatLikeCount(post['like_count'] ?? 0),
+                onTap: () => _likePost(post),
+                isLiked: post['liked'] ?? false,
               ),
               const SizedBox(width: 40),
               SocialIcon(
@@ -397,6 +401,137 @@ class _HomePageState extends State<HomePage> {
     final parts = name.trim().split(' ');
     if (parts.length == 1) return parts[0][0].toUpperCase();
     return (parts[0][0] + (parts.length > 1 ? parts[1][0] : '')).toUpperCase();
+  }
+
+  String? _getUserIdFromToken(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return null;
+      var payload = parts[1];
+      payload = payload.replaceAll('-', '+').replaceAll('_', '/');
+      switch (payload.length % 4) {
+        case 2:
+          payload += '==';
+          break;
+        case 3:
+          payload += '=';
+          break;
+      }
+      final decoded = base64.decode(payload);
+      final jsonStr = utf8.decode(decoded);
+      final data = jsonDecode(jsonStr);
+      return data['sub'] as String?;
+    } catch (e) {
+      debugPrint('Error parsing token: $e');
+      return null;
+    }
+  }
+
+  Future<void> _likePost(Map<String, dynamic> post) async {
+    final token = await StorageService.token;
+    if (token == null) {
+      Get.snackbar('Error', 'No authentication token found. Please log in again.');
+      return;
+    }
+    final userId = _getUserIdFromToken(token);
+    if (userId == null) {
+      Get.snackbar('Error', 'Invalid token. Please log in again.');
+      return;
+    }
+
+    // Optimistic update: Toggle UI immediately
+    final oldLiked = post['liked'] ?? false;
+    final oldCount = post['like_count'] ?? 0;
+    setState(() {
+      post['liked'] = !oldLiked;
+      post['like_count'] = oldLiked ? oldCount - 1 : oldCount + 1;
+      print('Optimistic update: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}');
+    });
+
+    try {
+      final response = await http.post(
+        Uri.parse('$baseurl/posts/${post['id']}/like'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'userId': userId}),
+      );
+
+      print('POST like response: ${response.statusCode} - ${response.body}');
+
+      if (response.statusCode == 200) {
+        final json = jsonDecode(response.body);
+        final data = json['data'];
+        final newLikeCount = data['likeCount'] is int ? data['likeCount'] : oldCount;
+        if (mounted) {
+          setState(() {
+            post['liked'] = data['liked'] ?? false;
+            post['like_count'] = newLikeCount;
+            print('Updated post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}');
+            if (newLikeCount == oldCount && data['liked'] != oldLiked) {
+              print('Warning: likeCount did not change in API response, using optimistic count');
+            }
+          });
+        }
+      } else {
+        // Revert optimistic update
+        setState(() {
+          post['liked'] = oldLiked;
+          post['like_count'] = oldCount;
+          print('Reverted: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}');
+        });
+        Get.snackbar('Error', 'Failed to toggle like: ${response.statusCode}');
+        if (response.statusCode == 401) {
+          await StorageService.logoutUser();
+          Get.offAllNamed('/login');
+        }
+      }
+    } catch (e) {
+      // Revert optimistic update
+      setState(() {
+        post['liked'] = oldLiked;
+        post['like_count'] = oldCount;
+        print('Reverted on error: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}');
+      });
+      debugPrint('Error toggling like: $e');
+      Get.snackbar('Error', 'Failed to toggle like. Check your connection.');
+    }
+  }
+
+  Future<void> _fetchLikeStatus(Map<String, dynamic> post) async {
+    final token = await StorageService.token;
+    if (token == null) return;
+
+    try {
+      final response = await http.get(
+        Uri.parse('$baseurl/posts/${post['id']}/like'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      print('GET like status response: ${response.statusCode} - ${response.body}');
+
+      if (response.statusCode == 200) {
+        final json = jsonDecode(response.body);
+        final data = json['data'];
+        if (mounted) {
+          setState(() {
+            post['liked'] = data['liked'] ?? false;
+            // Only update like_count if API provides a fresher value
+            if (data['likeCount'] is int && data['likeCount'] != post['like_count']) {
+              post['like_count'] = data['likeCount'];
+              print('Updated like_count from GET /like for post[${post['id']}]: ${post['like_count']}');
+            }
+            print('Fetched like status for post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}');
+          });
+        }
+      } else if (response.statusCode == 401) {
+        await StorageService.logoutUser();
+        Get.offAllNamed('/login');
+      }
+    } catch (e) {
+      debugPrint('Error fetching like status: $e');
+    }
   }
 
   @override
@@ -473,7 +608,6 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
               const SizedBox(height: 20),
-              // --- PageView example ---
               Container(
                 decoration: const BoxDecoration(
                   border: Border(
@@ -505,8 +639,7 @@ class _HomePageState extends State<HomePage> {
                                 title: '1 sets Triceps Extension (Cable)',
                               ),
                               const WorkoutStep(
-                                title:
-                                    '1 sets Single Arm Triceps Pushdown (Cable)',
+                                title: '1 sets Single Arm Triceps Pushdown (Cable)',
                               ),
                               const WorkoutStep(title: 'Treadmill'),
                               const SizedBox(height: 0),
@@ -515,8 +648,7 @@ class _HomePageState extends State<HomePage> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) =>
-                                          const HomeWorkoutDetails(),
+                                      builder: (context) => const HomeWorkoutDetails(),
                                     ),
                                   );
                                 },
@@ -599,7 +731,6 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(height: 16),
-              // Suggested users
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Row(
@@ -660,8 +791,7 @@ class _HomePageState extends State<HomePage> {
                       scrollDirection: Axis.horizontal,
                       itemCount: 5,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(width: 10),
+                      separatorBuilder: (context, index) => const SizedBox(width: 10),
                       itemBuilder: (context, index) => Container(
                         width: 150,
                         decoration: BoxDecoration(
@@ -679,14 +809,12 @@ class _HomePageState extends State<HomePage> {
                     scrollDirection: Axis.horizontal,
                     itemCount: _suggestedUsers.length,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(width: 10),
+                    separatorBuilder: (context, index) => const SizedBox(width: 10),
                     itemBuilder: (context, index) =>
                         SuggestedUserCard(user: _suggestedUsers[index]),
                   ),
                 ),
               const SizedBox(height: 20),
-              // --- Posts Section ---
               if (_errorMessage != null)
                 Center(
                   child: Padding(
