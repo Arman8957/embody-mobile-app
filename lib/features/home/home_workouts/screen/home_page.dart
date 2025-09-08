@@ -858,7 +858,7 @@ class _HomePageState extends State<HomePage> {
                           baseColor: Colors.grey[800]!,
                           highlightColor: Colors.grey[500]!,
                           child: Text(
-                            "Loading more posts...",
+                            "Loading more posts......!!",
                             style: getTextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
