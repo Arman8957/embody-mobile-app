@@ -252,7 +252,7 @@ class AddExerciseDialog extends StatelessWidget {
             controller.addExercise(
               name: controller.nameController.text.trim(),
               type: controller.selectedType.value,
-              unit: controller.selectedUnit.value,
+              
               
               
             );

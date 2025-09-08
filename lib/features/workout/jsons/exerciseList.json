@@ -1,0 +1,425 @@
+[
+  {
+    "name": "Barbell Squats",
+    "type": "strength"
+  },
+  {
+    "name": "Bench Press",
+    "type": "strength"
+  },
+  {
+    "name": "Running",
+    "type": "cardio"
+  },
+  {
+    "name": "Plank",
+    "type": "core"
+  },
+  {
+    "name": "Deadlift",
+    "type": "strength"
+  },
+  {
+    "name": "Pull-ups",
+    "type": "strength"
+  },
+  {
+    "name": "Cycling",
+    "type": "cardio"
+  },
+  {
+    "name": "Dumbbell Shoulder Press",
+    "type": "strength"
+  },
+  {
+    "name": "Yoga Flow",
+    "type": "flexibility"
+  },
+  {
+    "name": "Leg Press",
+    "type": "strength"
+  },
+  {
+    "name": "Elliptical Trainer",
+    "type": "cardio"
+  },
+  {
+    "name": "Bicep Curls",
+    "type": "strength"
+  },
+  {
+    "name": "Push-ups",
+    "type": "bodyweight"
+  },
+  {
+    "name": "Lat Pulldown",
+    "type": "strength"
+  },
+  {
+    "name": "Treadmill Walking",
+    "type": "cardio"
+  },
+  {
+    "name": "Overhead Press",
+    "type": "strength"
+  },
+  {
+    "name": "Stair Climbing",
+    "type": "cardio"
+  },
+  {
+    "name": "Rowing Machine",
+    "type": "cardio"
+  },
+  {
+    "name": "Tricep Pushdowns",
+    "type": "strength"
+  },
+  {
+    "name": "Burpees",
+    "type": "bodyweight"
+  },
+  {
+    "name": "Side Plank",
+    "type": "core"
+  },
+  {
+    "name": "Box Jumps",
+    "type": "plyometrics"
+  },
+  {
+    "name": "Jumping Jacks",
+    "type": "cardio"
+  },
+  {
+    "name": "Russian Twists",
+    "type": "core"
+  },
+  {
+    "name": "Kettlebell Swings",
+    "type": "hybrid"
+  },
+  {
+    "name": "Swimming",
+    "type": "cardio"
+  },
+  {
+    "name": "Dumbbell Lunges",
+    "type": "strength"
+  },
+  {
+    "name": "Wall Sit",
+    "type": "isometric"
+  },
+  {
+    "name": "Jumping Rope",
+    "type": "cardio"
+  },
+  {
+    "name": "Leg Extensions",
+    "type": "strength"
+  },
+  {
+    "name": "Seated Cable Row",
+    "type": "strength"
+  },
+  {
+    "name": "Mountain Climbers",
+    "type": "cardio"
+  },
+  {
+    "name": "Leg Curls",
+    "type": "strength"
+  },
+  {
+    "name": "High Knees",
+    "type": "cardio"
+  },
+  {
+    "name": "Barbell Rows",
+    "type": "strength"
+  },
+  {
+    "name": "Incline Dumbbell Press",
+    "type": "strength"
+  },
+  {
+    "name": "Crunches",
+    "type": "core"
+  },
+  {
+    "name": "Treadmill Sprints",
+    "type": "cardio"
+  },
+  {
+    "name": "Lateral Raises",
+    "type": "strength"
+  },
+  {
+    "name": "Glute Bridges",
+    "type": "bodyweight"
+  },
+  {
+    "name": "Stretching",
+    "type": "flexibility"
+  },
+  {
+    "name": "Dumbbell Tricep Extensions",
+    "type": "strength"
+  },
+  {
+    "name": "Battle Ropes",
+    "type": "cardio"
+  },
+  {
+    "name": "Leg Raises",
+    "type": "core"
+  },
+  {
+    "name": "Hyperextensions",
+    "type": "strength"
+  },
+  {
+    "name": "Barbell Bicep Curls",
+    "type": "strength"
+  },
+  {
+    "name": "Dumbbell Flys",
+    "type": "strength"
+  },
+  {
+    "name": "Box Squats",
+    "type": "strength"
+  },
+  {
+    "name": "Face Pulls",
+    "type": "strength"
+  },
+  {
+    "name": "Push Press",
+    "type": "strength"
+  },
+  {
+    "name": "Lunge Jumps",
+    "type": "plyometrics"
+  },
+  {
+    "name": "Kettlebell Goblet Squats",
+    "type": "strength"
+  },
+  {
+    "name": "Swimming Laps",
+    "type": "cardio"
+  },
+  {
+    "name": "Dead Hangs",
+    "type": "bodyweight"
+  },
+  {
+    "name": "Dumbbell Rows",
+    "type": "strength"
+  },
+  {
+    "name": "Assisted Pull-ups",
+    "type": "strength"
+  },
+  {
+    "name": "Spin Class",
+    "type": "cardio"
+  },
+  {
+    "name": "Leg Raises",
+    "type": "core"
+  },
+  {
+    "name": "Box Jumps",
+    "type": "plyometrics"
+  },
+  {
+    "name": "Running",
+    "type": "cardio"
+  },
+  {
+    "name": "Dumbbell Squats",
+    "type": "strength"
+  },
+  {
+    "name": "Treadmill Walk/Run",
+    "type": "cardio"
+  },
+  {
+    "name": "Cable Crossovers",
+    "type": "strength"
+  },
+  {
+    "name": "Stationary Bike",
+    "type": "cardio"
+  },
+  {
+    "name": "Medicine Ball Slams",
+    "type": "hybrid"
+  },
+  {
+    "name": "Jump Squats",
+    "type": "plyometrics"
+  },
+  {
+    "name": "Front Squats",
+    "type": "strength"
+  },
+  {
+    "name": "Bench Dips",
+    "type": "bodyweight"
+  },
+  {
+    "name": "Wall Sits",
+    "type": "isometric"
+  },
+  {
+    "name": "Dumbbell Tricep Kickbacks",
+    "type": "strength"
+  },
+  {
+    "name": "Sled Push",
+    "type": "strength"
+  },
+  {
+    "name": "T-Bar Rows",
+    "type": "strength"
+  },
+  {
+    "name": "Assault Bike",
+    "type": "cardio"
+  },
+  {
+    "name": "Good Mornings",
+    "type": "strength"
+  },
+  {
+    "name": "Glute Ham Raises"
+  },
+  {
+    "name": "Calf Raises",
+    "type": "strength"
+  },
+  {
+    "name": "Step-ups",
+    "type": "bodyweight"
+  },
+  {
+    "name": "Inverted Rows",
+    "type": "bodyweight"
+  },
+  {
+    "name": "Barbell Rows",
+    "type": "strength"
+  },
+  {
+    "name": "Dumbbell Bench Press",
+    "type": "strength"
+  },
+  {
+    "name": "Treadmill Jog",
+    "type": "cardio"
+  },
+  {
+    "name": "Cable Tricep Extensions",
+    "type": "strength"
+  },
+  {
+    "name": "Plank with Leg Lifts",
+    "type": "core"
+  },
+  {
+    "name": "Leg Press",
+    "type": "strength"
+  },
+  {
+    "name": "Box Jumps",
+    "type": "plyometrics"
+  },
+  {
+    "name": "Single-Leg Deadlifts",
+    "type": "strength"
+  },
+  {
+    "name": "HIIT Training",
+    "type": "cardio"
+  },
+  {
+    "name": "Barbell Hip Thrusts",
+    "type": "strength"
+  },
+  {
+    "name": "Swimming",
+    "type": "cardio"
+  },
+  {
+    "name": "Dumbbell Tricep Overhead Extension",
+    "type": "strength"
+  },
+  {
+    "name": "Rowing",
+    "type": "cardio"
+  },
+  {
+    "name": "Incline Dumbbell Curls",
+    "type": "strength"
+  },
+  {
+    "name": "Side Lunges",
+    "type": "bodyweight"
+  },
+  {
+    "name": "Sled Pull",
+    "type": "strength"
+  },
+  {
+    "name": "Jumping Jacks",
+    "type": "cardio"
+  },
+  {
+    "name": "Barbell Bicep Curls",
+    "type": "strength"
+  },
+  {
+    "type": "bodyweight",
+    "timer_active": false
+  },
+  {
+    "name": "Barbell Squats",
+    "type": "strength"
+  },
+  {
+    "name": "Ab Rollouts",
+    "type": "core"
+  },
+  {
+    "name": "Barbell Deadlift",
+    "type": "strength"
+  },
+  {
+    "name": "Dumbbell Shrugs",
+    "type": "strength"
+  },
+  {
+    "name": "Seated Calf Raises",
+    "type": "strength"
+  },
+  {
+    "name": "Single-Arm Dumbbell Rows",
+    "type": "strength"
+  },
+  {
+    "name": "Leg Raises",
+    "type": "core"
+  },
+  {
+    "name": "Box Jumps",
+    "type": "plyometrics"
+  },
+  {
+    "name": "Burpees",
+    "type": "bodyweight"
+  }
+]
