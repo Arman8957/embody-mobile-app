@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
-import 'package:get/get.dart';
+import 'package:get/Get.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/model/all_user_model.dart';
 import '../../../../core/utils/constants/icon_path.dart';
 import '../../home_workdetails/widget/social_icon.dart';
@@ -32,7 +32,8 @@ class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
   List<dynamic> _allPosts = [];
   List<User> _suggestedUsers = [];
-  int _page = 1;
+  String? _nextCursorId;
+  String? _nextCursorCreatedAt;
   bool _isLoadingMore = false;
   bool _hasMorePosts = true;
   String? _errorMessage;
@@ -66,16 +67,25 @@ class _HomePageState extends State<HomePage> {
         if (mounted) {
           setState(() {
             _isLoadingMore = false;
-            _errorMessage = "No authentication token found. Please log in again.";
+            _errorMessage =
+                "No authentication token found. Please log in again.";
           });
-          Get.snackbar('Error', 'No authentication token found. Please log in again.');
+          Get.snackbar(
+            'Error',
+            'No authentication token found. Please log in again.',
+          );
           Get.offAllNamed('/login');
         }
         return;
       }
 
+      String url = '$baseurl/posts?take=10';
+      if (_nextCursorId != null && _nextCursorCreatedAt != null) {
+        url += '&cursorId=$_nextCursorId&cursorCreatedAt=$_nextCursorCreatedAt';
+      }
+
       final response = await http.get(
-        Uri.parse('$baseurl/posts?take=10&page=$_page'),
+        Uri.parse(url),
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -84,22 +94,22 @@ class _HomePageState extends State<HomePage> {
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body);
         final newPosts = json['posts'] as List<dynamic>;
+        final hasNextPage = json['hasNextPage'] as bool? ?? false;
+        final nextCursor = json['nextCursor'] as Map<String, dynamic>?;
+
+        if (nextCursor != null) {
+          _nextCursorId = nextCursor['id'];
+          _nextCursorCreatedAt = nextCursor['created_at'];
+        } else {
+          _nextCursorId = null;
+          _nextCursorCreatedAt = null;
+        }
 
         if (mounted) {
-          if (newPosts.isEmpty) {
-            setState(() {
-              _hasMorePosts = false;
-            });
-          } else {
-            setState(() {
-              _allPosts.addAll(newPosts);
-              _page++;
-            });
-            // Fetch like statuses for new posts
-            for (var post in newPosts) {
-              await _fetchLikeStatus(post);
-            }
-          }
+          setState(() {
+            _allPosts.addAll(newPosts);
+            _hasMorePosts = hasNextPage;
+          });
         }
       } else if (response.statusCode == 401) {
         await StorageService.logoutUser();
@@ -117,7 +127,8 @@ class _HomePageState extends State<HomePage> {
       } else {
         if (mounted) {
           setState(() {
-            _errorMessage = "Failed to load posts. Code: ${response.statusCode}";
+            _errorMessage =
+                "Failed to load posts. Code: ${response.statusCode}";
           });
           Get.snackbar('Error', 'Failed to load posts: ${response.statusCode}');
         }
@@ -126,7 +137,8 @@ class _HomePageState extends State<HomePage> {
       debugPrint("Error fetching posts: $e");
       if (mounted) {
         setState(() {
-          _errorMessage = "Something went wrong. Please check your internet connection.";
+          _errorMessage =
+              "Something went wrong. Please check your internet connection.";
         });
         Get.snackbar('Error', 'Failed to load posts: $e');
       }
@@ -155,9 +167,13 @@ class _HomePageState extends State<HomePage> {
         if (mounted) {
           setState(() {
             _isLoadingUsers = false;
-            _userErrorMessage = "No authentication token found. Please log in again.";
+            _userErrorMessage =
+                "No authentication token found. Please log in again.";
           });
-          Get.snackbar('Error', 'No authentication token found. Please log in again.');
+          Get.snackbar(
+            'Error',
+            'No authentication token found. Please log in again.',
+          );
           Get.offAllNamed('/login');
         }
         return;
@@ -203,7 +219,8 @@ class _HomePageState extends State<HomePage> {
       debugPrint("Error fetching users: $e");
       if (mounted) {
         setState(() {
-          _userErrorMessage = "Something went wrong. Please check your internet connection.";
+          _userErrorMessage =
+              "Something went wrong. Please check your internet connection.";
         });
         Get.snackbar('Error', 'Failed to load users: $e');
       }
@@ -230,7 +247,8 @@ class _HomePageState extends State<HomePage> {
       setState(() {
         _allPosts.clear();
         _suggestedUsers.clear();
-        _page = 1;
+        _nextCursorId = null;
+        _nextCursorCreatedAt = null;
         _hasMorePosts = true;
         _errorMessage = null;
         _userErrorMessage = null;
@@ -261,7 +279,6 @@ class _HomePageState extends State<HomePage> {
     return 'Just now';
   }
 
-  // Helper to format like count (e.g., 1300 -> "1.3k")
   String _formatLikeCount(int count) {
     if (count >= 1000) {
       double kCount = count / 1000;
@@ -341,10 +358,7 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 8),
         Text(
           post['content'] ?? 'No Content',
-          style: getTextStyle(
-            color: AppColors.blackText,
-            fontSize: 14,
-          ),
+          style: getTextStyle(color: AppColors.blackText, fontSize: 14),
         ),
         const SizedBox(height: 10),
         ClipRRect(
@@ -403,39 +417,12 @@ class _HomePageState extends State<HomePage> {
     return (parts[0][0] + (parts.length > 1 ? parts[1][0] : '')).toUpperCase();
   }
 
-  String? _getUserIdFromToken(String token) {
-    try {
-      final parts = token.split('.');
-      if (parts.length != 3) return null;
-      var payload = parts[1];
-      payload = payload.replaceAll('-', '+').replaceAll('_', '/');
-      switch (payload.length % 4) {
-        case 2:
-          payload += '==';
-          break;
-        case 3:
-          payload += '=';
-          break;
-      }
-      final decoded = base64.decode(payload);
-      final jsonStr = utf8.decode(decoded);
-      final data = jsonDecode(jsonStr);
-      return data['sub'] as String?;
-    } catch (e) {
-      debugPrint('Error parsing token: $e');
-      return null;
-    }
-  }
-
   Future<void> _likePost(Map<String, dynamic> post) async {
     final token = await StorageService.token;
-    if (token == null) {
-      Get.snackbar('Error', 'No authentication token found. Please log in again.');
-      return;
-    }
-    final userId = _getUserIdFromToken(token);
-    if (userId == null) {
-      Get.snackbar('Error', 'Invalid token. Please log in again.');
+    final userId = await StorageService.userId;
+    if (token == null || userId == null) {
+      Get.snackbar('Error', 'Authentication error. Please log in again.');
+      if (mounted) Get.offAllNamed('/login');
       return;
     }
 
@@ -445,7 +432,9 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       post['liked'] = !oldLiked;
       post['like_count'] = oldLiked ? oldCount - 1 : oldCount + 1;
-      print('Optimistic update: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}');
+      print(
+        'Optimistic update: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}',
+      );
     });
 
     try {
@@ -460,17 +449,23 @@ class _HomePageState extends State<HomePage> {
 
       print('POST like response: ${response.statusCode} - ${response.body}');
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         final json = jsonDecode(response.body);
         final data = json['data'];
-        final newLikeCount = data['likeCount'] is int ? data['likeCount'] : oldCount;
+        final newLikeCount = data['likeCount'] is int
+            ? data['likeCount']
+            : oldCount;
         if (mounted) {
           setState(() {
             post['liked'] = data['liked'] ?? false;
             post['like_count'] = newLikeCount;
-            print('Updated post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}');
+            print(
+              'Updated post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}',
+            );
             if (newLikeCount == oldCount && data['liked'] != oldLiked) {
-              print('Warning: likeCount did not change in API response, using optimistic count');
+              print(
+                'Warning: likeCount did not change in API response, using optimistic count',
+              );
             }
           });
         }
@@ -479,7 +474,9 @@ class _HomePageState extends State<HomePage> {
         setState(() {
           post['liked'] = oldLiked;
           post['like_count'] = oldCount;
-          print('Reverted: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}');
+          print(
+            'Reverted: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}',
+          );
         });
         Get.snackbar('Error', 'Failed to toggle like: ${response.statusCode}');
         if (response.statusCode == 401) {
@@ -492,45 +489,12 @@ class _HomePageState extends State<HomePage> {
       setState(() {
         post['liked'] = oldLiked;
         post['like_count'] = oldCount;
-        print('Reverted on error: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}');
+        print(
+          'Reverted on error: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}',
+        );
       });
       debugPrint('Error toggling like: $e');
       Get.snackbar('Error', 'Failed to toggle like. Check your connection.');
-    }
-  }
-
-  Future<void> _fetchLikeStatus(Map<String, dynamic> post) async {
-    final token = await StorageService.token;
-    if (token == null) return;
-
-    try {
-      final response = await http.get(
-        Uri.parse('$baseurl/posts/${post['id']}/like'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
-
-      print('GET like status response: ${response.statusCode} - ${response.body}');
-
-      if (response.statusCode == 200) {
-        final json = jsonDecode(response.body);
-        final data = json['data'];
-        if (mounted) {
-          setState(() {
-            post['liked'] = data['liked'] ?? false;
-            // Only update like_count if API provides a fresher value
-            if (data['likeCount'] is int && data['likeCount'] != post['like_count']) {
-              post['like_count'] = data['likeCount'];
-              print('Updated like_count from GET /like for post[${post['id']}]: ${post['like_count']}');
-            }
-            print('Fetched like status for post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}');
-          });
-        }
-      } else if (response.statusCode == 401) {
-        await StorageService.logoutUser();
-        Get.offAllNamed('/login');
-      }
-    } catch (e) {
-      debugPrint('Error fetching like status: $e');
     }
   }
 
@@ -591,10 +555,7 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 10),
               Text(
                 'Overall: A. Pump: A. Stamina: A. Sleep: 9. Calories: 804',
-                style: getTextStyle(
-                  color: AppColors.blackText,
-                  fontSize: 14,
-                ),
+                style: getTextStyle(color: AppColors.blackText, fontSize: 14),
               ),
               const SizedBox(height: 10),
               Row(
@@ -639,7 +600,8 @@ class _HomePageState extends State<HomePage> {
                                 title: '1 sets Triceps Extension (Cable)',
                               ),
                               const WorkoutStep(
-                                title: '1 sets Single Arm Triceps Pushdown (Cable)',
+                                title:
+                                    '1 sets Single Arm Triceps Pushdown (Cable)',
                               ),
                               const WorkoutStep(title: 'Treadmill'),
                               const SizedBox(height: 0),
@@ -648,7 +610,8 @@ class _HomePageState extends State<HomePage> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => const HomeWorkoutDetails(),
+                                      builder: (context) =>
+                                          const HomeWorkoutDetails(),
                                     ),
                                   );
                                 },
@@ -791,7 +754,8 @@ class _HomePageState extends State<HomePage> {
                       scrollDirection: Axis.horizontal,
                       itemCount: 5,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      separatorBuilder: (context, index) => const SizedBox(width: 10),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 10),
                       itemBuilder: (context, index) => Container(
                         width: 150,
                         decoration: BoxDecoration(
@@ -809,7 +773,8 @@ class _HomePageState extends State<HomePage> {
                     scrollDirection: Axis.horizontal,
                     itemCount: _suggestedUsers.length,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    separatorBuilder: (context, index) => const SizedBox(width: 10),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: 10),
                     itemBuilder: (context, index) =>
                         SuggestedUserCard(user: _suggestedUsers[index]),
                   ),
