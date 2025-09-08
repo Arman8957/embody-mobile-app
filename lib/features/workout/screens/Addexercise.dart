@@ -1,27 +1,16 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
-import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
-import 'package:michaelcurranmc/features/workout/widgets/add_exercise_dialog.dart';
+
+import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
 
 class AddExercise extends StatelessWidget {
   final ExerciseListController controller = Get.put(ExerciseListController());
-  final CreateWorkflowController workflowController = Get.put(CreateWorkflowController());
+
   AddExercise({super.key});
-
-  final RxSet<String> selectedExercises = <String>{}.obs;
-
-  void _showAddExerciseDialog() => Get.dialog(AddExerciseDialog());
-
-  void _toggleExerciseSelection(String id) {
-    selectedExercises.contains(id)
-        ? selectedExercises.remove(id)
-        : selectedExercises.add(id);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +23,9 @@ class AddExercise extends StatelessWidget {
       ),
       body: Column(
         children: [
-          _buildsearchbar(context),
+          _buildSearchBar(context),
 
-          // 📋 Exercise list
+          /// 📋 Exercise list
           Expanded(
             child: Obx(
               () => controller.filteredExercises.isEmpty
@@ -45,8 +34,9 @@ class AddExercise extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       itemCount: controller.filteredExercises.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (_, i) =>
-                          _buildExerciseTile(controller.filteredExercises[i]),
+                      itemBuilder: (_, i) => _buildExerciseTile(
+                        controller.filteredExercises[i],
+                      ),
                     ),
             ),
           ),
@@ -54,20 +44,40 @@ class AddExercise extends StatelessWidget {
           _buildBottomSelectionButton(),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showAddExerciseDialog,
-        backgroundColor: AppColors.checkboxColor,
-        child: const Icon(Icons.add, color: Colors.white),
+    );
+  }
+
+  /// 🔍 Search
+  Widget _buildSearchBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: TextField(
+        onChanged: controller.updateSearchQuery,
+        style: const TextStyle(color: Colors.black),
+        decoration: InputDecoration(
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: AppColors.greenbutton),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: AppColors.unselected),
+          ),
+          hintText: "Search exercises...",
+          prefixIcon: const Icon(Iconsax.search_normal_1),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        ),
       ),
     );
   }
 
-  Widget _buildExerciseTile(dynamic exercise) {
+  /// 🏋️ Exercise Tile
+  Widget _buildExerciseTile(Exercise exercise) {
     return Obx(() {
-      final isSelected = selectedExercises.contains(exercise.id);
+      final isSelected = controller.isExerciseSelected(exercise);
 
       return GestureDetector(
-        onTap: () => _toggleExerciseSelection(exercise.id),
+        onTap: () => controller.toggleExerciseSelection(exercise),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
@@ -83,10 +93,7 @@ class AddExercise extends StatelessWidget {
               motion: const ScrollMotion(),
               children: [
                 SlidableAction(
-                  onPressed: (_) {
-                    workflowController.removeSetFromExercise(exercise.id, 0);
-                    selectedExercises.remove(exercise.id);
-                  },
+                  onPressed: (_) => controller.removeExerciseById(exercise.id),
                   backgroundColor: Colors.red,
                   foregroundColor: Colors.white,
                   icon: Icons.delete,
@@ -110,7 +117,7 @@ class AddExercise extends StatelessWidget {
                   color: isSelected ? AppColors.success : Colors.black,
                 ),
               ),
-              subtitle: Text("${exercise.sets.length} set(s)"),
+              subtitle: Text("Type: ${exercise.type}"),
             ),
           ),
         ),
@@ -118,22 +125,16 @@ class AddExercise extends StatelessWidget {
     });
   }
 
+  /// ✅ Bottom button
   Widget _buildBottomSelectionButton() {
     return Obx(
-      () => selectedExercises.isNotEmpty
+      () => controller.selectedExercises.isNotEmpty
           ? Container(
               padding: const EdgeInsets.all(16),
               child: ElevatedButton(
                 onPressed: () {
-                  for (final id in selectedExercises) {
-                    final index = controller.filteredExercises.indexWhere(
-                      (ex) => ex.id == id,
-                    );
-                    if (index != -1) {
-                      controller.selectExerciseByIndex(index);
-                    }
-                  }
-                  Get.back();
+                  // Handle selected exercises (send to workflow, save, etc.)
+                  Get.back(result: controller.selectedExercises);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.success,
@@ -143,7 +144,7 @@ class AddExercise extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  '${selectedExercises.length} exercise${selectedExercises.length == 1 ? '' : 's'} selected',
+                  '${controller.selectedExercises.length} exercise${controller.selectedExercises.length == 1 ? '' : 's'} selected',
                 ),
               ),
             )
@@ -160,34 +161,5 @@ class AddExercise extends StatelessWidget {
       default:
         return Icons.sports_gymnastics;
     }
-  }
-
-  Widget _buildsearchbar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: TextField(
-        onChanged: controller.filteredExercises.isEmpty
-            ? null
-            : (value) {
-                controller.searchQuery.value = value;
-                controller.filterExercises();
-              },
-        style: const TextStyle(color: Colors.black),
-        decoration: InputDecoration(
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: AppColors.greenbutton),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: AppColors.unselected),
-          ),
-          focusColor: AppColors.greenbutton,
-          hintText: "Search exercises...",
-          prefixIcon: const Icon(Iconsax.search_normal_1),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-      ),
-    );
   }
 }

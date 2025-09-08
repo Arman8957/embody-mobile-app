@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
 import 'package:michaelcurranmc/features/workout/models/set_model.dart';
@@ -28,7 +30,13 @@ class ExerciseListController extends GetxController {
     'plyometric',
     'powerlifting',
     'olympic_lifting',
+    'bodyweight',
+    'core',
+    'plyometrics',
+    'hybrid',
+    'isometric',
   ];
+
   final exerciseMeasurements = ['KM', 'KG'];
 
   @override
@@ -37,27 +45,7 @@ class ExerciseListController extends GetxController {
     selectedType.value = exerciseTypes.first;
     selectedUnit.value = exerciseMeasurements.first;
 
-    exercises.addAll([
-      Exercise(
-        id: '1',
-        workoutId: '1',
-        name: 'Push Ups',
-        type: 'strength',
-        timerActive: false,
-        createdAt: DateTime.now(),
-        sets: <ExerciseSet>[].obs,
-      ),
-      Exercise(
-        id: '2',
-        workoutId: '2',
-        name: 'Running',
-        type: 'cardio',
-        timerActive: false,
-        createdAt: DateTime.now(),
-        sets: <ExerciseSet>[].obs,
-      ),
-    ]);
-    filteredExercises.assignAll(exercises);
+    loadExercisesFromAsset();
 
     debounce(
       searchQuery,
@@ -65,24 +53,74 @@ class ExerciseListController extends GetxController {
       time: const Duration(milliseconds: 300),
     );
   }
+    /// Get selected exercise by index
+  Exercise? getSelectedExerciseByIndex(int selectionIndex) {
+    if (selectionIndex < 0 || selectionIndex >= selectedExercises.length) {
+      return null;
+    }
+    return selectedExercises[selectionIndex];
+  }
 
-  // Search
+  /// Load exercises from JSON asset
+  Future<void> loadExercisesFromAsset() async {
+    try {
+      final jsonStr = await rootBundle
+          .loadString('lib/features/workout/jsons/exerciseList.json');
+      final List<dynamic> data = json.decode(jsonStr);
+
+      exercises.clear();
+      int counter = 0;
+
+      for (final item in data) {
+        if (item is Map<String, dynamic>) {
+          final name = (item['name'] ?? '').toString().trim();
+          final type = (item['type'] ?? 'bodyweight').toString().trim();
+          if (name.isEmpty) continue;
+
+          final id = '${DateTime.now().millisecondsSinceEpoch}_$counter';
+          exercises.add(
+            Exercise(
+              id: id,
+              workoutId: id,
+              name: name,
+              type: type,
+              timerActive: false,
+              createdAt: DateTime.now(),
+              sets: <ExerciseSet>[].obs,
+            ),
+          );
+          counter++;
+        }
+      }
+
+      filteredExercises.assignAll(exercises);
+    } catch (e) {
+      debugPrint('Failed to load exercises json: $e');
+    }
+  }
+
+  /// Search
   void updateSearchQuery(String query) => searchQuery.value = query;
 
   void filterExercises() {
-    filteredExercises.assignAll(
-      searchQuery.isEmpty
-          ? exercises
-          : exercises.where(
-              (e) =>
-                  e.name.toLowerCase().contains(
-                    searchQuery.value.toLowerCase(),
-                  ) ||
-                  e.type.toLowerCase().contains(
-                    searchQuery.value.toLowerCase(),
-                  ),
-            ),
-    );
+    final q = searchQuery.value.trim().toLowerCase();
+    final selType = selectedType.value.trim().toLowerCase();
+
+    Iterable<Exercise> list = exercises;
+
+    if (selType.isNotEmpty) {
+      list = list.where((e) => e.type.toLowerCase() == selType);
+    }
+
+    if (q.isNotEmpty) {
+      list = list.where(
+        (e) =>
+            e.name.toLowerCase().contains(q) ||
+            e.type.toLowerCase().contains(q),
+      );
+    }
+
+    filteredExercises.assignAll(list.toList());
   }
 
   void clearSearch() {
@@ -90,21 +128,22 @@ class ExerciseListController extends GetxController {
     filterExercises();
   }
 
-  // Add exercise
-  void addExercise({required String name, required String type, String? unit}) {
+  /// Add exercise
+  void addExercise({required String name, required String type}) {
     final id = DateTime.now().millisecondsSinceEpoch.toString();
-    exercises.add(
-      Exercise(
-        id: id,
-        workoutId: id,
-        name: name,
-        type: type,
-        timerActive: false,
-        createdAt: DateTime.now(),
-        sets: <ExerciseSet>[].obs,
-      ),
+    final exercise = Exercise(
+      id: id,
+      workoutId: id,
+      name: name,
+      type: type,
+      timerActive: false,
+      createdAt: DateTime.now(),
+      sets: <ExerciseSet>[].obs,
     );
+
+    exercises.add(exercise);
     filteredExercises.assignAll(exercises);
+
     Get.snackbar(
       'Success',
       'Exercise "$name" added!',
@@ -112,40 +151,32 @@ class ExerciseListController extends GetxController {
     );
   }
 
-  // Remove exercise
+  /// Remove exercise
   void removeExerciseById(String exerciseId) {
     exercises.removeWhere((e) => e.id == exerciseId);
     filteredExercises.assignAll(exercises);
     selectedExercises.removeWhere((e) => e.id == exerciseId);
-    selectedIndices.removeWhere(
-      (index) => index < exercises.length && exercises[index].id == exerciseId,
-    );
     exercises.refresh();
   }
 
-  // Selection helpers
-  void selectExerciseByIndex(int index) {
-    if (index < 0 ||
-        index >= exercises.length ||
-        selectedIndices.contains(index)) {
-      return;
+  /// Selection helpers
+  void toggleExerciseSelection(Exercise exercise) {
+    if (selectedExercises.contains(exercise)) {
+      selectedExercises.remove(exercise);
+    } else {
+      selectedExercises.add(exercise);
     }
-    selectedIndices.add(index);
-    selectedExercises.add(exercises[index]);
   }
 
-  bool isExerciseSelected(int index) => selectedIndices.contains(index);
-
-  Exercise? getSelectedExerciseByIndex(int selectionIndex) =>
-      (selectionIndex >= 0 && selectionIndex < selectedExercises.length)
-      ? selectedExercises[selectionIndex]
-      : null;
+  bool isExerciseSelected(Exercise exercise) =>
+      selectedExercises.contains(exercise);
 
   @override
   void onClose() {
     measurementController.dispose();
     repsController.dispose();
     nameController.dispose();
+    timecontroller.dispose();
     super.onClose();
   }
 }

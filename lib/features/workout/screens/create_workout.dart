@@ -20,22 +20,21 @@ class CreateWorkout extends StatefulWidget {
 class _CreateWorkoutState extends State<CreateWorkout> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  final CreateWorkflowController controller = Get.put(
-    CreateWorkflowController(),
-  );
+  final CreateWorkflowController controller = Get.put(CreateWorkflowController());
   final ExerciseListController exercisecontroller = Get.put(
-    permanent: true, // keeps alive while app runs
+    permanent: true,
     ExerciseListController(),
   );
   final WorkoutService workoutService = Get.put(WorkoutService());
   bool isLoading = false;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
       appBar: _buildAppBar(),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Padding(
           padding: const EdgeInsets.all(8.0),
           child: Obx(
@@ -43,12 +42,14 @@ class _CreateWorkoutState extends State<CreateWorkout> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildTitleSection(),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 _buildDescriptionSection(),
-                SizedBox(height: 30),
+                const SizedBox(height: 30),
+
+                // Selected Exercises
                 ListView.builder(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: exercisecontroller.selectedExercises.length,
                   itemBuilder: (context, index) {
                     return Padding(
@@ -58,15 +59,15 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                   },
                 ),
 
+                // Add Exercise Button
                 Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: _buildbutton(
                     onTap: () {
-                      Get.to(AddExercise());
+                      Get.to( AddExercise());
                     },
                     iconcolor: AppColors.greenbutton,
                     textColor: AppColors.greenbutton,
-
                     title: "Add Exercise",
                     color: AppColors.greenbutton,
                   ),
@@ -80,142 +81,164 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   }
 
   PreferredSizeWidget _buildAppBar() => AppBar(
-    backgroundColor: AppColors.primaryBackground,
-    elevation: 0,
-    leading: IconButton(
-      icon: Icon(Icons.keyboard_arrow_down, color: AppColors.textPrimary),
-      onPressed: () {
-        Get.back();
-      },
-    ),
-    title: Text(
-      '00:00',
-      style: getTextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      ),
-    ),
-    centerTitle: true,
-    actions: [
-      Container(
-        margin: EdgeInsets.only(right: 16, top: 8, bottom: 8),
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: AppColors.success,
-          borderRadius: BorderRadius.circular(20),
+        backgroundColor: AppColors.primaryBackground,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.keyboard_arrow_down, color: AppColors.textPrimary),
+          onPressed: () {
+            Get.back();
+          },
         ),
-        child: Center(
-          child: TextButton(
-            onPressed: () {
-              showCongratulationsDialog(context);
-              if(exercisecontroller.nameController.text.isEmpty || exercisecontroller.selectedExercises.isEmpty){
-                Get.snackbar('Error', 'Please add an exercise');
-                return;
-              }
+        title: Text(
+          '00:00',
+          style: getTextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          Container(
+            margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: AppColors.success,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Center(
+              child: TextButton(
+                onPressed: () async {
+                  if (_titleController.text.isEmpty ||
+                      exercisecontroller.selectedExercises.isEmpty) {
+                    Get.snackbar('Error', 'Please add a title and at least one exercise');
+                    return;
+                  }
 
-              workoutService.postWorkout(
-                title: _titleController.text,
-                description: _descriptionController.text,
-                exercises: exercisecontroller.selectedExercises.map(  (e) => e.toJson()).toList(),
-              );
-            debugPrint('Finish Pressed');
-            debugPrint(exercisecontroller.selectedExercises[0].sets[0].reps.toString());
-            },
-            child: Text(
-              'Finish',
-              style: getTextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
+                  // ✅ Clean payload mapping
+                  final exercisesPayload = exercisecontroller.selectedExercises.map((e) {
+                    return {
+                      "name": e.name,
+                      "type": e.type,
+                      "sets": e.sets.map((s) {
+                        return {
+                          "setNumber": s.setNumber,
+                          "reps": s.reps,
+                          "weight": s.weight,
+                          "distanceKm": s.distanceKm,
+                          "duration": s.duration,
+                        };
+                      }).toList(),
+                    };
+                  }).toList();
+
+                  final response = await workoutService.postWorkout(
+                    title: _titleController.text,
+                    description: _descriptionController.text,
+                    exercises: exercisesPayload,
+                  );
+
+                  if (response != null) {
+                    showCongratulationsDialog(context);
+                    _titleController.clear();
+                    _descriptionController.clear();
+                    exercisecontroller.selectedExercises.clear();
+                  }
+                },
+                child: Text(
+                  'Finish',
+                  style: getTextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    ],
-  );
+        ],
+      );
 
   Widget _buildTitleSection() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        'Title your activity',
-        style: getTextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
-      ),
-      SizedBox(height: 8),
-      Container(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.primaryBackground,
-          border: Border.all(color: AppColors.textSecondary.withOpacity(0.3)),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: TextField(
-          controller: _titleController,
-          decoration: InputDecoration(
-            hintText: 'e.g., Morning Run, Gym Session',
-            hintStyle: getTextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
-            border: InputBorder.none,
-          ),
-          style: getTextStyle(fontSize: 14, color: AppColors.textPrimary),
-        ),
-      ),
-    ],
-  );
-
-  Widget _buildDescriptionSection() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.check_box_outline_blank,
-            size: 18,
-            color: AppColors.textSecondary,
-          ),
-          SizedBox(width: 8),
           Text(
-            'Description (Optional)',
+            'Title your activity',
             style: getTextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),
-        ],
-      ),
-      SizedBox(height: 8),
-      Container(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.primaryBackground,
-          border: Border.all(color: AppColors.textSecondary.withOpacity(0.3)),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: TextField(
-          controller: _descriptionController,
-          maxLines: 3,
-          decoration: InputDecoration(
-            hintText: 'e.g., Morning Run, Gym Session',
-            hintStyle: getTextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.primaryBackground,
+              border: Border.all(color: AppColors.textSecondary.withOpacity(0.3)),
+              borderRadius: BorderRadius.circular(8),
             ),
-            border: InputBorder.none,
+            child: TextField(
+              controller: _titleController,
+              decoration: InputDecoration(
+                hintText: 'e.g., Morning Run, Gym Session',
+                hintStyle: getTextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                ),
+                border: InputBorder.none,
+              ),
+              style: getTextStyle(fontSize: 14, color: AppColors.textPrimary),
+            ),
           ),
-          style: getTextStyle(fontSize: 14, color: AppColors.textPrimary),
-        ),
-      ),
-    ],
-  );
+        ],
+      );
+
+  Widget _buildDescriptionSection() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.check_box_outline_blank,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Description (Optional)',
+                style: getTextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.primaryBackground,
+              border: Border.all(color: AppColors.textSecondary.withOpacity(0.3)),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: TextField(
+              controller: _descriptionController,
+              maxLines: 3,
+              decoration: InputDecoration(
+                hintText: 'e.g., Morning Run, Gym Session',
+                hintStyle: getTextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                ),
+                border: InputBorder.none,
+              ),
+              style: getTextStyle(fontSize: 14, color: AppColors.textPrimary),
+            ),
+          ),
+        ],
+      );
 }
 
 Widget _buildbutton({
@@ -229,7 +252,6 @@ Widget _buildbutton({
     onTap: onTap,
     child: Container(
       height: 32,
-
       decoration: BoxDecoration(
         color: AppColors.primaryBackground,
         border: Border.all(color: color),
@@ -240,7 +262,7 @@ Widget _buildbutton({
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.add, color: iconcolor, size: 18),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Text(
               title,
               style: getTextStyle(
@@ -262,10 +284,10 @@ void showCongratulationsDialog(BuildContext context) {
     barrierDismissible: false,
     barrierColor: Colors.transparent,
     pageBuilder: (context, animation, secondaryAnimation) =>
-        CongratulationsDialog(),
+        const CongratulationsDialog(),
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       return FadeTransition(opacity: animation, child: child);
     },
-    transitionDuration: Duration(milliseconds: 200),
+    transitionDuration: const Duration(milliseconds: 200),
   );
 }
