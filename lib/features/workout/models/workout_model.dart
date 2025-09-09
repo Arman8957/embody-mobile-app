@@ -1,4 +1,6 @@
 import 'dart:convert';
+
+
 import 'data_model.dart';
 
 WorkoutModel workoutModelFromJson(String str) =>
@@ -25,4 +27,99 @@ class WorkoutModel {
         "status": status,
         "data": data.toJson(),
       };
+}
+class Workout {
+  final String id;
+  final String title;
+  final String description;
+  final bool isPublic;
+  final bool timerActive;
+  final List<Exercise> exercises;
+  final User user;
+
+  Workout({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.isPublic,
+    required this.timerActive,
+    required this.exercises,
+    required this.user,
+  });
+
+  factory Workout.fromJson(Map<String, dynamic> json) {
+    return Workout(
+      id: json['_id'] ?? '',
+      title: json['title'] ?? '',
+      description: json['description'] ?? '',
+      isPublic: json['is_public'] ?? false,
+      timerActive: json['timer_active'] ?? false,
+      exercises: (json['exercises'] as List<dynamic>? ?? [])
+          .map((e) => Exercise.fromJson(e))
+          .toList(),
+      user: User.fromJson(json['user'] ?? {}),
+    );
+  }
+}
+
+class Exercise {
+  final String id;
+  final String name;
+  final String type;
+  final List<WorkoutSet> sets;
+
+  Exercise({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.sets,
+  });
+
+  factory Exercise.fromJson(Map<String, dynamic> json) {
+    return Exercise(
+      id: json['_id'] ?? '',
+      name: json['name'] ?? '',
+      type: json['type'] ?? '',
+      sets: (json['sets'] as List<dynamic>? ?? [])
+          .map((s) => WorkoutSet.fromJson(s))
+          .toList(),
+    );
+  }
+}
+
+class WorkoutSet {
+  final int reps;
+  final int weight;
+  final String duration;
+
+  WorkoutSet({
+    required this.reps,
+    required this.weight,
+    required this.duration,
+  });
+
+  factory WorkoutSet.fromJson(Map<String, dynamic> json) {
+    return WorkoutSet(
+      reps: json['reps'] ?? 0,
+      weight: json['weight'] ?? 0,
+      duration: json['duration']?.toString() ?? "0",
+    );
+  }
+}
+
+class User {
+  final String id;
+  final String displayName;
+
+  User({
+    required this.id,
+    required this.displayName,
+  });
+
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['_id'] ?? '',
+      displayName: json['displayName'] ?? 'Unknown',
+    );
+  }
 }

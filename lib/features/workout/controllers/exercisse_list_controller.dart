@@ -53,7 +53,8 @@ class ExerciseListController extends GetxController {
       time: const Duration(milliseconds: 300),
     );
   }
-    /// Get selected exercise by index
+
+  /// Get selected exercise by index
   Exercise? getSelectedExerciseByIndex(int selectionIndex) {
     if (selectionIndex < 0 || selectionIndex >= selectedExercises.length) {
       return null;
@@ -64,8 +65,9 @@ class ExerciseListController extends GetxController {
   /// Load exercises from JSON asset
   Future<void> loadExercisesFromAsset() async {
     try {
-      final jsonStr = await rootBundle
-          .loadString('lib/features/workout/jsons/exerciseList.json');
+      final jsonStr = await rootBundle.loadString(
+        'lib/features/workout/jsons/exerciseList.json',
+      );
       final List<dynamic> data = json.decode(jsonStr);
 
       exercises.clear();

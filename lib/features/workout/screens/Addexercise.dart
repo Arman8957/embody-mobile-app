@@ -1,14 +1,17 @@
+// ignore_for_file: file_names, must_be_immutable
+
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
-
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
 
 class AddExercise extends StatelessWidget {
   final ExerciseListController controller = Get.put(ExerciseListController());
+  TextEditingController searchController = TextEditingController();
 
   AddExercise({super.key});
 
@@ -16,6 +19,16 @@ class AddExercise extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
+      floatingActionButton: CircleAvatar(
+        backgroundColor: AppColors.greenbutton,
+        radius: 30,
+        child: IconButton(
+          onPressed: () {
+            Workoutcontroller().showaddexercise(context);
+          },
+          icon: Icon(Iconsax.add, color: AppColors.primaryBackground, size: 30),
+        ),
+      ),
       appBar: AppBar(
         title: const Text('Exercise List'),
         backgroundColor: AppColors.success,
@@ -34,9 +47,8 @@ class AddExercise extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       itemCount: controller.filteredExercises.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (_, i) => _buildExerciseTile(
-                        controller.filteredExercises[i],
-                      ),
+                      itemBuilder: (_, i) =>
+                          _buildExerciseTile(controller.filteredExercises[i]),
                     ),
             ),
           ),
@@ -52,6 +64,7 @@ class AddExercise extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: TextField(
+       controller: searchController,
         onChanged: controller.updateSearchQuery,
         style: const TextStyle(color: Colors.black),
         decoration: InputDecoration(
@@ -65,6 +78,13 @@ class AddExercise extends StatelessWidget {
           ),
           hintText: "Search exercises...",
           prefixIcon: const Icon(Iconsax.search_normal_1),
+          suffixIcon: IconButton(
+            onPressed: () {
+              controller.clearSearch();
+              searchController.clear();
+            },
+            icon: Icon(Iconsax.close_circle5, color: AppColors.unselected),
+          ),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),

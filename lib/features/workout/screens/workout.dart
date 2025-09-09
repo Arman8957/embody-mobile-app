@@ -21,82 +21,73 @@ class Workout_page extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.primaryBackground,
         appBar: CoustomAppbar(title: "Workout"),
-
-        body: SingleChildScrollView(
-          child: Column(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SingleChildScrollView(child: _CalendarHeaderWidget(context)),
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Divider(color: Colors.grey.shade300, height: 1),
-                  ),
-                  CustomCalendarWidget(),
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      children: [
-                        Text(
-                          "Workout",
-                          style: getTextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF2D3748),
-                          ),
-                        ),
-                      ],
+        body: RefreshIndicator(
+          
+          backgroundColor: AppColors.primaryBackground,
+          color: AppColors.greenbutton,
+          onRefresh: () async {
+            // Assuming Workoutcontroller has a refresh method; otherwise, implement as needed
+            await Get.find<Workoutcontroller>().refreshData(); // Placeholder; replace with actual refresh logic if available
+            await Future.delayed(const Duration(seconds: 1)); // Simulate refresh delay
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(), // Ensure it's always scrollable for refresh
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _CalendarHeaderWidget(context),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Divider(color: Colors.grey.shade300, height: 1),
+                ),
+                CustomCalendarWidget(),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Text(
+                    "Workout",
+                    style: getTextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF2D3748),
                     ),
                   ),
-
-                  Padding(
-                    padding: const EdgeInsets.all(12.0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _CustomButtonWidget(
-                            onTap: () {
-                              Get.to(CreateWorkout());
-                            },
-                            title: "Start An Instant Workout",
-                          ),
-                        ),
-                      ],
-                    ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: _CustomButtonWidget(
+                    onTap: () => Get.to(() => CreateWorkout()),
+                    title: "Start An Instant Workout",
                   ),
-
-                  Container(
-                    color: AppColors.backgroundLight,
-                    child: TabBar(
-                      labelColor: AppColors.logoBg,
-                      unselectedLabelColor: AppColors.blackText,
-                      indicator: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: AppColors.primaryBackground,
-                        border: Border.all(color: AppColors.borderColor),
-                      ),
-                      indicatorPadding: EdgeInsets.symmetric(
-                        horizontal: 0,
-                        vertical: 6,
-                      ),
-                      indicatorWeight: 2,
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      tabs: [
-                        Tab(text: 'Plans'),
-                        Tab(text: 'Tamplates'),
-                        Tab(text: 'History'),
-                      ],
+                ),
+                Container(
+                  color: AppColors.backgroundLight,
+                  child: TabBar(
+                    labelColor: AppColors.logoBg,
+                    unselectedLabelColor: AppColors.blackText,
+                    indicator: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: AppColors.primaryBackground,
+                      border: Border.all(color: AppColors.borderColor),
                     ),
+                    indicatorPadding: const EdgeInsets.symmetric(
+                      horizontal: 0,
+                      vertical: 6,
+                    ),
+                    indicatorWeight: 2,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    tabs: const [
+                      Tab(text: 'Plans'),
+                      Tab(text: 'Tamplates'),
+                      Tab(text: 'History'),
+                    ],
                   ),
-                ],
-              ),
-              SizedBox(
-                height: MediaQuery.of(context).size.height * 0.50,
-
-                child: WorkoutTabbar(),
-              ),
-            ],
+                ),
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.50,
+                  child: WorkoutTabbar(),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -107,9 +98,9 @@ class Workout_page extends StatelessWidget {
 Widget _CalendarHeaderWidget(BuildContext context) {
   final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
   return Container(
-    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     decoration: BoxDecoration(
-      gradient: LinearGradient(
+      gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
@@ -122,7 +113,7 @@ Widget _CalendarHeaderWidget(BuildContext context) {
         BoxShadow(
           color: Colors.black.withOpacity(0.05),
           blurRadius: 8,
-          offset: Offset(0, 2),
+          offset: const Offset(0, 2),
         ),
       ],
     ),
@@ -134,88 +125,70 @@ Widget _CalendarHeaderWidget(BuildContext context) {
           style: getTextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF2D3748),
+            color: const Color(0xFF2D3748),
           ),
         ),
         Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               colors: [Color(0xFF48BB78), Color(0xFF38A169)],
             ),
             borderRadius: BorderRadius.circular(8),
             boxShadow: [
               BoxShadow(
-                color: Color(0xFF38A169).withOpacity(0.3),
+                color: const Color(0xFF38A169).withOpacity(0.3),
                 blurRadius: 8,
-                offset: Offset(0, 2),
+                offset: const Offset(0, 2),
               ),
             ],
           ),
           child: InkWell(
             onTap: () {
               showMenu(
-                shape: ShapeBorder.lerp(
-                  RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  0.5,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 color: AppColors.primaryBackground,
                 context: context,
-                position: RelativeRect.fromLTRB(200, 180, 0, 20),
+                position: const RelativeRect.fromLTRB(200, 180, 0, 20),
                 items: [
                   PopupMenuItem(
-                    child: InkWell(
-                      onTap: () {
-                        Get.to(CreateWorkout());
-                      },
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryBackground,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.grey.shade300),
-                        ),
-                        padding: EdgeInsets.all(8),
-                        child: Text('Workout'),
+                    onTap: () => Get.to(() => CreateWorkout()),
+                    child: Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBackground,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey.shade300),
                       ),
+                      padding: const EdgeInsets.all(8),
+                      child: const Text('Workout'),
                     ),
                   ),
                   PopupMenuItem(
-                    child: InkWell(
-                      onTap: () {
-                        Get.to(CreatePlan());
-                      },
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryBackground,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.grey.shade300),
-                        ),
-                        padding: EdgeInsets.all(8),
-                        child: Text('Plan'),
+                    onTap: () => Get.to(() => CreatePlan()),
+                    child: Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBackground,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey.shade300),
                       ),
+                      padding: const EdgeInsets.all(8),
+                      child: const Text('Plan'),
                     ),
                   ),
                   PopupMenuItem(
-                    child: InkWell(
-                      onTap: () {
-                        workoutcontroller.showRestDayDialog(context);
-                      },
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryBackground,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.grey.shade300),
-                        ),
-                        padding: EdgeInsets.all(8),
-                        child: Text('Rest Day'),
+                    onTap: () => workoutcontroller.showRestDayDialog(context),
+                    child: Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBackground,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey.shade300),
                       ),
+                      padding: const EdgeInsets.all(8),
+                      child: const Text('Rest Day'),
                     ),
                   ),
                 ],
@@ -224,13 +197,13 @@ Widget _CalendarHeaderWidget(BuildContext context) {
             },
             borderRadius: BorderRadius.circular(8),
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              child: Row(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'New',
-                    style: getTextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
@@ -267,15 +240,16 @@ Widget _CustomButtonWidget({
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.add, size: 18, color: AppColors.success),
-          SizedBox(width: 4),
+          const Icon(Icons.add, size: 18, color: AppColors.success),
+          const SizedBox(width: 4),
           Text(
             title,
             style: getTextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF48BB78),
+              color: const Color(0xFF48BB78),
             ),
           ),
         ],
