@@ -12,7 +12,7 @@ class WorkoutTabbar extends StatelessWidget {
       height: MediaQuery.of(context).size.height * 0.80,
       width: double.infinity,
       child: TabBarView(
-        children: [PlansList(), Tamplateslist(), Historylist()],
+        children: [Tamplateslist(), Tamplateslist(), Historylist()],
       ),
     );
   }

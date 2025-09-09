@@ -1,49 +1,73 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:get/route_manager.dart';
+import 'package:http/http.dart' as http;
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
+import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/workout/models/exercise_model.dart';
+import 'package:michaelcurranmc/features/workout/models/data_model.dart';
+import 'package:michaelcurranmc/features/workout/models/exercise_model.dart' as exercise_model;
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:michaelcurranmc/features/workout/screens/restday.dart';
+import 'package:michaelcurranmc/features/workout/widgets/add_exercise_dialog.dart';
+import 'package:michaelcurranmc/features/workout/widgets/body_strengthcard.dart';
 import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
 import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 
 class Workoutcontroller extends GetxController {
-  // RxList<Exercise> selectedExercises = <Exercise>[].obs;
   RxString searchQuery = ''.obs;
   bool isplan = false;
-  List<WorkoutModel> allworkouts = [];
-  List<Exercise> allExercises = [];
+  List<Workout> allworkouts = [];
+  List<exercise_model.Exercise> allExercises = [];
+  RxList<dynamic> workouts = <dynamic>[].obs;
+  var isLoading = false.obs;
 
-  final List<Map<String, dynamic>> workouts = [
-    {
-      'title': 'Full Body Strength',
-      'creator': 'Created By @jamesfisher',
-      'exercises': 2,
-      'sets': 6,
-      'reps': 50,
-      'duration': '60 mins',
-      'volume': '2.78 KG',
-    },
-    {
-      'title': 'Upper Body Power',
-      'creator': 'Created By @mikejohnson',
-      'exercises': 4,
-      'sets': 8,
-      'reps': 75,
-      'duration': '45 mins',
-      'volume': '3.25 KG',
-    },
-  ];
-
+  RxList<Data> workoutslist = <Data>[].obs;
+   // Cache the async read so we don't re-run the futures on every build
+  final Future<List<String?>> _initFuture = Future.wait([
+    StorageService.userId,
+    StorageService.token,
+  ]);
+ 
+Future<void> refreshData() async {
+    try {
+      isLoading.value = true;
+      final initData = await _initFuture;
+      final userId = initData[0];
+      final token = initData[1];
+      if (userId != null && token != null) {
+        await fetchUserWorkouts(userId, token);
+      }
+      // Add other fetch calls if needed, e.g.:
+      // await fetchPlans();
+      // await fetchHistory();
+      
+      // Call update() to notify UI if needed
+      update();
+    } catch (e) {
+      // Handle error, e.g., show snackbar
+      Get.snackbar('Error', 'Failed to refresh data: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
   void showWorkoutSummaryDialog(BuildContext context) {
     showDialog(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black54,
       builder: (_) => ShareWorkout(),
+    );
+  }
+    void showaddexercise(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => AddExerciseDialog(),
     );
   }
 
@@ -234,9 +258,8 @@ class Workoutcontroller extends GetxController {
     );
   }
 
-
   // Show workout summary
-  void showWorkoutSummary(Exercise exercise, BuildContext context) {
+  void showWorkoutSummary(exercise_model.Exercise exercise, BuildContext context) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -329,17 +352,47 @@ class Workoutcontroller extends GetxController {
     );
   }
 
+  Future<void> fetchUserWorkouts(String userId, String token) async {
+  try {
+    isLoading.value = true;
 
+    var headers = {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    };
 
+    var url = Uri.parse(
+      'https://embody-michaelcurranmc.onrender.com/workout/user/$userId/workouts',
+    );
 
+    var response = await http.get(url, headers: headers);
 
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
 
+      final List<dynamic>? rawList =
+          decoded["data"] != null ? decoded["data"]["workouts"] as List<dynamic>? : null;
 
+      if (rawList != null && rawList.isNotEmpty) {
+        // ✅ Parse directly into Workout objects
+        final parsed = rawList
+            .map((item) => Workout.fromJson(item as Map<String, dynamic>))
+            .toList();
 
-
-
-
+        workouts.value = parsed;
+      } else {
+        workouts.clear();
+      }
+    } else {
+      workouts.clear();
+      debugPrint("Failed: ${response.reasonPhrase}");
+    }
+  } catch (e) {
+    debugPrint("Error fetching workouts: $e");
+    workouts.clear();
+  } finally {
+    isLoading.value = false;
+  }
+}
 
 }
-  
-

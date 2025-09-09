@@ -1,3 +1,7 @@
+// ...existing code...
+import 'package:get/get_rx/src/rx_types/rx_types.dart';
+import 'package:michaelcurranmc/features/workout/models/set_model.dart';
+
 import 'exercise_model.dart';
 
 class Data {
@@ -27,20 +31,55 @@ class Data {
     required this.exercises,
   });
 
-  factory Data.fromJson(Map<String, dynamic> json) => Data(
-        id: json["id"],
-        title: json["title"],
-        templateId: json["template_id"],
-        description: json["description"],
-        isPublic: json["is_public"],
-        timerActive: json["timer_active"],
-        createdAt: DateTime.parse(json["created_at"]),
-        updatedAt: DateTime.parse(json["updated_at"]),
-        userId: json["user_id"],
-        postId: json["post_id"],
-        exercises: List<Exercise>.from(
-            json["exercises"].map((x) => Exercise.fromJson(x))),
-      );
+  factory Data.fromJson(Map<String, dynamic> json) {
+    // safe helper to parse DateTime
+    DateTime parseDate(dynamic v) {
+      try {
+        if (v == null) return DateTime.now();
+        if (v is DateTime) return v;
+        return DateTime.parse(v.toString());
+      } catch (_) {
+        return DateTime.now();
+      }
+    }
+
+    final exRaw = json["exercises"];
+    final List<Exercise> exList = (exRaw is List)
+        ? exRaw
+            .where((e) => e != null)
+            .map<Exercise>((x) {
+              try {
+                return Exercise.fromJson(Map<String, dynamic>.from(x));
+              } catch (_) {
+                // If Exercise.fromJson fails, return a minimal placeholder
+                return Exercise(
+                  id: x?['id']?.toString() ?? '',
+                  workoutId: x?['workout_id']?.toString() ?? '',
+                  name: x?['name']?.toString() ?? '',
+                  type: x?['type']?.toString() ?? '',
+                  timerActive: x?['timer_active'] ?? false,
+                  createdAt: DateTime.now(),
+                  sets: RxList<ExerciseSet>(),
+                );
+              }
+            })
+            .toList()
+        : <Exercise>[];
+
+    return Data(
+      id: (json["id"] ?? '').toString(),
+      title: (json["title"] ?? '').toString(),
+      templateId: json["template_id"],
+      description: (json["description"] ?? '').toString(),
+      isPublic: json["is_public"] ?? false,
+      timerActive: json["timer_active"] ?? false,
+      createdAt: parseDate(json["created_at"]),
+      updatedAt: parseDate(json["updated_at"]),
+      userId: json["user_id"],
+      postId: json["post_id"],
+      exercises: exList,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         "id": id,
