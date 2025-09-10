@@ -12,7 +12,8 @@ import 'package:michaelcurranmc/features/workout/widgets/custom_calender.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workout_tabbar.dart';
 
 class Workout_page extends StatelessWidget {
-  const Workout_page({super.key});
+  Workout_page({super.key});
+  final controller = Get.put(Workoutcontroller());
 
   @override
   Widget build(BuildContext context) {
@@ -22,16 +23,19 @@ class Workout_page extends StatelessWidget {
         backgroundColor: AppColors.primaryBackground,
         appBar: CoustomAppbar(title: "Workout"),
         body: RefreshIndicator(
-          
           backgroundColor: AppColors.primaryBackground,
           color: AppColors.greenbutton,
           onRefresh: () async {
             // Assuming Workoutcontroller has a refresh method; otherwise, implement as needed
-            await Get.find<Workoutcontroller>().refreshData(); // Placeholder; replace with actual refresh logic if available
-            await Future.delayed(const Duration(seconds: 1)); // Simulate refresh delay
+            await Get.find<Workoutcontroller>()
+                .refreshData(); // Placeholder; replace with actual refresh logic if available
+            await Future.delayed(
+              const Duration(seconds: 1),
+            ); // Simulate refresh delay
           },
           child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(), // Ensure it's always scrollable for refresh
+            physics:
+                const AlwaysScrollableScrollPhysics(), // Ensure it's always scrollable for refresh
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -55,7 +59,13 @@ class Workout_page extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(12.0),
                   child: _CustomButtonWidget(
-                    onTap: () => Get.to(() => CreateWorkout()),
+                    onTap: () {
+                   
+                    Get.to(() => CreateWorkout());
+                     controller.startTimer();
+                    
+                    },
+                    
                     title: "Start An Instant Workout",
                   ),
                 ),
@@ -153,7 +163,10 @@ Widget _CalendarHeaderWidget(BuildContext context) {
                 position: const RelativeRect.fromLTRB(200, 180, 0, 20),
                 items: [
                   PopupMenuItem(
-                    onTap: () => Get.to(() => CreateWorkout()),
+                    onTap: () {
+                      Get.to(() => CreateWorkout());
+                      workoutcontroller.startTimer();
+                    },
                     child: Container(
                       width: double.infinity,
                       decoration: BoxDecoration(

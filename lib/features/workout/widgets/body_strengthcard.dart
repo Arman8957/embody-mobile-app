@@ -82,7 +82,7 @@ class BodyStrengthCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              workout.user.displayName,
+              'Created By @${workout.user.displayName} (${workout.exercises.length} Uses)',
               style: getTextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/features/workout/screens/history.dart';
-import 'package:michaelcurranmc/features/workout/screens/plans_list.dart';
+
 import 'package:michaelcurranmc/features/workout/screens/tamplates_list.dart';
 
 class WorkoutTabbar extends StatelessWidget {
