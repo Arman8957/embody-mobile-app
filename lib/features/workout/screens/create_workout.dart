@@ -7,6 +7,7 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 import 'package:michaelcurranmc/features/workout/screens/Addexercise.dart';
 import 'package:michaelcurranmc/features/workout/widgets/congratulations_card.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
@@ -29,6 +30,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
     ExerciseListController(),
   );
   final WorkoutService workoutService = Get.put(WorkoutService());
+  final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
   bool isLoading = false;
 
   @override
@@ -47,7 +49,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                 _buildTitleSection(),
                 const SizedBox(height: 20),
                 _buildDescriptionSection(),
-                const SizedBox(height: 30),
+                const SizedBox(height: 10),
 
                 // Selected Exercises
                 ListView.builder(
@@ -90,31 +92,36 @@ class _CreateWorkoutState extends State<CreateWorkout> {
       icon: Icon(Icons.keyboard_arrow_down, color: AppColors.textPrimary),
       onPressed: () {
         Get.back();
+        workoutcontroller.closetimer();
       },
     ),
-    title: Text(
-      '00:00',
-      style: getTextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      ),
+    title: Obx(
+      () => workoutcontroller.istimeractive.value
+          ? Text(
+              '${workoutcontroller.hour.value}:${workoutcontroller.minute.value}:${workoutcontroller.second.value}',
+              style: getTextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            )
+          : Text("0.00"),
     ),
     centerTitle: true,
     actions: [
       Obx(
         () => exercisecontroller.isLoading.value
             ? SizedBox(
-              width: 20,
-              height: 20,
-              child: LoadingIndicator(
-                indicatorType: Indicator.ballPulseSync,
-            
-                colors: [AppColors.greenbutton],
-                strokeWidth: 2,
-                backgroundColor: Colors.transparent,
-              ),
-            )
+                width: 20,
+                height: 20,
+                child: LoadingIndicator(
+                  indicatorType: Indicator.ballPulseSync,
+
+                  colors: [AppColors.greenbutton],
+                  strokeWidth: 2,
+                  backgroundColor: Colors.transparent,
+                ),
+              )
             : Container(
                 margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -198,6 +205,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                         _titleController.clear();
                         _descriptionController.clear();
                         exercisecontroller.selectedExercises.clear();
+                        workoutcontroller.closetimer();
                       }
                     },
 
@@ -229,7 +237,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
       ),
       const SizedBox(height: 8),
       Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: AppColors.primaryBackground,
           border: Border.all(color: AppColors.textSecondary.withOpacity(0.3)),
@@ -238,7 +246,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
         child: TextField(
           controller: _titleController,
           decoration: InputDecoration(
-            hintText: 'e.g., Morning Run, Gym Session',
+            hintText: 'Title',
             hintStyle: getTextStyle(
               fontSize: 14,
               color: AppColors.textSecondary,
@@ -256,11 +264,6 @@ class _CreateWorkoutState extends State<CreateWorkout> {
     children: [
       Row(
         children: [
-          Icon(
-            Icons.check_box_outline_blank,
-            size: 18,
-            color: AppColors.textSecondary,
-          ),
           const SizedBox(width: 8),
           Text(
             'Description (Optional)',
@@ -284,7 +287,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
           controller: _descriptionController,
           maxLines: 3,
           decoration: InputDecoration(
-            hintText: 'e.g., Morning Run, Gym Session',
+            hintText: 'Describe here...',
             hintStyle: getTextStyle(
               fontSize: 14,
               color: AppColors.textSecondary,

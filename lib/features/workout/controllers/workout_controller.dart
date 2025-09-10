@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -9,11 +10,11 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/models/data_model.dart';
-import 'package:michaelcurranmc/features/workout/models/exercise_model.dart' as exercise_model;
+import 'package:michaelcurranmc/features/workout/models/exercise_model.dart'
+    as exercise_model;
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:michaelcurranmc/features/workout/screens/restday.dart';
 import 'package:michaelcurranmc/features/workout/widgets/add_exercise_dialog.dart';
-import 'package:michaelcurranmc/features/workout/widgets/body_strengthcard.dart';
 import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
 import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 
@@ -24,15 +25,21 @@ class Workoutcontroller extends GetxController {
   List<exercise_model.Exercise> allExercises = [];
   RxList<dynamic> workouts = <dynamic>[].obs;
   var isLoading = false.obs;
+  var istimeractive = false.obs;
+
+  RxInt hour = 0.obs;
+  RxInt minute = 0.obs;
+  RxInt second = 0.obs;
+  Timer? timer;
 
   RxList<Data> workoutslist = <Data>[].obs;
-   // Cache the async read so we don't re-run the futures on every build
+  // Cache the async read so we don't re-run the futures on every build
   final Future<List<String?>> _initFuture = Future.wait([
     StorageService.userId,
     StorageService.token,
   ]);
- 
-Future<void> refreshData() async {
+
+  Future<void> refreshData() async {
     try {
       isLoading.value = true;
       final initData = await _initFuture;
@@ -44,7 +51,7 @@ Future<void> refreshData() async {
       // Add other fetch calls if needed, e.g.:
       // await fetchPlans();
       // await fetchHistory();
-      
+
       // Call update() to notify UI if needed
       update();
     } catch (e) {
@@ -54,6 +61,7 @@ Future<void> refreshData() async {
       isLoading.value = false;
     }
   }
+
   void showWorkoutSummaryDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -62,7 +70,8 @@ Future<void> refreshData() async {
       builder: (_) => ShareWorkout(),
     );
   }
-    void showaddexercise(BuildContext context) {
+
+  void showaddexercise(BuildContext context) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -259,7 +268,10 @@ Future<void> refreshData() async {
   }
 
   // Show workout summary
-  void showWorkoutSummary(exercise_model.Exercise exercise, BuildContext context) {
+  void showWorkoutSummary(
+    exercise_model.Exercise exercise,
+    BuildContext context,
+  ) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -353,46 +365,77 @@ Future<void> refreshData() async {
   }
 
   Future<void> fetchUserWorkouts(String userId, String token) async {
-  try {
-    isLoading.value = true;
+    try {
+      isLoading.value = true;
 
-    var headers = {
-      'Authorization': 'Bearer $token',
-      'Content-Type': 'application/json',
-    };
+      var headers = {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      };
 
-    var url = Uri.parse(
-      'https://embody-michaelcurranmc.onrender.com/workout/user/$userId/workouts',
-    );
+      var url = Uri.parse(
+        'https://embody-michaelcurranmc.onrender.com/workout/user/$userId/workouts',
+      );
 
-    var response = await http.get(url, headers: headers);
+      var response = await http.get(url, headers: headers);
 
-    if (response.statusCode == 200) {
-      final decoded = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
 
-      final List<dynamic>? rawList =
-          decoded["data"] != null ? decoded["data"]["workouts"] as List<dynamic>? : null;
+        final List<dynamic>? rawList = decoded["data"] != null
+            ? decoded["data"]["workouts"] as List<dynamic>?
+            : null;
 
-      if (rawList != null && rawList.isNotEmpty) {
-        // ✅ Parse directly into Workout objects
-        final parsed = rawList
-            .map((item) => Workout.fromJson(item as Map<String, dynamic>))
-            .toList();
+        if (rawList != null && rawList.isNotEmpty) {
+          // ✅ Parse directly into Workout objects
+          final parsed = rawList
+              .map((item) => Workout.fromJson(item as Map<String, dynamic>))
+              .toList();
 
-        workouts.value = parsed;
+          workouts.value = parsed;
+        } else {
+          workouts.clear();
+        }
       } else {
         workouts.clear();
+        debugPrint("Failed: ${response.reasonPhrase}");
       }
-    } else {
+    } catch (e) {
       workouts.clear();
-      debugPrint("Failed: ${response.reasonPhrase}");
+    } finally {
+      isLoading.value = false;
     }
-  } catch (e) {
-    debugPrint("Error fetching workouts: $e");
-    workouts.clear();
-  } finally {
-    isLoading.value = false;
   }
-}
 
+  void startTimer() {
+    istimeractive.value = true;
+    timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      second.value++;
+      if (second.value >= 60) {
+        second.value = 0;
+        minute.value++;
+        if (minute.value >= 60) {
+          minute.value = 0;
+          hour.value++;
+        }
+      }
+    });
+  }
+
+  String formatTimer() {
+    return "${hour.value.toString().padLeft(2, '0')}:${minute.value.toString().padLeft(2, '0')}:${second.value.toString().padLeft(2, '0')}";
+  }
+
+
+
+
+
+
+  void closetimer (){
+    timer?.cancel();
+    second.value = 0;
+    minute.value = 0;
+    hour.value = 0;
+
+  }
 }

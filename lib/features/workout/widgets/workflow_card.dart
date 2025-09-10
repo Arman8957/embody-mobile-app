@@ -146,6 +146,27 @@ class WorkflowCard extends StatelessWidget {
                 },
                 context,
               ),
+            _buildEditableBox(
+  "KG",
+  exerciseController.getWeightController(exercise.id, setIndex),
+  (val) {
+    final parsed = int.tryParse(val);
+    if (parsed == null || parsed < 0) {
+      Get.snackbar('Error', 'Weight must be an int value',
+          snackPosition: SnackPosition.BOTTOM);
+      exerciseController.getWeightController(exercise.id, setIndex).text =
+          set.weight.toString();
+      return;
+    }
+    exerciseController.updateSet(
+      exercise.id,
+      setIndex,
+      weight: parsed,
+    );
+  },
+  context,
+),
+
               _buildEditableBox(
                 "Reps",
                 exerciseController.getRepsController(exercise.id, setIndex),
@@ -333,7 +354,7 @@ class WorkflowCard extends StatelessWidget {
       child: InkWell(
         onTap: () {
           exerciseController.saveExerciseSets(exercise.id, context);
-          debugPrint("Done button tapped for exercise ${exercise.sets.isNotEmpty ? exercise.sets[0].duration : 'no sets'}");
+         
         },
         child: Container(
           height: 32,

@@ -18,20 +18,22 @@ class CreateWorkflowController extends GetxController {
   final isSetDone = <String, Map<int, RxBool>>{};
 
   // Initialize set and timer state
-  void _initSetState(String exerciseId, int setIndex, ExerciseSet set) {
-    setControllers
-        .putIfAbsent(exerciseId, () => {})
-        .putIfAbsent(setIndex, () => {
-              'setNumber': TextEditingController(text: set.setNumber.toString()),
-              'distanceKm': TextEditingController(text: set.distanceKm.toString()),
-              'reps': TextEditingController(text: set.reps.toString()),
-              'duration': TextEditingController(text: set.duration),
-            });
-    timerSeconds.putIfAbsent(exerciseId, () => {})[setIndex] = 0.obs;
-    timerRunning.putIfAbsent(exerciseId, () => {})[setIndex] = false.obs;
-    timerButtonText.putIfAbsent(exerciseId, () => {})[setIndex] = 'Start Now'.obs;
-    isSetDone.putIfAbsent(exerciseId, () => {})[setIndex] = false.obs;
-  }
+void _initSetState(String exerciseId, int setIndex, ExerciseSet set) {
+  setControllers
+      .putIfAbsent(exerciseId, () => {})
+      .putIfAbsent(setIndex, () => {
+            'setNumber': TextEditingController(text: set.setNumber.toString()),
+            'distanceKm': TextEditingController(text: set.distanceKm.toString()),
+            'reps': TextEditingController(text: set.reps.toString()),
+            'weight': TextEditingController(text: set.weight.toString()), // ✅ Add this
+            'duration': TextEditingController(text: set.duration),
+          });
+  timerSeconds.putIfAbsent(exerciseId, () => {})[setIndex] = 0.obs;
+  timerRunning.putIfAbsent(exerciseId, () => {})[setIndex] = false.obs;
+  timerButtonText.putIfAbsent(exerciseId, () => {})[setIndex] = 'Start Now'.obs;
+  isSetDone.putIfAbsent(exerciseId, () => {})[setIndex] = false.obs;
+}
+
 
   // Get set controller
   TextEditingController _getController(String exerciseId, int setIndex, String field) =>
@@ -41,6 +43,9 @@ class CreateWorkflowController extends GetxController {
       _getController(exerciseId, setIndex, 'setNumber');
   TextEditingController getDistanceController(String exerciseId, int setIndex) =>
       _getController(exerciseId, setIndex, 'distanceKm');
+TextEditingController getWeightController(String exerciseId, int setIndex) =>
+    _getController(exerciseId, setIndex, 'weight');
+
   TextEditingController getRepsController(String exerciseId, int setIndex) =>
       _getController(exerciseId, setIndex, 'reps');
   TextEditingController getDurationController(String exerciseId, int setIndex) =>
@@ -122,13 +127,19 @@ class CreateWorkflowController extends GetxController {
       getRepsController(exerciseId, setIndex).text = '1';
       _showError('Reps must be a positive integer');
     }
+final weight = int.tryParse(getWeightController(exerciseId, setIndex).text) ?? currentSet.weight;
 
+if (weight < 0) {
+  getWeightController(exerciseId, setIndex).text = currentSet.weight.toString();
+  
+}
     updateSet(
       exerciseId,
       setIndex,
       setNumber: setNumber <= 0 ? setIndex + 1 : setNumber,
       distanceKm: distanceKm,
-      reps: reps <= 0 ? 1 : reps,
+  weight: weight < 0 ? 0 : weight, // ✅ correct
+      reps: reps <= 1 ? 0 : reps,
       duration: duration,
       timerActive: currentSet.timerActive,
     );
@@ -156,17 +167,6 @@ class CreateWorkflowController extends GetxController {
     showWorkoutSummary(exercise, context);
   }
 
-  // Validate sets for API submission
-  bool validateSetsForSubmission(String exerciseId) {
-    final exercise = _getExercise(exerciseId);
-    if (exercise == null) return false;
-
-    for (final set in exercise.sets) {
-      if (set.setNumber <= 0 || set.reps <= 0) return false;
-    }
-    return true;
-  }
-
   // Add set to exercise
   void addSetToExercise(String exerciseId) {
     final exercise = _getExercise(exerciseId);
@@ -176,8 +176,8 @@ class CreateWorkflowController extends GetxController {
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       exerciseId: exerciseId,
       setNumber: exercise.sets.length + 1,
-      weight: 0,
-      reps: 1,
+      weight:  0,
+      reps: 0,
       distanceKm: 0,
       duration: '0',
       timerActive: false,
@@ -211,6 +211,7 @@ class CreateWorkflowController extends GetxController {
     setControllers[exerciseId]?[setIndex]?['distanceKm']?.text = updatedSet.distanceKm.toString();
     setControllers[exerciseId]?[setIndex]?['reps']?.text = updatedSet.reps.toString();
     setControllers[exerciseId]?[setIndex]?['duration']?.text = updatedSet.duration;
+    setControllers[exerciseId]?[setIndex]?['weight']?.text = updatedSet.weight.toString();
     exerciseController.exercises.refresh();
   }
 
@@ -278,17 +279,41 @@ class CreateWorkflowController extends GetxController {
                         color: AppColors.primaryBackground,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Set ${set.setNumber}',
-                              style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                          Text('${set.distanceKm} KM',
-                              style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                          Text('${set.reps} Reps',
-                              style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                          Text('Time: ${set.duration}',
-                              style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                          Row(
+                            children: [
+                              Text('Set ${set.setNumber}',
+                                  style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                            ],
+                          ),
+                          SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Text('${set.distanceKm} KM',
+                                  style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                            ],
+                          ),       SizedBox(height: 4),
+
+                              Row(
+                                children: [
+                                  Text('${set.weight.toString()} Kg',
+                                  style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                                ],
+                              ),       SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Text('${set.reps} Reps',
+                                  style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                            ],
+                          ),       SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Text('Time: ${set.duration}',
+                                  style: getTextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                            ],
+                          ),       SizedBox(height: 4),
                           Icon(set.timerActive ? Icons.timer : Icons.timer_off,
                               color: AppColors.textSecondary, size: 18),
                         ],
