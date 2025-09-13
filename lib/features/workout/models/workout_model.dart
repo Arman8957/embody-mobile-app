@@ -1,45 +1,38 @@
 import 'dart:convert';
 
-
 import 'data_model.dart';
 
 WorkoutModel workoutModelFromJson(String str) =>
     WorkoutModel.fromJson(json.decode(str));
 
-String workoutModelToJson(WorkoutModel data) =>
-    json.encode(data.toJson());
+String workoutModelToJson(WorkoutModel data) => json.encode(data.toJson());
 
 class WorkoutModel {
   final int status;
   final Data data;
 
-  WorkoutModel({
-    required this.status,
-    required this.data,
-  });
+  WorkoutModel({required this.status, required this.data});
 
-  factory WorkoutModel.fromJson(Map<String, dynamic> json) => WorkoutModel(
-        status: json["status"],
-        data: Data.fromJson(json["data"]),
-      );
+  factory WorkoutModel.fromJson(Map<String, dynamic> json) =>
+      WorkoutModel(status: json["status"], data: Data.fromJson(json["data"]));
 
-  Map<String, dynamic> toJson() => {
-        "status": status,
-        "data": data.toJson(),
-      };
+  Map<String, dynamic> toJson() => {"status": status, "data": data.toJson()};
 }
+
 class Workout {
   final String id;
   final String title;
   final String description;
   final bool isPublic;
   final bool timerActive;
+  final String createdAt;
   final List<Exercise> exercises;
   final User user;
 
   Workout({
     required this.id,
     required this.title,
+    this.createdAt = '',
     required this.description,
     required this.isPublic,
     required this.timerActive,
@@ -51,6 +44,7 @@ class Workout {
     return Workout(
       id: json['_id'] ?? '',
       title: json['title'] ?? '',
+      createdAt: json['created_at'] ?? '',
       description: json['description'] ?? '',
       isPublic: json['is_public'] ?? false,
       timerActive: json['timer_active'] ?? false,
@@ -111,10 +105,7 @@ class User {
   final String id;
   final String displayName;
 
-  User({
-    required this.id,
-    required this.displayName,
-  });
+  User({required this.id, required this.displayName});
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(

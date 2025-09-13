@@ -8,6 +8,8 @@ import 'package:michaelcurranmc/features/profile/UserProfile/screens/subscriptio
 import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/body_strengthcard.dart';
+import 'package:michaelcurranmc/features/workout/widgets/card_shimmer.dart';
+import 'package:shimmer/shimmer.dart';
 
 class Tamplateslist extends StatelessWidget {
   Tamplateslist({super.key});
@@ -38,7 +40,10 @@ class Tamplateslist extends StatelessWidget {
         final String? token = values.length > 1 ? values[1] : null;
 
         // if credentials missing show a friendly message
-        if (userId == null || token == null || userId.isEmpty || token.isEmpty) {
+        if (userId == null ||
+            token == null ||
+            userId.isEmpty ||
+            token.isEmpty) {
           return Scaffold(
             backgroundColor: AppColors.primaryBackground,
             body: Center(
@@ -51,7 +56,8 @@ class Tamplateslist extends StatelessWidget {
         }
 
         // Trigger fetch once if needed (guard prevents repeated fetches while loading/data present)
-        if (workoutController.workouts.isEmpty && !workoutController.isLoading.value) {
+        if (workoutController.workouts.isEmpty &&
+            !workoutController.isLoading.value) {
           workoutController.fetchUserWorkouts(userId, token);
         }
 
@@ -59,11 +65,17 @@ class Tamplateslist extends StatelessWidget {
           backgroundColor: AppColors.primaryBackground,
           body: Obx(() {
             if (workoutController.isLoading.value) {
-              return const Center(child: CircularProgressIndicator());
+              // show shimmer placeholders while loading
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: CardShimmer(),
+              );
             }
 
             if (workoutController.workouts.isEmpty) {
-              return Center(child: Text("No workouts found", style: getTextStyle()));
+              return Center(
+                child: Text("No workouts found", style: getTextStyle()),
+              );
             }
 
             return SingleChildScrollView(
@@ -72,7 +84,8 @@ class Tamplateslist extends StatelessWidget {
                 children: [
                   _buildHeaderRow(
                     context,
-                    title: "My Templates (${workoutController.workouts.length})",
+                    title:
+                        "My Templates (${workoutController.workouts.length})",
                   ),
                   SizedBox(
                     height: MediaQuery.of(context).size.height * 0.70,

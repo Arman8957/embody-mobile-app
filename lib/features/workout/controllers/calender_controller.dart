@@ -1,9 +1,14 @@
-// calendar_controller.dart
-// GetX controller for the calendar state & API wiring.
-
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:michaelcurranmc/core/services/storage_service.dart';
+import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
+import 'package:michaelcurranmc/features/workout/screens/complete_task.dart';
+import 'package:michaelcurranmc/features/workout/screens/due_task.dart';
+import 'package:michaelcurranmc/features/workout/screens/empty_task.dart';
+import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
-/// ---- MODEL ----
 enum TaskStatus { completed, ongoing, due, empty }
 
 extension DayOnly on DateTime {
@@ -11,102 +16,161 @@ extension DayOnly on DateTime {
 }
 
 class CalendarController extends GetxController {
-  /// Tasks keyed by date-only DateTime
-  final RxMap<DateTime, List<TaskStatus>> taskData =
-      <DateTime, List<TaskStatus>>{}.obs;
+  final RxMap<DateTime, List<TaskStatus>> taskData = <DateTime, List<TaskStatus>>{}.obs;
 
-  /// Seed all days of a given month with [TaskStatus.empty] so every date has a dot.
-  void seedMonth(DateTime month) {
+  // start focused on "today"
+  final Rx<DateTime> focusedDay = DateTime.now().obs;
+  final Rxn<DateTime> selectedDay = Rxn<DateTime>();
+
+  final workoutcontroller = Get.put(Workoutcontroller());
+  final workoutservice = Get.put(WorkoutService());
+
+  final Future<List<String?>> _initFuture = Future.wait([
+    StorageService.userId,
+    StorageService.token,
+  ]);
+
+  @override
+  void onInit() {
+    super.onInit();
+
+    // optional: pre-select today; comment out if you don't want it selected
+    // selectedDay.value = DateTime.now();
+
+    _recomputeMonth(focusedDay.value);
+    ever(workoutcontroller.workouts, (_) => _recomputeMonth(focusedDay.value));
+    _fetchWorkoutsOnce();
+  }
+
+  Future<void> _fetchWorkoutsOnce() async {
+    await Future.delayed(const Duration(milliseconds: 250));
+    final initdata = await _initFuture;
+    final userId = initdata[0];
+    final token = initdata[1];
+    if (userId != null && token != null) {
+      await workoutcontroller.fetchUserWorkouts(userId, token);
+      _recomputeMonth(focusedDay.value);
+      debugPrint('✅ Fetched workouts for user $userId');
+    }
+  }
+
+  bool isSelectedDay(DateTime day) =>
+      selectedDay.value != null &&
+      selectedDay.value!.year == day.year &&
+      selectedDay.value!.month == day.month &&
+      selectedDay.value!.day == day.day;
+
+  List<TaskStatus> eventsFor(DateTime day) => taskData[day.d] ?? const [TaskStatus.empty];
+
+  Future<void> onDaySelected(DateTime sel, DateTime foc) async {
+    final wasSelected = isSelectedDay(sel);
+    if (wasSelected) {
+      selectedDay.value = null;
+      focusedDay.value = foc;
+      return;
+    }
+    selectedDay.value = sel;
+    focusedDay.value = foc;
+
+    final statuses = taskData[sel.d] ?? const [TaskStatus.empty];
+    final status = statuses.isNotEmpty ? statuses.first : TaskStatus.empty;
+    _openTaskPage(status, sel.d);
+  }
+
+  Future<void> onPageChanged(DateTime foc) async {
+    focusedDay.value = foc;
+    _recomputeMonth(foc);
+  }
+
+  void onIndicatorTap(BuildContext context, DateTime cellDay) {
+    final wasSelected = isSelectedDay(cellDay);
+    if (wasSelected) {
+      selectedDay.value = null;
+      return;
+    }
+    selectedDay.value = cellDay;
+    focusedDay.value = cellDay;
+
+    final statuses = taskData[cellDay.d] ?? const [TaskStatus.empty];
+    final status = statuses.isNotEmpty ? statuses.first : TaskStatus.empty;
+    _openTaskPage(status, cellDay.d);
+  }
+
+  Color colorFor(TaskStatus status, DateTime? cellDay) {
+    if (cellDay != null && isSelectedDay(cellDay)) return AppColors.greenbutton;
+    switch (status) {
+      case TaskStatus.completed:
+        return AppColors.success;
+      case TaskStatus.due:
+        return AppColors.error;
+      case TaskStatus.ongoing:
+        return AppColors.orrengecontainer;
+      case TaskStatus.empty:
+        return Colors.grey.shade400;
+    }
+  }
+
+  IconData? iconFor(TaskStatus status) {
+    switch (status) {
+      case TaskStatus.completed:
+        return Icons.check;
+      case TaskStatus.due:
+        return Icons.priority_high;
+      case TaskStatus.ongoing:
+        return null;
+      case TaskStatus.empty:
+        return Icons.add;
+    }
+  }
+
+  void _recomputeMonth(DateTime month) {
+    _seedMonth(month);
+    _overlayCompletedFromWorkouts(month);
+    taskData.refresh();
+  }
+
+  void _seedMonth(DateTime month) {
     final first = DateTime(month.year, month.month, 1);
     final last = DateTime(month.year, month.month + 1, 0);
-
-    final map = Map<DateTime, List<TaskStatus>>.from(taskData);
-
+    final map = <DateTime, List<TaskStatus>>{};
     for (int i = 1; i <= last.day; i++) {
       final d = DateTime(first.year, first.month, i).d;
-      map[d] = map[d] ?? [TaskStatus.empty];
+      map[d] = const [TaskStatus.empty];
     }
     taskData.assignAll(map);
   }
 
-  /// Helper to overwrite specific dates with statuses (e.g. from API)
-  void setStatuses(Map<DateTime, List<TaskStatus>> updates) {
+  void _overlayCompletedFromWorkouts(DateTime month) {
+    if (workoutcontroller.workouts.isEmpty) return;
     final map = Map<DateTime, List<TaskStatus>>.from(taskData);
-    for (final e in updates.entries) {
-      map[e.key.d] = e.value;
-    }
-    taskData.assignAll(map);
-  }
 
-  /// Public method you can call from your repository result.
-  /// Example payload mapping:
-  /// {
-  ///   "2025-06-02": ["completed","ongoing"],
-  ///   "2025-06-03": ["due"]
-  /// }
-  void setFromApi(Map<String, List<String>> apiData) {
-    final map = <DateTime, List<TaskStatus>>{};
-    for (final entry in apiData.entries) {
-      // Parse "yyyy-mm-dd"
-      final parts = entry.key.split('-');
-      if (parts.length == 3) {
-        final y = int.tryParse(parts[0]);
-        final m = int.tryParse(parts[1]);
-        final d = int.tryParse(parts[2]);
-        if (y != null && m != null && d != null) {
-          final date = DateTime(y, m, d).d;
-          map[date] = entry.value
-              .map(_parseStatusSafe)
-              .whereType<TaskStatus>()
-              .toList();
-        }
+    for (final item in workoutcontroller.workouts) {
+      final dt = _extractCreatedAtAsDate(item);
+      if (dt == null) continue;
+      final day = dt.toLocal().d;
+      if (day.year == month.year && day.month == month.month) {
+        map[day] = const [TaskStatus.completed];
       }
     }
-    setStatuses(map);
+    taskData.assignAll(map);
   }
 
-  /// Simulated API — replace with real call.
-  Future<void> fetchTasksForMonth(DateTime month) async {
-    // Make sure *every day* in the month has `empty` first
-    seedMonth(month);
-
-    // TODO: replace with your real repository/service call.
-    await Future.delayed(const Duration(milliseconds: 250));
-
-    // Dummy overrides for demonstration
-    final dummy = <DateTime, List<TaskStatus>>{
-      DateTime(month.year, month.month, 1).d: [TaskStatus.due],
-      DateTime(month.year, month.month, 2).d: [TaskStatus.completed, TaskStatus.ongoing],
-      DateTime(month.year, month.month, 3).d: [TaskStatus.due, TaskStatus.completed],
-      DateTime(month.year, month.month, 4).d: [TaskStatus.completed],
-      DateTime(month.year, month.month, 5).d: [TaskStatus.ongoing],
-      DateTime(month.year, month.month, 6).d: [TaskStatus.due, TaskStatus.ongoing],
-      DateTime(month.year, month.month, 7).d: [TaskStatus.empty],
-      DateTime(month.year, month.month, 8).d: [TaskStatus.due],
-      DateTime(month.year, month.month, 9).d: [TaskStatus.empty],
-      DateTime(month.year, month.month, 10).d: [TaskStatus.ongoing],
-      DateTime(month.year, month.month, 11).d: [TaskStatus.ongoing, TaskStatus.completed],
-      DateTime(month.year, month.month, 12).d: [TaskStatus.ongoing],
-      DateTime(month.year, month.month, 13).d: [TaskStatus.empty],
-      DateTime(month.year, month.month, 14).d: [TaskStatus.completed, TaskStatus.due],
-    };
-
-    setStatuses(dummy);
-  }
-
-  /// Safely parse a string to TaskStatus; returns null if not matched.
-  TaskStatus? _parseStatusSafe(String s) {
-    switch (s.toLowerCase()) {
-      case 'completed':
-        return TaskStatus.completed;
-      case 'ongoing':
-        return TaskStatus.ongoing;
-      case 'due':
-        return TaskStatus.due;
-      case 'empty':
-        return TaskStatus.empty;
-      default:
-        return null;
+  DateTime? _extractCreatedAtAsDate(dynamic item) {
+    if (item is Workout) {
+      final s = item.createdAt.toString().trim();
+      if (s.isEmpty) return null;
+      return DateTime.tryParse(s);
     }
+    if (item is Map) {
+      final raw = item['created_at'] ?? item['createdAt'];
+      if (raw is String && raw.trim().isNotEmpty) return DateTime.tryParse(raw.trim());
+    }
+    return null;
+  }
+
+  void _openTaskPage(TaskStatus status, DateTime date) {
+    if (status == TaskStatus.empty) Get.to(() => EmptyTask(selectedDate: date));
+    if (status == TaskStatus.completed) Get.to(() => CompleteTask(date: date));
+    if (status == TaskStatus.due) Get.to(() => const DueTask());
   }
 }

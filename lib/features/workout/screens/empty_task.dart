@@ -11,7 +11,8 @@ import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/dropdown_card.dart';
 
 class EmptyTask extends StatelessWidget {
-  const EmptyTask({super.key});
+  final DateTime selectedDate;
+  const EmptyTask({super.key, required this.selectedDate});
 
   @override
   Widget build(context) => Scaffold(
@@ -27,20 +28,16 @@ class EmptyTask extends StatelessWidget {
         },
       ),
       title: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          IconButton(
-            icon: Icon(Icons.chevron_left, color: Colors.black, size: 16),
-            onPressed: () {},
-          ),
           Text(
-            '24 June 025',
+            '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
             style: getTextStyle(
               color: Colors.black,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
           ),
-          Icon(Icons.chevron_right, color: Colors.black, size: 16),
         ],
       ),
       actions: [
@@ -50,15 +47,19 @@ class EmptyTask extends StatelessWidget {
             alignment: Alignment.center,
             height: 40,
             width: 69,
-          
+
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.greenbutton, width: 1),
-          
+
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               'Done',
-              style: getTextStyle(color: AppColors.greenbutton, fontSize: 14,fontWeight: FontWeight.w700),
+              style: getTextStyle(
+                color: AppColors.greenbutton,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),
@@ -92,7 +93,7 @@ class EmptyTask extends StatelessWidget {
                   color: Colors.black,
                   height: 20,
                   width: 20,
-                )
+                ),
               ),
               SizedBox(width: 12),
               Expanded(
@@ -104,7 +105,7 @@ class EmptyTask extends StatelessWidget {
                   ),
                 ),
               ),
-                  Dropdowncard(),
+              Dropdowncard(),
             ],
           ),
         ),
@@ -115,7 +116,7 @@ class EmptyTask extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
           child: InkWell(
-            onTap: (){
+            onTap: () {
               showMenu(
                 shape: ShapeBorder.lerp(
                   RoundedRectangleBorder(
@@ -147,7 +148,7 @@ class EmptyTask extends StatelessWidget {
                       ),
                     ),
                   ),
-                   PopupMenuItem(
+                  PopupMenuItem(
                     child: InkWell(
                       onTap: () {
                         Get.to(CreateWorkout());
@@ -164,19 +165,8 @@ class EmptyTask extends StatelessWidget {
                       ),
                     ),
                   ),
-                  
-                  
-                  
-                  ]);
-              
-
-
-
-
-
-
-
-
+                ],
+              );
             },
             child: Container(
               decoration: BoxDecoration(

@@ -1,4 +1,6 @@
 // bottom_nav_bar.dart
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
@@ -73,7 +75,7 @@ class BottomNavbar extends StatelessWidget {
               if (index == 2) {
                 showDialog(
                   context: context,
-                  builder: (context) => const Center(
+                  builder: (context) => Center(
                     child: CreateNewTabBar(), // Your floating popup
                   ),
                 );
@@ -92,6 +94,7 @@ class BottomNavbar extends StatelessWidget {
                 label: 'Home',
               ),
               NavigationDestination(
+                
                 icon: Image.asset(
                   controller.selectedIndex.value == 1
                       ? activeIcons[1]

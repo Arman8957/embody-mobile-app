@@ -25,7 +25,7 @@ class SplashController extends GetxController {
       } else {
         debugPrint('✅ Token found: $token');
         debugPrint('✅ User ID found: $userId');
-        Get.toNamed(AppRoute.bottomNavBar);
+        Get.offAllNamed(AppRoute.bottomNavBar);
       }
     } catch (e) {
       // debugPrint('❌ Authentication error: $e\nStack trace: $stackTrace');

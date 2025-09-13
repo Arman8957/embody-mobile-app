@@ -1,12 +1,15 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:get/Get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:michaelcurranmc/features/create/screen/post_share_workout.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 
 class CreateNewTabBar extends StatelessWidget {
-  const CreateNewTabBar({super.key});
-
+  CreateNewTabBar({super.key});
+  final controller = Get.put(Workoutcontroller());
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -55,7 +58,11 @@ class CreateNewTabBar extends StatelessWidget {
                     ),
                     GestureDetector(
                       onTap: () => Navigator.of(context).pop(),
-                      child: const Icon(Icons.close, size: 20, color: Colors.grey),
+                      child: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: Colors.grey,
+                      ),
                     ),
                   ],
                 ),
@@ -67,9 +74,8 @@ class CreateNewTabBar extends StatelessWidget {
                   label: 'Workout',
                   onTap: () {
                     Navigator.of(context).pop(); // Close dialog first
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => const CreateWorkout()),
-                    );
+                    controller.startTimer();
+                    Get.to(() => CreateWorkout());
                   },
                 ),
                 const SizedBox(height: 6),
@@ -91,8 +97,13 @@ class CreateNewTabBar extends StatelessWidget {
                           children: [
                             Positioned.fill(
                               child: BackdropFilter(
-                                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                                child: Container(color: Colors.black.withOpacity(0.2)),
+                                filter: ImageFilter.blur(
+                                  sigmaX: 10,
+                                  sigmaY: 10,
+                                ),
+                                child: Container(
+                                  color: Colors.black.withOpacity(0.2),
+                                ),
                               ),
                             ),
                             const PostShareWorkout(),
@@ -103,16 +114,6 @@ class CreateNewTabBar extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 6),
-
-                // Live button
-                // _TabButton(
-                //   icon: Icons.videocam,
-                //   label: 'Live',
-                //   onTap: () {
-                //     Navigator.of(context).pop();
-                //     // TODO: Add navigation to live screen if available
-                //   },
-                // ),
               ],
             ),
           ),
