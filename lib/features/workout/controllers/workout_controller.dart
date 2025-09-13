@@ -22,6 +22,7 @@ class Workoutcontroller extends GetxController {
   RxString searchQuery = ''.obs;
   bool isplan = false;
   List<Workout> allworkouts = [];
+
   List<exercise_model.Exercise> allExercises = [];
   RxList<dynamic> workouts = <dynamic>[].obs;
   var isLoading = false.obs;
@@ -42,20 +43,45 @@ class Workoutcontroller extends GetxController {
   Future<void> refreshData() async {
     try {
       isLoading.value = true;
+
       final initData = await _initFuture;
       final userId = initData[0];
       final token = initData[1];
+
+      debugPrint('🔄 userId: $userId');
+      debugPrint('🔄 token: ${token != null ? '***' : null}');
+
       if (userId != null && token != null) {
         await fetchUserWorkouts(userId, token);
-      }
-      // Add other fetch calls if needed, e.g.:
-      // await fetchPlans();
-      // await fetchHistory();
 
-      // Call update() to notify UI if needed
+        // sync strong-typed cache
+        allworkouts = workouts.whereType<Workout>().toList();
+
+        // build parsed dates (skip invalid/empty)
+        final List<DateTime> createDates = allworkouts
+            .map((w) => DateTime.tryParse(w.createdAt.trim()))
+            .whereType<DateTime>()
+            .toList();
+
+        debugPrint('✅ workouts: ${allworkouts.length}');
+        debugPrint('✅ parsed dates: ${createDates.length}');
+
+        for (int i = 0; i < allworkouts.length; i++) {
+          final w = allworkouts[i];
+          final parsed = DateTime.tryParse(w.createdAt.trim());
+          debugPrint(
+            '[$i] '
+            'title="${w.title}", '
+            'created_at_raw="${w.createdAt}", '
+            'parsed_date="${parsed?.toIso8601String() ?? '-'}", '
+            'is_public=${w.isPublic}, '
+            'timer_active=${w.timerActive}',
+          );
+        }
+      }
+
       update();
     } catch (e) {
-      // Handle error, e.g., show snackbar
       Get.snackbar('Error', 'Failed to refresh data: $e');
     } finally {
       isLoading.value = false;
@@ -426,16 +452,10 @@ class Workoutcontroller extends GetxController {
     return "${hour.value.toString().padLeft(2, '0')}:${minute.value.toString().padLeft(2, '0')}:${second.value.toString().padLeft(2, '0')}";
   }
 
-
-
-
-
-
-  void closetimer (){
+  void closetimer() {
     timer?.cancel();
     second.value = 0;
     minute.value = 0;
     hour.value = 0;
-
   }
 }

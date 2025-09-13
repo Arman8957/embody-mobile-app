@@ -1,38 +1,17 @@
-
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:michaelcurranmc/features/workout/controllers/calender_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
 
-// Your app imports
+import 'package:michaelcurranmc/features/workout/controllers/calender_controller.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/workout/screens/complete_task.dart';
-import 'package:michaelcurranmc/features/workout/screens/due_task.dart';
-import 'package:michaelcurranmc/features/workout/screens/empty_task.dart';
 
-class CustomCalendarWidget extends StatefulWidget {
-  const CustomCalendarWidget({super.key});
+class CustomCalendarWidget extends StatelessWidget {
+  CustomCalendarWidget({super.key});
 
-  @override
-  State<CustomCalendarWidget> createState() => _CustomCalendarWidgetState();
-}
-
-class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
-  late final CalendarController _ctrl;
-
-  // Keep your original initial month
-  DateTime _focusedDay = DateTime(2025, 6, 1);
-  DateTime? _selectedDay;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = Get.put(CalendarController(), permanent: true);
-    _ctrl.fetchTasksForMonth(_focusedDay);
-  }
+  final CalendarController _ctrl = Get.put(CalendarController(), permanent: true);
 
   @override
   Widget build(BuildContext context) {
@@ -41,27 +20,17 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
       decoration: BoxDecoration(color: AppColors.primaryBackground),
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [_buildLegend()],
-          ),
-
-          /// IMPORTANT:
-          /// Read Rx values synchronously *inside* Obx, then pass a plain snapshot to builders.
+          Row(mainAxisAlignment: MainAxisAlignment.start, children: [_buildLegend()]),
           Obx(() {
-            final Map<DateTime, List<TaskStatus>> mapSnapshot =
-                Map<DateTime, List<TaskStatus>>.from(_ctrl.taskData);
-
+            final mapSnapshot = Map<DateTime, List<TaskStatus>>.from(_ctrl.taskData);
             return TableCalendar<TaskStatus>(
               firstDay: DateTime.utc(2020, 1, 1),
               lastDay: DateTime.utc(2030, 12, 31),
-              focusedDay: _focusedDay,
-              selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+              focusedDay: _ctrl.focusedDay.value,
+              selectedDayPredicate: _ctrl.isSelectedDay,
               calendarFormat: CalendarFormat.month,
               startingDayOfWeek: StartingDayOfWeek.sunday,
-
               headerStyle: HeaderStyle(
-                
                 formatButtonVisible: false,
                 titleCentered: false,
                 leftChevronIcon: Icon(Icons.chevron_left, color: AppColors.textSecondary),
@@ -72,7 +41,6 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                   color: AppColors.textPrimary,
                 ),
               ),
-
               daysOfWeekStyle: DaysOfWeekStyle(
                 weekdayStyle: getTextStyle(
                   fontSize: 14,
@@ -85,23 +53,13 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                   color: AppColors.textPrimary,
                 ),
               ),
-
               calendarStyle: CalendarStyle(
                 markersMaxCount: 0,
                 canMarkersOverflow: false,
-                selectedDecoration: BoxDecoration(),
-                weekendTextStyle: getTextStyle(
-                  fontSize: 14,
-                  color: AppColors.textPrimary,
-                ),
-                defaultTextStyle: getTextStyle(
-                  fontSize: 14,
-                  color: AppColors.textPrimary,
-                ),
-                selectedTextStyle: getTextStyle(
-                  fontSize: 14,
-                  color: AppColors.textWhite,
-                ),
+                selectedDecoration: const BoxDecoration(),
+                weekendTextStyle: getTextStyle(fontSize: 14, color: AppColors.textPrimary),
+                defaultTextStyle: getTextStyle(fontSize: 14, color: AppColors.textPrimary),
+                selectedTextStyle: getTextStyle(fontSize: 14, color: AppColors.textWhite),
                 todayTextStyle: getTextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -118,35 +76,20 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                   ),
                 ),
               ),
-
-              // Every date has at least [TaskStatus.empty]
-              eventLoader: (day) => mapSnapshot[_d(day)] ?? [TaskStatus.empty],
-
+              eventLoader: (day) => mapSnapshot[day.d] ?? [TaskStatus.empty],
               calendarBuilders: CalendarBuilders<TaskStatus>(
-                defaultBuilder:  (context, day, _) => _buildDay(day, false, false, mapSnapshot),
-                todayBuilder:    (context, day, _) => _buildDay(day, true,  false, mapSnapshot),
-                selectedBuilder: (context, day, _) => _buildDay(day, false, true,  mapSnapshot),
+                defaultBuilder:  (context, day, _) => _buildDay(context, day, false, false, mapSnapshot),
+                todayBuilder:    (context, day, _) => _buildDay(context, day, true,  false, mapSnapshot),
+                selectedBuilder: (context, day, _) => _buildDay(context, day, false, true,  mapSnapshot),
               ),
-
-              onDaySelected: (selectedDay, focusedDay) {
-                setState(() {
-                  _selectedDay = selectedDay;
-                  _focusedDay = focusedDay;
-                });
-              },
-
-              onPageChanged: (focusedDay) async {
-                setState(() => _focusedDay = focusedDay);
-                await _ctrl.fetchTasksForMonth(focusedDay);
-              },
+              onDaySelected: _ctrl.onDaySelected,
+              onPageChanged: _ctrl.onPageChanged,
             );
           }),
         ],
       ),
     );
   }
-
-  // ---- Design-preserving pieces ----
 
   Widget _buildLegend() => Padding(
         padding: const EdgeInsets.only(bottom: 16),
@@ -169,30 +112,25 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
             height: 12,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: _getColor(status),
+              color: _ctrl.colorFor(status, null),
             ),
             child: status != TaskStatus.empty
-                ? Icon(_getIcon(status), size: 8, color: Colors.white)
+                ? Icon(_ctrl.iconFor(status), size: 8, color: Colors.white)
                 : null,
           ),
           const SizedBox(width: 4),
-          Text(
-            label,
-            style: getTextStyle(fontSize: 12, color: AppColors.textSecondary),
-          ),
+          Text(label, style: getTextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],
       );
 
-// custom_calendar_widget.dart (UI part updated)
-
   Widget _buildDay(
+    BuildContext context,
     DateTime day,
     bool isToday,
     bool isSelected,
     Map<DateTime, List<TaskStatus>> mapSnapshot,
   ) {
-    final tasks = mapSnapshot[_d(day)] ?? [TaskStatus.empty];
-
+    final tasks = mapSnapshot[day.d] ?? [TaskStatus.empty];
     return Column(
       children: [
         Padding(
@@ -211,64 +149,25 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
           ),
         ),
         const SizedBox(height: 4),
-        _buildIndicator(tasks),
+        _buildIndicator(context, day, tasks),
       ],
     );
   }
 
-
-  /// Always render one small circular button.
-  /// - Default: `empty` (taps -> EmptyTask)
-  /// - If API provided statuses, we use `tasks.first` to decide the icon/color/action.
-  Widget _buildIndicator(List<TaskStatus> tasks) {
-    final TaskStatus status = tasks.isNotEmpty ? tasks.first : TaskStatus.empty;
-
+  Widget _buildIndicator(BuildContext context, DateTime cellDay, List<TaskStatus> tasks) {
+    final status = tasks.isNotEmpty ? tasks.first : TaskStatus.empty;
     return InkWell(
-      onTap: () {
-        if (status == TaskStatus.empty) Get.to(() => EmptyTask());
-        if (status == TaskStatus.completed) Get.to(() => CompleteTask());
-        if (status == TaskStatus.due) Get.to(() => DueTask());
-        // Ongoing: left as no-op since no target screen was specified
-      },
+      onTap: () => _ctrl.onIndicatorTap(context, cellDay),
       child: Container(
         width: 16,
         height: 16,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: _getColor(status),
+          color: _ctrl.colorFor(status, cellDay),
           border: Border.all(color: AppColors.primaryBackground, width: 1),
         ),
-        child: Icon(_getIcon(status), size: 12, color: Colors.white),
+        child: Icon(_ctrl.iconFor(status), size: 12, color: Colors.white),
       ),
     );
-  }
-
-  // ---- Helpers ----
-  DateTime _d(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
-
-  Color _getColor(TaskStatus status) {
-    switch (status) {
-      case TaskStatus.completed:
-        return AppColors.success;
-      case TaskStatus.due:
-        return AppColors.error;
-      case TaskStatus.ongoing:
-        return AppColors.warning;
-      case TaskStatus.empty:
-        return AppColors.unselected;
-    }
-  }
-
-  IconData _getIcon(TaskStatus status) {
-    switch (status) {
-      case TaskStatus.completed:
-        return Icons.check;
-      case TaskStatus.due:
-        return Icons.priority_high;
-      case TaskStatus.ongoing:
-        return Icons.schedule;
-      case TaskStatus.empty:
-        return Icons.add;
-    }
   }
 }
