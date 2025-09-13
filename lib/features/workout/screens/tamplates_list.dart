@@ -66,7 +66,10 @@ class Tamplateslist extends StatelessWidget {
           body: Obx(() {
             if (workoutController.isLoading.value) {
               // show shimmer placeholders while loading
-              return CardShimmer();
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: CardShimmer(),
+              );
             }
 
             if (workoutController.workouts.isEmpty) {
