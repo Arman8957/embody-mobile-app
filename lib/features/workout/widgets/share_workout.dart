@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/route_manager.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 
 class ShareWorkout extends StatelessWidget {
-  const ShareWorkout({super.key});
+  final Workout? workout;
+   const ShareWorkout({super.key,  this.workout});
 
   Widget _stat(String value, String label) => Column(
     children: [
@@ -187,7 +189,7 @@ class ShareWorkout extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Full Body Strength',
+                            workout!.title,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,

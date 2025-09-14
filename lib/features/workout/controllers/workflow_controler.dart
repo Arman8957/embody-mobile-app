@@ -97,7 +97,7 @@ class CreateWorkflowController extends GetxController {
     if (isRunning) {
       _updateSetData(exerciseId, setIndex);
     } else {
-      timerSeconds[exerciseId]![setIndex]!.value = seconds;
+      timerSeconds[exerciseId]![setIndex]!.value = seconds*60;
       _runTimer(exerciseId, setIndex);
     }
   }
@@ -140,52 +140,56 @@ class CreateWorkflowController extends GetxController {
   }
 
   // Update set data with validation
-  void _updateSetData(String exerciseId, int setIndex) {
-    final exercise = _getExercise(exerciseId);
-    if (exercise == null || setIndex >= exercise.sets.length) return;
+void _updateSetData(String exerciseId, int setIndex) {
+  final exercise = _getExercise(exerciseId);
+  if (exercise == null || setIndex >= exercise.sets.length) return;
 
-    final currentSet = exercise.sets[setIndex];
-    final setNumber =
-        int.tryParse(getSetNumberController(exerciseId, setIndex).text) ??
-        (setIndex + 1);
-    final distanceKm =
-        int.tryParse(getDistanceController(exerciseId, setIndex).text) ??
-        currentSet.distanceKm;
-    final reps =
-        int.tryParse(getRepsController(exerciseId, setIndex).text) ??
-        currentSet.reps;
-    final duration = getDurationController(exerciseId, setIndex).text.isEmpty
-        ? currentSet.duration
-        : getDurationController(exerciseId, setIndex).text;
+  final currentSet = exercise.sets[setIndex];
+  final setNumber =
+      int.tryParse(getSetNumberController(exerciseId, setIndex).text) ??
+      (setIndex + 1);
+  final distanceKm =
+      int.tryParse(getDistanceController(exerciseId, setIndex).text) ??
+      currentSet.distanceKm;
+  final reps =
+      int.tryParse(getRepsController(exerciseId, setIndex).text) ??
+      currentSet.reps;
+  final duration = getDurationController(exerciseId, setIndex).text.isEmpty
+      ? currentSet.duration
+      : getDurationController(exerciseId, setIndex).text;
 
-    if (setNumber <= 0) {
-      getSetNumberController(exerciseId, setIndex).text = (setIndex + 1)
-          .toString();
-      _showError('Set number must be a positive integer');
-    }
-    if (reps <= 0) {
-      getRepsController(exerciseId, setIndex).text = '1';
-      _showError('Reps must be a positive integer');
-    }
-    final weight =
-        int.tryParse(getWeightController(exerciseId, setIndex).text) ??
-        currentSet.weight;
-
-    if (weight < 0) {
-      getWeightController(exerciseId, setIndex).text = currentSet.weight
-          .toString();
-    }
-    updateSet(
-      exerciseId,
-      setIndex,
-      setNumber: setNumber <= 0 ? setIndex + 1 : setNumber,
-      distanceKm: distanceKm,
-      weight: weight < 0 ? 0 : weight, // ✅ correct
-      reps: reps <= 1 ? 0 : reps,
-      duration: duration,
-      timerActive: currentSet.timerActive,
-    );
+  if (setNumber <= 0) {
+    getSetNumberController(exerciseId, setIndex).text = (setIndex + 1)
+        .toString();
+    _showError('Set number must be a positive integer');
   }
+  
+  // Fix: Change this condition to match the logic below
+  if (reps < 1) {
+    getRepsController(exerciseId, setIndex).text = '1';
+    _showError('Reps must be at least 1');
+  }
+  
+  final weight =
+      int.tryParse(getWeightController(exerciseId, setIndex).text) ??
+      currentSet.weight;
+
+  if (weight < 0) {
+    getWeightController(exerciseId, setIndex).text = currentSet.weight
+        .toString();
+  }
+  
+  updateSet(
+    exerciseId,
+    setIndex,
+    setNumber: setNumber <= 0 ? setIndex + 1 : setNumber,
+    distanceKm: distanceKm,
+    weight: weight < 0 ? 0 : weight,
+    reps: reps < 1 ? 1 : reps, // Fix: Change to match validation above
+    duration: duration,
+    timerActive: currentSet.timerActive,
+  );
+}
 
   // Save all sets for an exercise
   void saveExerciseSets(String exerciseId, BuildContext context) {
@@ -244,8 +248,9 @@ class CreateWorkflowController extends GetxController {
     bool? timerActive,
   }) {
     final exercise = _getExercise(exerciseId);
-    if (exercise == null || setIndex < 0 || setIndex >= exercise.sets.length)
+    if (exercise == null || setIndex < 0 || setIndex >= exercise.sets.length) {
       return;
+    }
 
     final oldSet = exercise.sets[setIndex];
     final updatedSet = oldSet.copyWith(
