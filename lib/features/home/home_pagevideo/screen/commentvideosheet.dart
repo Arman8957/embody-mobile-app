@@ -492,48 +492,50 @@ class _CommentCardState extends State<CommentCard> {
             ),
             const SizedBox(height: 12),
 
-            // Comment actions
+            // Comment actions (Reply button only for main comments)
             Row(
               children: [
-                GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _showReplyInput = !_showReplyInput;
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.green.shade50,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.green.shade200),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.reply,
-                          color: Colors.green.shade700,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Reply',
-                          style: TextStyle(
+                if (!isReply) ...[
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _showReplyInput = !_showReplyInput;
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.green.shade50,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.green.shade200),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.reply,
                             color: Colors.green.shade700,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                            size: 14,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Text(
+                            'Reply',
+                            style: TextStyle(
+                              color: Colors.green.shade700,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                ],
                 if (hasReplies) ...[
-                  const SizedBox(width: 12),
+                  if (!isReply) const SizedBox(width: 12),
                   GestureDetector(
                     onTap: () {
                       setState(() {
@@ -577,8 +579,8 @@ class _CommentCardState extends State<CommentCard> {
               ],
             ),
 
-            // Reply input box
-            if (_showReplyInput)
+            // Reply input box (only for main comments)
+            if (_showReplyInput && !isReply)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: CommentInputBox(

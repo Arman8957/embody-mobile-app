@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart'; // Needed for the line chart
 import 'package:michaelcurranmc/features/progress/progressbyphysical/screen/progressphysicaladd.dart';
-import 'package:michaelcurranmc/features/progress/progressbyphysical/screen/progressphysicaladd.dart';
 import '../../progressbydates/screen/progress_by_dates.dart';
-import '../../progressbydates/widget/summary_cards.dart';
-import '../../progressbydates/widget/time_filter.dart';
 import '../../progressbydates/widget/weight_chart.dart';
 import '../widget/summary_card_physical.dart';
 import 'dart:ui';

@@ -4,7 +4,6 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
-import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/friends.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/posts.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/profile_settings.dart';

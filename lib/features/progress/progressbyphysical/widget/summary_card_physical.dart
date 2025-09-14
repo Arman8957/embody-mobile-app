@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/features/progress/progressbyphysical/widget/stat_cards_physical.dart';
-import '../../progressbydates/widget/stat_card.dart';
 
 class SummaryCardsPhysical extends StatelessWidget {
   const SummaryCardsPhysical({super.key});

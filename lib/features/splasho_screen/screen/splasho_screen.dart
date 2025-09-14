@@ -1,7 +1,6 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:michaelcurranmc/features/onboarding_screen_info/wellcome_page.dart';
 import 'package:michaelcurranmc/features/splasho_screen/controller/splasho_screen_controller.dart';
 
 class AppColors {

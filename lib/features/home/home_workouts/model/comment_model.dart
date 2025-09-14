@@ -60,6 +60,8 @@ class Comment {
   User? user;
   List<Comment> replies;
   int depth;
+  bool liked;
+  int likeCount;
 
   Comment({
     required this.id,
@@ -72,6 +74,8 @@ class Comment {
     this.user,
     this.replies = const [],
     this.depth = 0,
+    this.liked = false,
+    this.likeCount = 0,
   });
 
   factory Comment.fromJson(Map<String, dynamic> json) => Comment(
@@ -89,6 +93,8 @@ class Comment {
             .toList() ??
         [],
     depth: json["depth"] ?? 0,
+    liked: json["liked"] ?? false,
+    likeCount: json["like_count"] ?? 0,
   );
 
   Map<String, dynamic> toJson() => {
@@ -102,7 +108,39 @@ class Comment {
     if (user != null) "user": user!.toJson(),
     "replies": replies.map((x) => x.toJson()).toList(),
     "depth": depth,
+    "liked": liked,
+    "like_count": likeCount,
   };
+
+  Comment copyWith({
+    String? id,
+    String? content,
+    String? userId,
+    String? postId,
+    String? parentId,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    User? user,
+    List<Comment>? replies,
+    int? depth,
+    bool? liked,
+    int? likeCount,
+  }) {
+    return Comment(
+      id: id ?? this.id,
+      content: content ?? this.content,
+      userId: userId ?? this.userId,
+      postId: postId ?? this.postId,
+      parentId: parentId ?? this.parentId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      user: user ?? this.user,
+      replies: replies ?? this.replies,
+      depth: depth ?? this.depth,
+      liked: liked ?? this.liked,
+      likeCount: likeCount ?? this.likeCount,
+    );
+  }
 }
 
 /// -------------------- User Model --------------------

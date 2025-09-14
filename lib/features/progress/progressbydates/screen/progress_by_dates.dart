@@ -1,16 +1,11 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:michaelcurranmc/features/progress/progressbydates/controller/progress_by_dates_api.dart';
 import '../widget/bargraphsection.dart';
-import '../widget/body_composition.dart';
 import '../widget/build_summary_filter.dart';
 import '../widget/musclegroupbox.dart';
-import '../widget/personal_records.dart';
 import '../widget/recent_milestones.dart';
 import '../widget/summary_cards.dart';
 import '../widget/time_filter.dart';
-import '../widget/weight_chart.dart';
 import '../../progressbyphysical/screen/progressbyphysical.dart';
 
 class ProgressByDates extends StatefulWidget {

@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/auth/screen/forgor_password_screen.dart';
-import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
 import 'package:michaelcurranmc/features/auth/screen/password_change_succes.dart';
 import 'package:michaelcurranmc/features/auth/screen/rest_password_screen.dart';
 import 'package:michaelcurranmc/features/auth/screen/forgot_otp_page.dart';
