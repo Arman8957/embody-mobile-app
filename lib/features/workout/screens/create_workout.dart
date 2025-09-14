@@ -8,8 +8,10 @@ import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workflow_controler.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:michaelcurranmc/features/workout/screens/Addexercise.dart';
 import 'package:michaelcurranmc/features/workout/widgets/congratulations_card.dart';
+import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
 import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
@@ -29,6 +31,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
     permanent: true,
     ExerciseListController(),
   );
+  late final Exercise exercise;
   final WorkoutService workoutService = Get.put(WorkoutService());
   final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
   bool isLoading = false;
@@ -201,12 +204,18 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                       exercisecontroller.isLoading.value = false;
 
                       if (response != null) {
-                        showCongratulationsDialog(context);
+                        // ignore: use_build_context_synchronously
+                        // showCongratulationsDialog(context);
+                   Get.showSnackbar(ShareWorkout() as GetSnackBar);
                         _titleController.clear();
                         _descriptionController.clear();
                         exercisecontroller.selectedExercises.clear();
                         workoutcontroller.closetimer();
                       }
+                         // ignore: use_build_context_synchronously
+                         controller.saveExerciseSets(exercise.id, context);
+                         workoutcontroller.refreshData();
+
                     },
 
                     child: Text(

@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workoutstate_controller.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 
 class FriendsCustomcard extends StatelessWidget {
-  const FriendsCustomcard({
+  final WorkoutStatsController controller = Get.put(WorkoutStatsController());
+  
+  
+   FriendsCustomcard({
     super.key,
     required this.value,
     required this.title,
@@ -15,16 +21,18 @@ class FriendsCustomcard extends StatelessWidget {
     this.iconwidth,
     required this.color,
     required this.borderColor,
+    this.workout
   });
   final String title;
   final String? subtitle;
   final double? width;
   final String value;
   final String? icon;
- final  double? iconheight;
-  final  double? iconwidth;
+  final double? iconheight;
+  final double? iconwidth;
   final Color color;
   final Color borderColor;
+  final Workout? workout;
 
   @override
   Widget build(BuildContext context) {
@@ -44,53 +52,54 @@ class FriendsCustomcard extends StatelessWidget {
           children: [
             Row(
               children: [
-                SvgPicture.asset(
-                  icon??'',
-                  width: iconwidth??20,
-                  height: iconheight??20,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  value,
-                  style: getTextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.blackColor,
+                if (icon != null && icon!.isNotEmpty)
+                  SvgPicture.asset(
+                    icon!,
+                    width: iconwidth ?? 20,
+                    height: iconheight ?? 20,
+                  ),
+                if (icon != null && icon!.isNotEmpty)
+                  const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    workout?.title ?? title,
+                    style: getTextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.blackColor,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 14),
+            const SizedBox(height: 14),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      title,
+                Expanded(
+                  child: Text(
+                    workout?.createdAt ?? title,
+                    style: getTextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.blackColor,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 16),
+                    child: Text(
+                      subtitle!,
                       style: getTextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.blackColor,
+                        color: Colors.blueAccent,
                       ),
                     ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 16),
-                      child: Text(
-                        subtitle ?? '',
-                        style: getTextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.blueAccent,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
               ],
             ),
           ],
