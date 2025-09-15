@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workoutstate_controller.dart';
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 
 class BodyStrengthCard extends StatelessWidget {
@@ -17,27 +19,13 @@ class BodyStrengthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Calculate stats
-    final int totalExercises = workout.exercises.length;
-    final int totalSets = workout.exercises.fold(
-      0,
-      (sum, ex) => sum + ex.sets.length,
+    // Initialize the controller
+    final WorkoutStatsController statsController = Get.put(
+      WorkoutStatsController(),
     );
-    final int totalReps = workout.exercises.fold(
-      0,
-      (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + set.reps),
-    );
-    final int totalDuration = workout.exercises.fold(
-      0,
-      (sum, ex) =>
-          sum +
-          ex.sets.fold(0, (s, set) => s + (int.tryParse(set.duration) ?? 0)),
-    ); // sum durations
-    final int totalVolume = workout.exercises.fold(
-      0,
-      (sum, ex) =>
-          sum + ex.sets.fold(0, (s, set) => s + (set.weight * set.reps)),
-    ); // weight × reps
+
+    // Get all stats using the controller
+    final WorkoutStats stats = statsController.getAllStats(workout);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -52,13 +40,7 @@ class BodyStrengthCard extends StatelessWidget {
         children: [
           _buildHeader(),
           const SizedBox(height: 16),
-          _buildStats(
-            totalExercises,
-            totalSets,
-            totalReps,
-            totalDuration,
-            totalVolume,
-          ),
+          _buildStats(stats),
           const SizedBox(height: 16),
           _buildButtons(),
         ],
@@ -96,20 +78,14 @@ class BodyStrengthCard extends StatelessWidget {
     ],
   );
 
-  Widget _buildStats(
-    int exercises,
-    int sets,
-    int reps,
-    int duration,
-    int volume,
-  ) => Row(
+  Widget _buildStats(WorkoutStats stats) => Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      _statItem(exercises.toString(), 'Exes'),
-      _statItem(sets.toString(), 'Sets'),
-      _statItem(reps.toString(), 'Reps'),
-      _statItem("${duration}m", 'Duration'),
-      _statItem(volume.toString(), 'Volume'),
+      _statItem(stats.totalExercises.toString(), 'Exes'),
+      _statItem(stats.totalSets.toString(), 'Sets'),
+      _statItem(stats.totalReps.toString(), 'Reps'),
+      _statItem("${stats.totalDuration}m", 'Duration'),
+      _statItem(stats.totalVolume.toString(), 'Volume'),
     ],
   );
 
