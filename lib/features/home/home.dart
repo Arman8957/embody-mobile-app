@@ -141,10 +141,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   }
 
   Widget _buildFriendsCard() {
-    var screenWidth = MediaQuery.of(context).size.width;
 
-    bool issmallphone = screenWidth < 600;
-    bool ismediumphone = screenWidth < 900;
 
     return Container(
       padding: const EdgeInsets.all(8),

@@ -10,9 +10,25 @@ class CommentController extends ChangeNotifier {
   bool _isLoading = true;
   String? _error;
   final String postId;
+  User? currentUser;
 
   CommentController({required this.postId}) {
-    _fetchAndBuildComments();
+    _init();
+  }
+
+  Future<void> _init() async {
+    try {
+      await _fetchCurrentUser();
+      if (currentUser == null) {
+        print('Warning: Failed to fetch current user, using fallback');
+        currentUser = User(id: '', displayName: 'User');
+      }
+      print('Initialized with current user: ${currentUser!.displayName}');
+    } catch (e) {
+      print('Failed to initialize user: $e');
+      currentUser = User(id: '', displayName: 'User');
+    }
+    await _fetchAndBuildComments();
   }
 
   List<Comment> get comments => _comments;
@@ -86,7 +102,7 @@ class CommentController extends ChangeNotifier {
     final List<Comment> rootComments = [];
 
     print(
-      'All comments for tree building: ${allComments.map((c) => {"id": c.id, "content": c.content, "parentId": c.parentId}).toList()}',
+      'All comments for tree building: ${allComments.map((c) => {"id": c.id, "content": c.content, "parentId": c.parentId, "user": c.user?.displayName}).toList()}',
     );
 
     for (var comment in allComments) {
@@ -120,36 +136,92 @@ class CommentController extends ChangeNotifier {
       'Built comment tree: ${rootComments.map((c) => {
         "id": c.id,
         "content": c.content,
-        "replies": c.replies.map((r) => {"id": r.id, "content": r.content}).toList(),
+        "user": c.user?.displayName,
+        "replies": c.replies.map((r) => {"id": r.id, "content": r.content, "user": r.user?.displayName}).toList(),
       }).toList()}',
     );
 
     return rootComments;
   }
 
-  Future<User?> _getCurrentUser() async {
+  Future<User?> _fetchCurrentUser() async {
     final token = await StorageService.token;
-    if (token == null) return null;
+    if (token == null) {
+      print('No authentication token found for fetching user');
+      return null;
+    }
+
+    // List of possible user profile endpoints
+    final endpoints = [
+      '$baseurl/user/profile',
+      '$baseurl/users/me',
+      '$baseurl/auth/me',
+      '$baseurl/profile',
+    ];
+
+    for (var endpoint in endpoints) {
+      try {
+        final response = await http.get(
+          Uri.parse(endpoint),
+          headers: {'Authorization': 'Bearer $token'},
+        );
+
+        print(
+          'Fetch user ($endpoint) response: ${response.statusCode} - ${response.body}',
+        );
+
+        if (response.statusCode == 200) {
+          final json = jsonDecode(response.body);
+          final user = User.fromJson(json);
+          print('Fetched current user from $endpoint: ${user.displayName}');
+          return user;
+        }
+      } catch (e) {
+        print('Error fetching user from $endpoint: $e');
+      }
+    }
+
+    print('Failed to fetch user from all endpoints');
+    return null;
+  }
+
+  Future<User?> _fetchUserById(String userId) async {
+    final token = await StorageService.token;
+    if (token == null) {
+      print('No authentication token found for fetching user by ID');
+      return null;
+    }
 
     try {
       final response = await http.get(
-        Uri.parse('$baseurl/user/profile'), // Adjust endpoint as per your API
+        Uri.parse('$baseurl/users/$userId'),
         headers: {'Authorization': 'Bearer $token'},
+      );
+
+      print(
+        'Fetch user by ID (/users/$userId) response: ${response.statusCode} - ${response.body}',
       );
 
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body);
-        return User.fromJson(json); // Assumes user data is in the response root
-      } else {
-        print(
-          'Failed to fetch user: ${response.statusCode} - ${response.body}',
-        );
-        return null;
+        final user = User.fromJson(json);
+        print('Fetched user by ID: ${user.displayName}');
+        return user;
       }
     } catch (e) {
-      print('Error fetching user: $e');
-      return null;
+      print('Error fetching user by ID /users/$userId: $e');
     }
+
+    return null;
+  }
+
+  Future<User> _getFallbackUser(String userId) async {
+    print('Using fallback user with ID: $userId');
+    // Use first 8 characters of userId for a cleaner display name
+    final displayName = userId.isNotEmpty
+        ? 'User-${userId.substring(0, userId.length > 8 ? 8 : userId.length)}'
+        : 'User';
+    return User(id: userId, displayName: displayName);
   }
 
   Future<Comment> postMainComment(String content) async {
@@ -162,8 +234,15 @@ class CommentController extends ChangeNotifier {
       throw Exception('No authentication token found');
     }
 
-    // Fetch current user for optimistic update
-    final currentUser = await _getCurrentUser();
+    if (currentUser == null) {
+      await _fetchCurrentUser();
+      if (currentUser == null) {
+        currentUser = await _getFallbackUser('unknown');
+      }
+    }
+
+    print('Creating optimistic comment with user: ${currentUser!.displayName}');
+
     final tempId = DateTime.now().millisecondsSinceEpoch.toString();
     final newComment = Comment(
       id: tempId,
@@ -172,9 +251,12 @@ class CommentController extends ChangeNotifier {
       updatedAt: DateTime.now(),
       parentId: null,
       replies: [],
-      user: currentUser,
-      userId: currentUser?.id ?? '',
+      user: currentUser!,
+      userId: currentUser!.id,
       postId: postId,
+      depth: 0,
+      liked: false,
+      likeCount: 0,
     );
 
     // Add optimistically to the list
@@ -199,11 +281,40 @@ class CommentController extends ChangeNotifier {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final json = jsonDecode(response.body);
-        final serverComment = Comment.fromJson(json['comment']);
+        var serverComment = Comment.fromJson(json['comment']);
+        // Fetch user data by user_id if currentUser is default or missing
+        if ((currentUser!.id.isEmpty ||
+                currentUser!.displayName.startsWith('User-')) &&
+            serverComment.userId.isNotEmpty) {
+          final fetchedUser = await _fetchUserById(serverComment.userId);
+          currentUser =
+              fetchedUser ?? await _getFallbackUser(serverComment.userId);
+        }
+        // Ensure user data is preserved
+        if (serverComment.user == null ||
+            serverComment.user!.displayName.isEmpty) {
+          print(
+            'Server comment missing user data, using cached user: ${currentUser!.displayName}',
+          );
+          serverComment = serverComment.copyWith(
+            user: currentUser!,
+            userId: currentUser!.id.isEmpty
+                ? serverComment.userId
+                : currentUser!.id,
+          );
+        } else if (serverComment.user!.id == serverComment.userId) {
+          print(
+            'Updating cached user with server data: ${serverComment.user!.displayName}',
+          );
+          currentUser = serverComment.user;
+        }
         // Replace the optimistic comment with the server comment
         final index = _comments.indexWhere((c) => c.id == tempId);
         if (index != -1) {
           _comments[index] = serverComment;
+          print(
+            'Replaced optimistic comment with server comment: ${serverComment.user!.displayName}',
+          );
           notifyListeners();
         }
         return serverComment;
@@ -216,6 +327,7 @@ class CommentController extends ChangeNotifier {
       // Remove the optimistic comment on failure
       _comments.removeWhere((c) => c.id == tempId);
       notifyListeners();
+      print('Failed to post comment: $e');
       rethrow;
     }
   }
@@ -230,8 +342,15 @@ class CommentController extends ChangeNotifier {
       throw Exception('No authentication token found');
     }
 
-    // Fetch current user for optimistic update
-    final currentUser = await _getCurrentUser();
+    if (currentUser == null) {
+      await _fetchCurrentUser();
+      if (currentUser == null) {
+        currentUser = await _getFallbackUser('unknown');
+      }
+    }
+
+    print('Creating optimistic reply with user: ${currentUser!.displayName}');
+
     final tempId = DateTime.now().millisecondsSinceEpoch.toString();
     final newReply = Comment(
       id: tempId,
@@ -240,9 +359,12 @@ class CommentController extends ChangeNotifier {
       updatedAt: DateTime.now(),
       parentId: parentId,
       replies: [],
-      user: currentUser,
-      userId: currentUser?.id ?? '',
+      user: currentUser!,
+      userId: currentUser!.id,
       postId: postId,
+      depth: _getParentDepth(parentId) + 1,
+      liked: false,
+      likeCount: 0,
     );
 
     // Find parent comment and add reply optimistically
@@ -286,7 +408,32 @@ class CommentController extends ChangeNotifier {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final json = jsonDecode(response.body);
-        final serverReply = Comment.fromJson(json['comment']);
+        var serverReply = Comment.fromJson(json['comment']);
+        // Fetch user data by user_id if currentUser is default or missing
+        if ((currentUser!.id.isEmpty ||
+                currentUser!.displayName.startsWith('User-')) &&
+            serverReply.userId.isNotEmpty) {
+          final fetchedUser = await _fetchUserById(serverReply.userId);
+          currentUser =
+              fetchedUser ?? await _getFallbackUser(serverReply.userId);
+        }
+        // Ensure user data is preserved
+        if (serverReply.user == null || serverReply.user!.displayName.isEmpty) {
+          print(
+            'Server reply missing user data, using cached user: ${currentUser!.displayName}',
+          );
+          serverReply = serverReply.copyWith(
+            user: currentUser!,
+            userId: currentUser!.id.isEmpty
+                ? serverReply.userId
+                : currentUser!.id,
+          );
+        } else if (serverReply.user!.id == serverReply.userId) {
+          print(
+            'Updating cached user with server data: ${serverReply.user!.displayName}',
+          );
+          currentUser = serverReply.user;
+        }
         // Replace the optimistic reply with the server reply
         for (int i = 0; i < _comments.length; i++) {
           if (_comments[i].id == parentId) {
@@ -295,6 +442,9 @@ class CommentController extends ChangeNotifier {
             );
             if (replyIndex != -1) {
               _comments[i].replies[replyIndex] = serverReply;
+              print(
+                'Replaced optimistic reply with server reply: ${serverReply.user!.displayName}',
+              );
               notifyListeners();
               return serverReply;
             }
@@ -306,6 +456,9 @@ class CommentController extends ChangeNotifier {
               serverReply,
             );
             if (updated) {
+              print(
+                'Replaced nested reply with server reply: ${serverReply.user!.displayName}',
+              );
               notifyListeners();
               return serverReply;
             }
@@ -328,8 +481,28 @@ class CommentController extends ChangeNotifier {
         }
       }
       notifyListeners();
+      print('Failed to post reply: $e');
       rethrow;
     }
+  }
+
+  int _getParentDepth(String parentId) {
+    int findDepth(Comment comment, String targetId, int currentDepth) {
+      if (comment.id == targetId) {
+        return currentDepth;
+      }
+      for (var reply in comment.replies) {
+        final depth = findDepth(reply, targetId, currentDepth + 1);
+        if (depth != -1) return depth;
+      }
+      return -1;
+    }
+
+    for (var comment in _comments) {
+      final depth = findDepth(comment, parentId, 0);
+      if (depth != -1) return depth;
+    }
+    return 0;
   }
 
   bool _addReplyToNestedComment(

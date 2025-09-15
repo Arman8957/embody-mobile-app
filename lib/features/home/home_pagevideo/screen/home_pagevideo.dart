@@ -33,7 +33,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
     _pageController.addListener(_pageScrollListener);
   }
 
-  Future<void> _loadVideos({bool preservePlayback = false}) async {
+  Future<void> _loadVideos() async {
     try {
       final posts = await _fetchPosts();
       final videoPosts = posts

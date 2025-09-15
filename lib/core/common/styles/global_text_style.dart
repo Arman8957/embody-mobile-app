@@ -7,6 +7,7 @@ TextStyle getTextStyle({
   double lineHeight = 21.0,
   TextAlign textAlign = TextAlign.center,
   Color color = Colors.black,
+  
 }) {
   return GoogleFonts.manrope(
     fontSize: fontSize,

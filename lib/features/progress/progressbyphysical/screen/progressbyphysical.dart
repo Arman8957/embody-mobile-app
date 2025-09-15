@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart'; // Needed for the line chart
 import 'package:michaelcurranmc/features/progress/progressbyphysical/screen/progressphysicaladd.dart';
-import '../../progressbydates/screen/progress_by_dates.dart';
 import '../../progressbydates/widget/weight_chart.dart';
 import '../widget/summary_card_physical.dart';
 import 'dart:ui';
@@ -14,22 +13,8 @@ class ProgressByPhysical extends StatefulWidget {
 }
 
 class _ProgressByPhysicalState extends State<ProgressByPhysical> {
-  String _selectedFilter = "1M";
 
-  void _handleFilterChange(String newFilter) {
-    setState(() {
-      _selectedFilter = newFilter;
-    });
-  }
 
-  void _navigateToGymPage() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const ProgressByDates(),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {

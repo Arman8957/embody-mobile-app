@@ -34,6 +34,7 @@ class User {
   String bio;
   String role;
   bool isPremium;
+  bool? isFollowing;
   List<Post> posts;
   DateTime lastLoginAt;
   DateTime createdAt;
@@ -53,6 +54,7 @@ class User {
     required this.bio,
     required this.role,
     required this.isPremium,
+    this.isFollowing,
     required this.posts,
     required this.lastLoginAt,
     required this.createdAt,
@@ -73,6 +75,7 @@ class User {
     bio: json["bio"] ?? '',
     role: json["role"] ?? '',
     isPremium: json["is_premium"] ?? false,
+    isFollowing: json["isFollowing"],
     posts: List<Post>.from(json["posts"]?.map((x) => Post.fromJson(x)) ?? []),
     lastLoginAt: DateTime.parse(
       json["last_login_at"] ?? DateTime.now().toIso8601String(),
@@ -101,6 +104,7 @@ class User {
     "bio": bio,
     "role": role,
     "is_premium": isPremium,
+    "isFollowing": isFollowing,
     "posts": List<dynamic>.from(posts.map((x) => x.toJson())),
     "last_login_at": lastLoginAt.toIso8601String(),
     "createdAt": createdAt.toIso8601String(),
@@ -121,6 +125,7 @@ class User {
     String? bio,
     String? role,
     bool? isPremium,
+    bool? isFollowing,
     List<Post>? posts,
     DateTime? lastLoginAt,
     DateTime? createdAt,
@@ -140,6 +145,7 @@ class User {
       bio: bio ?? this.bio,
       role: role ?? this.role,
       isPremium: isPremium ?? this.isPremium,
+      isFollowing: isFollowing ?? this.isFollowing,
       posts: posts ?? this.posts,
       lastLoginAt: lastLoginAt ?? this.lastLoginAt,
       createdAt: createdAt ?? this.createdAt,

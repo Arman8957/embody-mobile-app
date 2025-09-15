@@ -3,6 +3,7 @@ import 'package:michaelcurranmc/features/auth/screen/forgor_password_screen.dart
 import 'package:michaelcurranmc/features/auth/screen/password_change_succes.dart';
 import 'package:michaelcurranmc/features/auth/screen/rest_password_screen.dart';
 import 'package:michaelcurranmc/features/auth/screen/forgot_otp_page.dart';
+import 'package:michaelcurranmc/features/auth/screen/singup_page.dart';
 import 'package:michaelcurranmc/features/bottom_nav_bar/screen/bottom_nav_bar.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/screen/home_page.dart';
 import 'package:michaelcurranmc/features/onboarding_screen_info/info_tooltip_screen.dart';
@@ -50,6 +51,7 @@ class AppPages {
     //GetPage(name: '/login', page: () => LoginPage()),
     GetPage(name: '/profile', page: () => ProfileOverview()),
     GetPage(name: '/edit-profile', page: () => EditProfileScreen()),
+    GetPage(name: '/signup', page: () => SingupPage()),
 
     // GetPage(name: emailsent, page: () => OTPScreen()),
   ];

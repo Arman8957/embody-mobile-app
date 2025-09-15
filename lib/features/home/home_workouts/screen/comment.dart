@@ -4,6 +4,8 @@ import 'package:michaelcurranmc/features/home/home_workouts/controller/comment_c
 import 'package:michaelcurranmc/features/home/home_workouts/controller/comment_input_controller.dart';
 import 'package:provider/provider.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/model/comment_model.dart';
+import 'package:shimmer/shimmer.dart';
+
 class CommentPage extends StatelessWidget {
   final String postId;
 
@@ -109,9 +111,7 @@ class CommentPage extends StatelessWidget {
 
   Widget _buildCommentsList(CommentController controller) {
     if (controller.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: Color(0xFF17D53A)),
-      );
+      return _shimmerCommentList();
     } else if (controller.error != null) {
       return Center(child: Text('Error: ${controller.error}'));
     } else if (controller.comments.isEmpty) {
@@ -130,6 +130,83 @@ class CommentPage extends StatelessWidget {
         ),
       );
     }
+  }
+
+  Widget _shimmerCommentList() {
+    return ListView.builder(
+      itemCount: 5, // Number of shimmer placeholders
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Shimmer.fromColors(
+            baseColor: Colors.grey[300]!,
+            highlightColor: Colors.grey[100]!,
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.green.shade200),
+                borderRadius: BorderRadius.circular(16),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.shade200,
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 100,
+                            height: 14,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(height: 4),
+                          Container(width: 50, height: 12, color: Colors.white),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    height: 15,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(height: 4),
+                  Container(width: 200, height: 15, color: Colors.white),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Container(width: 60, height: 28, color: Colors.white),
+                      const SizedBox(width: 12),
+                      Container(width: 80, height: 28, color: Colors.white),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -439,10 +516,21 @@ class CommentInputBox extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               if (controller.isPosting)
-                const SizedBox(
+                SizedBox(
                   width: 20,
                   height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: Shimmer.fromColors(
+                    baseColor: Colors.green[300]!,
+                    highlightColor: Colors.lightGreenAccent[100]!,
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
                 )
               else
                 GestureDetector(

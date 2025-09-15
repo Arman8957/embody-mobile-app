@@ -81,6 +81,7 @@ dependencies:
   dio: ^5.9.0
   mime: ^2.0.0
   path: ^1.9.1
+  jwt_decoder: ^2.0.1
 
 flutter_native_splash:
   color: "#FFFFFF"

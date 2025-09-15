@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:michaelcurranmc/features/progress/progressbydates/controller/progress_by_dates_api.dart';
 import '../widget/bargraphsection.dart';
 import '../widget/build_summary_filter.dart';
 import '../widget/musclegroupbox.dart';
@@ -16,14 +15,12 @@ class ProgressByDates extends StatefulWidget {
 }
 
 class _ProgressByDatesState extends State<ProgressByDates> {
-  late Future<List<ActivityData>> _bodyCompFuture;
   String _selectedFilter = "1M";
   bool _isGymSelected = true;
 
   @override
   void initState() {
     super.initState();
-    _bodyCompFuture = fetchBodyCompositionData();
   }
 
   void _handleFilterChange(String newFilter) {
