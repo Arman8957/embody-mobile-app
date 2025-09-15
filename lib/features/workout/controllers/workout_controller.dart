@@ -25,6 +25,7 @@ class Workoutcontroller extends GetxController {
 
   List<exercise_model.Exercise> allExercises = [];
   RxList<dynamic> workouts = <dynamic>[].obs;
+    final Rxn<Workout> lastWorkout = Rxn<Workout>();
   var isLoading = false.obs;
   var istimeractive = false.obs;
 
@@ -428,6 +429,56 @@ class Workoutcontroller extends GetxController {
       }
     } catch (e) {
       workouts.clear();
+    } finally {
+      isLoading.value = false;
+    }
+  }
+ Future<void> fetchlastWorkout(String userId, String token) async {
+    try {
+      isLoading.value = true;
+
+      var headers = {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      };
+
+      var url = Uri.parse(
+        'https://embody-michaelcurranmc.onrender.com/workout/user/$userId/workouts',
+      );
+
+      var response = await http.get(url, headers: headers);
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+
+        final List<dynamic>? rawList = decoded["data"] != null
+            ? decoded["data"]["workouts"] as List<dynamic>?
+            : null;
+
+        if (rawList != null && rawList.isNotEmpty) {
+          // Parse the entire list
+          final parsed = rawList
+              .map((item) => Workout.fromJson(item as Map<String, dynamic>))
+              .toList();
+
+          // ✅ Get the last workout from the parsed list
+          lastWorkout.value = parsed.last;
+
+          // You can also update the full list if needed
+          workouts.value = parsed;
+        } else {
+          workouts.clear();
+          lastWorkout.value = null; // Set to null if no workouts found
+        }
+      } else {
+        workouts.clear();
+        lastWorkout.value = null; // Set to null on failure
+        debugPrint("Failed: ${response.reasonPhrase}");
+      }
+    } catch (e) {
+      workouts.clear();
+      lastWorkout.value = null; // Set to null on exception
+      debugPrint("An exception occurred: $e");
     } finally {
       isLoading.value = false;
     }

@@ -28,7 +28,6 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final PageController _pageController = PageController();
-  int _currentPage = 0;
   final ScrollController _scrollController = ScrollController();
   List<dynamic> _allPosts = [];
   List<User> _suggestedUsers = [];
@@ -584,7 +583,6 @@ class _HomePageState extends State<HomePage> {
                       onPageChanged: (index) {
                         if (mounted) {
                           setState(() {
-                            _currentPage = index;
                           });
                         }
                       },
