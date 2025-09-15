@@ -54,7 +54,6 @@ class EditProfileScreen extends StatelessWidget {
           }
 
           return Scaffold(
-            // ignore: use_build_context_synchronously
             appBar: _buildAppBar(context, controller),
             backgroundColor: AppColors.primaryBackground,
             body: SafeArea(
@@ -82,75 +81,73 @@ class EditProfileScreen extends StatelessWidget {
                                         fit: BoxFit.cover,
                                       )
                                     : controller.coverUrl.value.isNotEmpty
-                                        ? Image.network(
-                                            controller.coverUrl.value,
-                                            width: double.infinity,
-                                            height: 124,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (context, error,
-                                                    stackTrace) =>
+                                    ? Image.network(
+                                        controller.coverUrl.value,
+                                        width: double.infinity,
+                                        height: 124,
+                                        fit: BoxFit.cover,
+                                        errorBuilder:
+                                            (context, error, stackTrace) =>
                                                 Image.asset(
-                                              ImagePath.coverpic,
-                                              width: double.infinity,
-                                              height: 124,
-                                              fit: BoxFit.cover,
-                                            ),
-                                          )
-                                        : Image.asset(
-                                            ImagePath.coverpic,
-                                            width: double.infinity,
-                                            height: 124,
-                                            fit: BoxFit.cover,
-                                          ),
+                                                  ImagePath.coverpic,
+                                                  width: double.infinity,
+                                                  height: 124,
+                                                  fit: BoxFit.cover,
+                                                ),
+                                      )
+                                    : Image.asset(
+                                        ImagePath.coverpic,
+                                        width: double.infinity,
+                                        height: 124,
+                                        fit: BoxFit.cover,
+                                      ),
                                 Positioned(
                                   top: 65,
                                   left: (width - 120) / 2,
-                                  child:
-                                      controller.profileImage.value != null
-                                          ? ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(60),
-                                              child: Image.file(
-                                                controller.profileImage.value!,
-                                                width: 120,
-                                                height: 120,
-                                                fit: BoxFit.cover,
-                                              ),
-                                            )
-                                          : controller
-                                                  .profileUrl.value.isNotEmpty
-                                              ? ClipRRect(
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          60),
-                                                  child: Image.network(
-                                                    controller
-                                                        .profileUrl.value,
-                                                    width: 120,
-                                                    height: 120,
-                                                    fit: BoxFit.cover,
-                                                    errorBuilder: (context,
-                                                            error,
-                                                            stackTrace) =>
-                                                        Image.asset(
+                                  child: controller.profileImage.value != null
+                                      ? ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            60,
+                                          ),
+                                          child: Image.file(
+                                            controller.profileImage.value!,
+                                            width: 120,
+                                            height: 120,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        )
+                                      : controller.profileUrl.value.isNotEmpty
+                                      ? ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            60,
+                                          ),
+                                          child: Image.network(
+                                            controller.profileUrl.value,
+                                            width: 120,
+                                            height: 120,
+                                            fit: BoxFit.cover,
+                                            errorBuilder:
+                                                (context, error, stackTrace) =>
+                                                    Image.asset(
                                                       ImagePath.profilepic,
                                                       width: 120,
                                                       height: 120,
                                                     ),
-                                                  ),
-                                                )
-                                              : Image.asset(
-                                                  ImagePath.profilepic,
-                                                  width: 120,
-                                                  height: 120,
-                                                ),
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          ImagePath.profilepic,
+                                          width: 120,
+                                          height: 120,
+                                        ),
                                 ),
                                 Positioned(
                                   right: 10,
                                   bottom: 90,
                                   child: InkWell(
                                     onTap: () => controller.pickImage(
-                                        isCoverPhoto: true),
+                                      isCoverPhoto: true,
+                                    ),
                                     child: Image.asset(
                                       ImagePath.camera,
                                       width: 40,
@@ -163,7 +160,8 @@ class EditProfileScreen extends StatelessWidget {
                                   top: 60 + 90,
                                   child: InkWell(
                                     onTap: () => controller.pickImage(
-                                        isCoverPhoto: false),
+                                      isCoverPhoto: false,
+                                    ),
                                     child: Image.asset(
                                       ImagePath.camera,
                                       width: 40,
@@ -281,7 +279,14 @@ class EditProfileScreen extends StatelessWidget {
         const SizedBox(height: 8),
         TextField(
           controller: controller.usernameController,
+          enabled: false, // Disable the TextField to make it non-editable
+          style: getTextStyle(
+            fontSize: 16,
+            color: Colors.black87, // Keep text readable
+          ),
           decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.grey.shade200, // Light grey background
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: AppColors.borderColor),
@@ -290,25 +295,14 @@ class EditProfileScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: AppColors.borderColor),
             ),
-            focusedBorder: OutlineInputBorder(
+            disabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Colors.blue),
+              borderSide: const BorderSide(color: AppColors.borderColor),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 12,
             ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Obx(
-          () => Text(
-            controller.usernameController.text.isNotEmpty &&
-                    controller.usernameController.text !=
-                        controller.profileController.user.value.displayName
-                ? 'This username is already taken'
-                : '',
-            style: getTextStyle(color: Colors.red, fontSize: 12),
           ),
         ),
       ],

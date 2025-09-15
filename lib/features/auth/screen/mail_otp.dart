@@ -1,6 +1,5 @@
 // ignore_for_file: must_be_immutable
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
 import 'package:michaelcurranmc/features/auth/screen/login_page.dart';

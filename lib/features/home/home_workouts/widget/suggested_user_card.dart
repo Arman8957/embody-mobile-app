@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:michaelcurranmc/core/services/storage_service.dart';
+import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/model/all_user_model.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SuggestedUserCard extends StatefulWidget {
   final User user;
@@ -15,7 +20,105 @@ class SuggestedUserCard extends StatefulWidget {
 }
 
 class _SuggestedUserCardState extends State<SuggestedUserCard> {
-  bool isFollowing = false;
+  bool? isFollowing;
+  bool isLoadingFollow = false;
+  static Map<String, bool> _followStatus = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFollowStatus();
+    _initializeFollowStatus();
+  }
+
+  Future<void> _loadFollowStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    final followStatusJson = prefs.getString('follow_status');
+    if (followStatusJson != null) {
+      setState(() {
+        _followStatus = Map<String, bool>.from(jsonDecode(followStatusJson));
+      });
+    }
+  }
+
+  Future<void> _saveFollowStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('follow_status', jsonEncode(_followStatus));
+  }
+
+  void _initializeFollowStatus() {
+    setState(() {
+      isFollowing =
+          widget.user.isFollowing ?? _followStatus[widget.user.id] ?? false;
+    });
+  }
+
+  Future<void> _toggleFollow() async {
+    final token = await StorageService.token;
+    if (token == null) {
+      Get.snackbar('Error', 'No authentication token found.');
+      Get.toNamed('/login');
+      return;
+    }
+
+    final currentFollowing = isFollowing ?? false;
+    final url = currentFollowing
+        ? '$baseurl/users/${widget.user.id}/unfollow'
+        : '$baseurl/users/${widget.user.id}/follow';
+    final method = currentFollowing ? http.delete : http.post;
+
+    setState(() {
+      isLoadingFollow = true;
+    });
+
+    try {
+      final response = await method(
+        Uri.parse(url),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      print(
+        '${currentFollowing ? 'DELETE' : 'POST'} follow response: ${response.statusCode} - ${response.body}',
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        setState(() {
+          isFollowing = !currentFollowing;
+          _followStatus[widget.user.id] = !currentFollowing;
+        });
+        await _saveFollowStatus();
+        Get.snackbar(
+          'Success',
+          currentFollowing
+              ? 'User unfollowed successfully'
+              : 'User followed successfully',
+        );
+      } else if (response.statusCode == 409) {
+        setState(() {
+          isFollowing = currentFollowing ? false : true;
+          _followStatus[widget.user.id] = currentFollowing ? false : true;
+        });
+        await _saveFollowStatus();
+        Get.snackbar(
+          'Info',
+          currentFollowing
+              ? 'User is not followed on the server.'
+              : 'You already follow this user.',
+        );
+      } else {
+        Get.snackbar(
+          'Error',
+          'Failed to ${currentFollowing ? 'unfollow' : 'follow'} user: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'An error occurred: $e');
+    } finally {
+      setState(() {
+        isLoadingFollow = false;
+      });
+    }
+  }
 
   String _getInitials(String name) {
     if (name.trim().isEmpty) return 'U';
@@ -32,10 +135,12 @@ class _SuggestedUserCardState extends State<SuggestedUserCard> {
   Widget build(BuildContext context) {
     return Container(
       width: 150,
+      height: 168,
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
-        color: AppColors.primaryBackground,
+        color: const Color(0xFFF6FCF8),
         borderRadius: BorderRadius.circular(12.0),
+        border: Border.all(color: const Color(0xFFA4E0B3)),
         boxShadow: [
           BoxShadow(
             color: AppColors.blackColor.withOpacity(0.1),
@@ -85,9 +190,10 @@ class _SuggestedUserCardState extends State<SuggestedUserCard> {
               Flexible(
                 child: Text(
                   widget.user.name,
-                  style: getTextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  style: const TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.blackColor,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -99,48 +205,49 @@ class _SuggestedUserCardState extends State<SuggestedUserCard> {
               ],
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: .5),
           Text(
             _cleanDisplayName(widget.user.displayName),
-            style: getTextStyle(fontSize: 12, color: AppColors.blackText),
+            style: const TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF71717A),
+            ),
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 8),
           SizedBox(
-            width: double.infinity,
+            width: 126, // Specified width for the button
+            height: 32, // Specified height for the button
             child: ElevatedButton(
-              onPressed: () {
-                setState(() => isFollowing = !isFollowing);
-                Get.snackbar(
-                  'Info',
-                  isFollowing
-                      ? 'Following ${widget.user.name}'
-                      : 'Unfollowed ${widget.user.name}',
-                );
-              },
+              onPressed: isLoadingFollow ? null : _toggleFollow,
               style: ElevatedButton.styleFrom(
-                foregroundColor: isFollowing
-                    ? AppColors.greenbutton
-                    : AppColors.primaryBackground,
-                backgroundColor: isFollowing
-                    ? AppColors.primaryBackground
-                    : AppColors.greenbutton,
-                side: isFollowing
-                    ? const BorderSide(color: AppColors.greenbutton)
-                    : null,
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                backgroundColor: const Color(0xff57C773),
+                padding: EdgeInsets.zero, // Remove default padding
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(6),
                 ),
-                textStyle: getTextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: isFollowing
-                      ? AppColors.greenbutton
-                      : AppColors.primaryBackground,
-                ),
+                elevation: 0,
               ),
-              child: Text(isFollowing ? 'Unfollow' : 'Follow'),
+              child: isLoadingFollow
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: AppColors.primaryBackground,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : Text(
+                      isFollowing == true ? 'Unfollow' : 'Follow',
+                      style: const TextStyle(
+                        fontFamily: 'Manrope',
+                        color: AppColors.primaryBackground,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
             ),
           ),
         ],

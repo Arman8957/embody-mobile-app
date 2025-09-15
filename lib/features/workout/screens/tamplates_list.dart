@@ -10,7 +10,6 @@ import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/body_strengthcard.dart';
 import 'package:michaelcurranmc/features/workout/widgets/card_shimmer.dart';
 
-
 class Tamplateslist extends StatelessWidget {
   Tamplateslist({super.key});
 

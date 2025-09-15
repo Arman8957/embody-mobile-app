@@ -19,15 +19,14 @@ class SingupPage extends StatefulWidget {
 
 class _SingupPageState extends State<SingupPage> {
   final Authcontroller authController = Get.put(Authcontroller());
-
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
-
   bool _has8Characters = false;
   bool _hasUppercase = false;
   bool _hasLowercase = false;
   bool _hasSymbol = false;
   int _strength = 0;
+  bool _isUsernameValid = true; // Track username validity
 
   void _checkPassword(String pass) {
     setState(() {
@@ -42,6 +41,13 @@ class _SingupPageState extends State<SingupPage> {
       if (_hasLowercase) strength++;
       if (_hasSymbol) strength++;
       _strength = strength;
+    });
+  }
+
+  void _checkUsername(String username) {
+    setState(() {
+      // Username must contain only lowercase letters (a-z), no spaces, numbers, or special characters
+      _isUsernameValid = username.isNotEmpty && RegExp(r'^[a-z]+$').hasMatch(username);
     });
   }
 
@@ -82,12 +88,25 @@ class _SingupPageState extends State<SingupPage> {
                     false,
                   ),
                   SizedBox(height: h * 0.02),
-                   _buildTextField(
+                  _buildTextField(
                     "Username (Unique)",
                     authController.displayNameController,
                     false,
+                    isUsername: true, // Indicate this is the username field
+                    onChanged: _checkUsername, // Add validation callback
                   ),
-                       SizedBox(height: h * 0.02),
+                  if (!_isUsernameValid) // Show error message if username is invalid
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Text(
+                        "",
+                        style: getTextStyle(
+                          color: Colors.red,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  SizedBox(height: h * 0.02),
                   _buildTextField(
                     "Email",
                     authController.emailController,
@@ -102,7 +121,6 @@ class _SingupPageState extends State<SingupPage> {
                     _checkPassword,
                   ),
                   _strength > 0 ? SizedBox(height: h * 0.01) : Container(),
-
                   _strength > 0
                       ? Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -123,7 +141,6 @@ class _SingupPageState extends State<SingupPage> {
                         )
                       : Container(),
                   _strength > 0 ? SizedBox(height: h * 0.02) : Container(),
-
                   _strength > 0 ? _buildPasswordValidationBox() : Container(),
                   SizedBox(height: h * 0.02),
                   _buildPasswordField(
@@ -136,14 +153,13 @@ class _SingupPageState extends State<SingupPage> {
                   SizedBox(height: h * 0.03),
                   Obx(
                     () => (authController.isloading.value)
-                        ?  Center(
+                        ? Center(
                             child: SizedBox(
                               width: 40,
                               height: 40,
                               child: LoadingIndicator(
                                 indicatorType: Indicator.ballPulseSync,
-
-                                colors:  [AppColors.greenbutton],
+                                colors: [AppColors.greenbutton],
                                 strokeWidth: 2,
                                 backgroundColor: Colors.transparent,
                               ),
@@ -151,8 +167,18 @@ class _SingupPageState extends State<SingupPage> {
                           )
                         : ElevatedButton(
                             onPressed: () {
-                              //sign up function
-
+                              // Validate username before signup
+                              final username = authController.displayNameController.text;
+                              if (username.isEmpty || !RegExp(r'^[a-z]+$').hasMatch(username)) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      "Please use only lowercase letters (a-z) with no spaces, numbers, or special characters",
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
                               authController.signup();
                             },
                             style: ElevatedButton.styleFrom(
@@ -289,11 +315,14 @@ class _SingupPageState extends State<SingupPage> {
   Widget _buildTextField(
     String label,
     TextEditingController controller,
-    bool obscure,
-  ) {
+    bool obscure, {
+    bool isUsername = false, // Add parameter to identify username field
+    Function(String)? onChanged, // Add onChanged callback for validation
+  }) {
     return TextField(
       controller: controller,
       obscureText: obscure,
+      onChanged: isUsername ? onChanged : null, // Apply onChanged only for username
       style: getTextStyle(),
       decoration: InputDecoration(
         labelText: label,
@@ -312,6 +341,9 @@ class _SingupPageState extends State<SingupPage> {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFF9DA4AE), width: 1),
         ),
+        errorText: isUsername && !_isUsernameValid
+            ? "Please use only lowercase letters (a-z) with no spaces, numbers, or special characters"
+            : null, // Show error text for invalid username
       ),
     );
   }

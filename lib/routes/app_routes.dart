@@ -15,6 +15,7 @@ class AppRoute {
   static const experienceLevel = '/experience-level';
   static const workoutFrequency = '/workout-frequency';
   static const workoutType = '/workout-type';
+  static const signup = '/signup';
   // static const emailsent = '/emailsent';
 
   static String getLoginScreen() => loginScreen;
