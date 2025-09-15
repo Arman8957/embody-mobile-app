@@ -199,20 +199,19 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                         description: _descriptionController.text,
                         exercises: exercisesPayload,
                       );
-
+                             final workout = Workout.fromJson(response!);
+Get.to(() => ShareWorkout(workout: workout));
                       // Stop loading
                       exercisecontroller.isLoading.value = false;
 
-                      if (response != null) {
-                        // ignore: use_build_context_synchronously
-                        // showCongratulationsDialog(context);
-                   Get.showSnackbar(ShareWorkout() as GetSnackBar);
-                        _titleController.clear();
-                        _descriptionController.clear();
-                        exercisecontroller.selectedExercises.clear();
-                        workoutcontroller.closetimer();
-                      }
-                         // ignore: use_build_context_synchronously
+                      // ignore: use_build_context_synchronously
+                      // showCongratulationsDialog(context);
+                 Get.showSnackbar(ShareWorkout() as GetSnackBar);
+                      _titleController.clear();
+                      _descriptionController.clear();
+                      exercisecontroller.selectedExercises.clear();
+                      workoutcontroller.closetimer();
+                                             // ignore: use_build_context_synchronously
                          controller.saveExerciseSets(exercise.id, context);
                          workoutcontroller.refreshData();
 
