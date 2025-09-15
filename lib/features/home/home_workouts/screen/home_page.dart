@@ -22,21 +22,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     // Initialize controller
     final controller = Get.put(HomePageController());
-  State<HomePage> createState() => _HomePageState();
-}
 
-class _HomePageState extends State<HomePage> {
-  final PageController _pageController = PageController();
-  final ScrollController _scrollController = ScrollController();
-  List<dynamic> _allPosts = [];
-  List<User> _suggestedUsers = [];
-  String? _nextCursorId;
-  String? _nextCursorCreatedAt;
-  bool _isLoadingMore = false;
-  bool _hasMorePosts = true;
-  String? _errorMessage;
-  bool _isLoadingUsers = false;
-  String? _userErrorMessage;
     // Handle refresh argument if passed
     if (Get.arguments != null && Get.arguments['refresh'] == true) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -295,95 +281,6 @@ class _HomePageState extends State<HomePage> {
                     fontSize: 14,
                   ),
                 ),
-                height: 300,
-                child: Stack(
-                  children: [
-                    PageView(
-                      controller: _pageController,
-                      onPageChanged: (index) {
-                        if (mounted) {
-                          setState(() {
-                          });
-                        }
-                      },
-                      children: [
-                        Align(
-                          alignment: Alignment.topCenter,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const WorkoutStep(title: '6 sets Bench Press'),
-                              const WorkoutStep(title: '4 sets Chest Dip'),
-                              const WorkoutStep(
-                                title: '1 sets Triceps Extension (Cable)',
-                              ),
-                              const WorkoutStep(
-                                title:
-                                    '1 sets Single Arm Triceps Pushdown (Cable)',
-                              ),
-                              const WorkoutStep(title: 'Treadmill'),
-                              const SizedBox(height: 0),
-                              GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const HomeWorkoutDetails(),
-                                    ),
-                                  );
-                                },
-                                child: Text(
-                                  'See 2 more exercises',
-                                  style: getTextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 10,
-                                    color: AppColors.blackColor,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 30),
-                            ],
-                          ),
-                        ),
-                        GridView.count(
-                          crossAxisCount: 1,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          childAspectRatio: 3 / 3,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.asset(
-                                'assets/images/gymimage.png',
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                height: double.infinity,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Positioned(
-                      bottom: 8,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: SmoothPageIndicator(
-                          controller: _pageController,
-                          count: 2,
-                          effect: const WormEffect(
-                            dotHeight: 8,
-                            dotWidth: 8,
-                            activeDotColor: AppColors.greenbutton,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
               ),
             ],
           ),
