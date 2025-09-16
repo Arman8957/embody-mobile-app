@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use, library_private_types_in_public_api
+// ignore_for_file: deprecated_member_use, library_private_types_in_public_api, use_build_context_synchronously
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -144,48 +144,53 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                         return;
                       }
 
-                      // Start loading
-                      exercisecontroller.isLoading.value = true;
-
-                      // Build well-formed payload (convert types, parse duration -> seconds)
-                      int parseDurationToSeconds(dynamic duration) {
+                      // Build payload to match your API (duration as String, distance as number)
+                      String normalizeDuration(dynamic duration) {
                         try {
-                          if (duration == null) return 0;
-                          if (duration is int) return duration;
+                          if (duration == null) return "0";
+                          if (duration is int) return duration.toString();
                           final str = duration.toString();
                           if (str.contains(':')) {
-                            // mm:ss or hh:mm:ss
+                            // mm:ss or hh:mm:ss -> convert to total seconds string
                             final parts = str
                                 .split(':')
                                 .map(int.parse)
                                 .toList();
+                            int secs = 0;
                             if (parts.length == 2) {
-                              return parts[0] * 60 + parts[1];
+                              secs = parts[0] * 60 + parts[1];
                             } else if (parts.length == 3) {
-                              return parts[0] * 3600 + parts[1] * 60 + parts[2];
+                              secs = parts[0] * 3600 + parts[1] * 60 + parts[2];
                             }
+                            return secs.toString();
                           }
-                          return int.parse(str);
+                          // already numeric string?
+                          int.parse(str); // validate
+                          return str;
                         } catch (_) {
-                          return 0;
+                          return "0";
                         }
                       }
 
                       final exercisesPayload = exercisecontroller
                           .selectedExercises
                           .map((e) {
-                            final setsList = (e.sets).map((s) {
+                            final setsList = e.sets.map((s) {
                               return {
-                                "setNumber": (s.setNumber),
-                                // include common fields; server may ignore extras
-                                "weight": (s.weight),
-                                "reps": (s.reps),
-                                "distanceKm":
-                                    double.tryParse(s.distanceKm.toString()) ??
-                                    0.0,
-                                "duration": parseDurationToSeconds(s.duration),
+                                "setNumber": s.setNumber,
+                                "weight": s.weight, // server can ignore extras
+                                "reps": s.reps, // server can ignore extras
+                                // ignore: unnecessary_type_check
+                                "distanceKm": (s.distanceKm is num)
+                                    ? s.distanceKm
+                                    : num.tryParse(s.distanceKm.toString()) ??
+                                          0,
+                                "duration": normalizeDuration(
+                                  s.duration,
+                                ), // <- String like API sample
                               };
                             }).toList();
+
                             return {
                               "name": e.name,
                               "type": e.type ?? '',
@@ -194,27 +199,24 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                           })
                           .toList();
 
+                      // Call service WITHOUT toggling loading, navigation, or clearing fields
                       final response = await workoutService.postWorkout(
                         title: _titleController.text,
                         description: _descriptionController.text,
                         exercises: exercisesPayload,
                       );
-                             final workout = Workout.fromJson(response!);
-Get.to(() => ShareWorkout(workout: workout));
-                      // Stop loading
-                      exercisecontroller.isLoading.value = false;
 
-                      // ignore: use_build_context_synchronously
-                      // showCongratulationsDialog(context);
-                 Get.showSnackbar(ShareWorkout() as GetSnackBar);
-                      _titleController.clear();
-                      _descriptionController.clear();
-                      exercisecontroller.selectedExercises.clear();
-                      workoutcontroller.closetimer();
-                                             // ignore: use_build_context_synchronously
-                         controller.saveExerciseSets(exercise.id, context);
-                         workoutcontroller.refreshData();
+                      if (response != null) {
+                        showCongratulationsDialog(context);
+                        workoutcontroller.refreshData();
+                        _titleController.clear();
+                        _descriptionController.clear();
+                        exercisecontroller.selectedExercises.clear();
+                        return;
+                      }
 
+                      // Optionally: light success toast only (no UI change)
+                      // Get.snackbar('Success', 'Workout created');
                     },
 
                     child: Text(
