@@ -1,5 +1,3 @@
-// lib/features/workout/widgets/workout_summary_card.dart
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -11,23 +9,33 @@ class WorkoutSummaryCard extends StatelessWidget {
   const WorkoutSummaryCard({super.key});
 
   Widget _stat(String label, String value) => Column(
-    children: [
-      Text(
-        value,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-      ),
-      const SizedBox(height: 4),
-      Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-    ],
-  );
+        children: [
+          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+        ],
+      );
 
-  DateTime? _parse(String? s) {
+  DateTime? _parseLocal(String? s) {
     if (s == null || s.isEmpty) return null;
     try {
       return DateTime.parse(s).toLocal();
     } catch (_) {
       return null;
     }
+  }
+
+  dynamic _pickLatestByCreatedAt(List<dynamic> workouts) {
+    final anyValid = workouts.any((w) => _parseLocal(w.createdAt) != null);
+    if (!anyValid) return workouts.last;
+
+    return workouts.reduce((a, b) {
+      final da = _parseLocal(a.createdAt);
+      final db = _parseLocal(b.createdAt);
+      if (da == null) return b;
+      if (db == null) return a;
+      return da.isAfter(db) ? a : b;
+    });
   }
 
   @override
@@ -37,23 +45,10 @@ class WorkoutSummaryCard extends StatelessWidget {
 
     return Obx(() {
       final workouts = workoutController.workouts;
-      if (workouts.isEmpty) {
-        return const Center(child: Text('No workouts found.'));
-      }
+      if (workouts.isEmpty) return const Center(child: Text('No workouts found.'));
 
-      // filter only workouts with valid createdAt
-      final dated = workouts.where((w) => _parse(w.createdAt) != null).toList();
-      if (dated.isEmpty)
-        return const Center(child: Text('No valid workout dates.'));
-
-      // sort by createdAt (latest first)
-      dated.sort(
-        (a, b) => _parse(b.createdAt)!.compareTo(_parse(a.createdAt)!),
-      );
-      final latestWorkout = dated.first;
-      final latestDate = _parse(latestWorkout.createdAt!)!;
-
-      // get stats
+      final latestWorkout = _pickLatestByCreatedAt(workouts);
+      final latestDate = _parseLocal(latestWorkout.createdAt);
       final s = statsController.getAllStats(latestWorkout);
 
       return Container(
@@ -72,7 +67,9 @@ class WorkoutSummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              DateFormat('EEEE, MMMM d, yyyy – hh:mm a').format(latestDate),
+              latestDate != null
+                  ? DateFormat('EEEE, MMMM d, yyyy – hh:mm a').format(latestDate)
+                  : 'No date',
               style: TextStyle(fontSize: 14, color: Colors.grey[700]),
             ),
             const SizedBox(height: 16),

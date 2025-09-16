@@ -401,7 +401,7 @@ class Workoutcontroller extends GetxController {
       };
 
       var url = Uri.parse(
-        'https://embody-michaelcurranmc.onrender.com/workout/user/$userId/workouts',
+        'https://embody-michaelcurranmc.onrender.com/workout/user/$userId/workouts?limit=100',
       );
 
       var response = await http.get(url, headers: headers);

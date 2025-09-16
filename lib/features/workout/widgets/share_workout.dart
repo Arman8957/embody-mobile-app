@@ -2,17 +2,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
-
 import 'package:michaelcurranmc/features/workout/controllers/shareworkout_controller.dart';
+import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart'; // Import WorkoutController
 import 'package:michaelcurranmc/features/workout/controllers/workoutstate_controller.dart';
-
-import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workout_summary_card.dart';
 
 class ShareWorkout extends StatelessWidget {
-  final Workout? workout;
-  const ShareWorkout({super.key, this.workout});
+  // Removed final Workout? workout;
+  const ShareWorkout({super.key});
 
   Widget _buildMediaContainer({
     required Widget child,
@@ -82,10 +79,13 @@ class ShareWorkout extends StatelessWidget {
 
   @override
   Widget build(context) {
-    final ShareWorkoutController shareController = Get.put(ShareWorkoutController());
+    // Initialize controllers
+    final shareController = Get.put(ShareWorkoutController());
+    final workoutController = Get.put(Workoutcontroller());
     Get.put(WorkoutStatsController());
 
-    if (workout == null) {
+    // Check if there are any workouts to display
+    if (workoutController.workouts.isEmpty) {
       return Scaffold(
         backgroundColor: Colors.transparent,
         body: Center(
@@ -110,13 +110,7 @@ class ShareWorkout extends StatelessWidget {
         ),
       );
     }
-    
-    // final WorkoutStats stats = statsController.getAllStats(workout!);
-    
-    final dateText = (workout!.createdAt != null && workout!.createdAt!.isNotEmpty)
-      ? DateFormat('EEEE, MMMM d, yyyy').format(DateTime.parse(workout!.createdAt!))
-      : 'No date';
-    
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Center(
@@ -139,7 +133,9 @@ class ShareWorkout extends StatelessWidget {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.close, size: 20),
-                          onPressed: () => Get.back(),
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            Navigator.of(context).pop();}
                         ),
                         const SizedBox(width: 8),
                         const Text('Share Workout', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
@@ -170,7 +166,7 @@ class ShareWorkout extends StatelessWidget {
                             hintStyle: TextStyle(color: Colors.grey[600], fontSize: 16),
                           ),
                           style: const TextStyle(fontSize: 16),
-                          maxLines: null, // Allows multiline input
+                          maxLines: null,
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -222,10 +218,8 @@ class ShareWorkout extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      // Since WorkoutSummaryCard needs workout data, you must pass it.
-                      WorkoutSummaryCard(
-                   
-                      ),
+                      // The WorkoutSummaryCard now handles finding the latest workout itself
+                      const WorkoutSummaryCard(),
                     ],
                   ),
                 ),
