@@ -1,5 +1,3 @@
-// lib/features/workout/widgets/share_workout.dart
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
