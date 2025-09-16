@@ -133,6 +133,17 @@ class _SuggestedUserCardState extends State<SuggestedUserCard> {
 
   @override
   Widget build(BuildContext context) {
+    // Determine the button style based on the `isFollowing` state
+    final Color buttonBackgroundColor = isFollowing == true
+        ? const Color(0xFFF6FCF8)
+        : const Color(0xff57C773);
+    final Color buttonTextColor = isFollowing == true
+        ? const Color(0xff57C773)
+        : AppColors.primaryBackground;
+    final BorderSide buttonBorder = isFollowing == true
+        ? const BorderSide(color: Color(0xFFDEF7E4), width: 1)
+        : BorderSide.none;
+
     return Container(
       width: 150,
       height: 168,
@@ -223,7 +234,8 @@ class _SuggestedUserCardState extends State<SuggestedUserCard> {
             child: ElevatedButton(
               onPressed: isLoadingFollow ? null : _toggleFollow,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xff57C773),
+                backgroundColor: buttonBackgroundColor,
+                side: buttonBorder, // Add the border here
                 padding: EdgeInsets.zero, // Remove default padding
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(6),
@@ -241,9 +253,9 @@ class _SuggestedUserCardState extends State<SuggestedUserCard> {
                     )
                   : Text(
                       isFollowing == true ? 'Unfollow' : 'Follow',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Manrope',
-                        color: AppColors.primaryBackground,
+                        color: buttonTextColor, // Change text color here
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
