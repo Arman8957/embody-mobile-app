@@ -53,7 +53,7 @@ class AddExerciseDialog extends StatelessWidget {
               Obx(
                 () => DropdownButtonFormField<String>(
                   dropdownColor: Colors.white,
-                  value: controller.selectedType.value,
+                  initialValue: controller.selectedType.value,
                   style: manropeTextStyle.copyWith(color: Colors.black),
                   decoration: InputDecoration(
                     labelText: 'Exercise Type',
@@ -109,7 +109,7 @@ class AddExerciseDialog extends StatelessWidget {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         dropdownColor: Colors.white,
-                        value: controller.selectedUnit.value,
+                        initialValue: controller.selectedUnit.value,
                         style: manropeTextStyle.copyWith(color: Colors.black),
                         decoration: InputDecoration(
                           labelText: "Unit",
@@ -200,61 +200,9 @@ class AddExerciseDialog extends StatelessWidget {
         ),
         ElevatedButton(
           onPressed: () async {
-            // if (_formKey.currentState?.validate() ?? false) {
-            //   Get.snackbar("Posting", "Please wait...");
-
-            //   String formattedDuration = "00:00:00";
-            //   if (controller.timecontroller.text.isNotEmpty) {
-            //     String minutes = controller.timecontroller.text.padLeft(2, '0');
-            //     formattedDuration = "00:$minutes:00";
-            //   }
-
-            //   final result = await workoutService.postWorkout(
-            //     title: "Workout Title",
-            //     description: "Workout Description",
-            //     exercises: [
-            //       {
-            //         "name": controller.nameController.text.trim(),
-            //         "type": controller.selectedType.value,
-            //         "sets": [
-            //           {
-            //             "setNumber": 1,
-            //             "distanceKm": controller.selectedUnit.value == "KM"
-            //                 ? int.tryParse(
-            //                         controller.measurementController.text,
-            //                       ) ??
-            //                       0
-            //                 : 0,
-            //             "weightKg": controller.selectedUnit.value == "KG"
-            //                 ? int.tryParse(
-            //                         controller.measurementController.text,
-            //                       ) ??
-            //                       0
-            //                 : 0,
-            //             "reps":
-            //                 int.tryParse(controller.repsController.text) ?? 0,
-            //             "duration": formattedDuration,
-            //           },
-            //         ],
-            //       },
-            //     ],
-            //   );
-            //   if (result != null && result["success"] == true) {
-            //     Get.back();
-            //     Get.snackbar("Success", "Workout added successfully!");
-            //   } else {
-            //     Get.snackbar(
-            //       "Error",
-            //       "Failed to add workout",
-            //     );
-            //   }
-            // }
             controller.addExercise(
               name: controller.nameController.text.trim(),
               type: controller.selectedType.value,
-              
-              
-              
             );
           },
           style: ElevatedButton.styleFrom(
