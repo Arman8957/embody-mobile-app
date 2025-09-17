@@ -9,6 +9,7 @@ import 'package:michaelcurranmc/features/home/home_workouts/widget/workout_step.
 import 'package:michaelcurranmc/features/home/home_workouts/widget/info_card.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/screen/comment.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/screen/home_workdetails.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import '../../../../core/utils/constants/icon_path.dart';
 import '../../home_workdetails/widget/social_icon.dart';
 import '../../../../core/utils/constants/colors.dart';
@@ -20,10 +21,8 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Initialize controller
     final controller = Get.put(HomePageController());
 
-    // Handle refresh argument if passed
     if (Get.arguments != null && Get.arguments['refresh'] == true) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.onRefresh();
@@ -40,17 +39,10 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // --- Example post (static) ---
               _buildStaticExamplePost(context, controller),
-
               const SizedBox(height: 16),
-
-              // --- Suggested users section ---
               _buildSuggestedUsersSection(context, controller),
-
               const SizedBox(height: 20),
-
-              // --- Dynamic posts section ---
               _buildDynamicPostsSection(context, controller),
             ],
           ),
@@ -146,12 +138,8 @@ class HomePage extends StatelessWidget {
                         children: [
                           const WorkoutStep(title: '6 sets Bench Press'),
                           const WorkoutStep(title: '4 sets Chest Dip'),
-                          const WorkoutStep(
-                            title: '1 sets Triceps Extension (Cable)',
-                          ),
-                          const WorkoutStep(
-                            title: '1 sets Single Arm Triceps Pushdown (Cable)',
-                          ),
+                          const WorkoutStep(title: '1 sets Triceps Extension (Cable)'),
+                          const WorkoutStep(title: '1 sets Single Arm Triceps Pushdown (Cable)'),
                           const WorkoutStep(title: 'Treadmill'),
                           const SizedBox(height: 0),
                           GestureDetector(
@@ -159,8 +147,66 @@ class HomePage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const HomeWorkoutDetails(),
+                                  builder: (context) => HomeWorkoutDetails(
+                                    workout: Workout(
+                                      id: '1',
+                                      title: 'Chest + Tris',
+                                      description: 'A great workout for chest and triceps.',
+                                      isPublic: true,
+                                      timerActive: false,
+                                      user: User(id: '1', displayName: 'JaneFisher'),
+                                      exercises: [
+                                        Exercise(
+                                          id: '1',
+                                          name: 'Bench Press',
+                                          type: 'Strength',
+                                          sets: [
+                                            WorkoutSet(reps: 8, weight: 100, duration: '60'),
+                                            WorkoutSet(reps: 8, weight: 100, duration: '60'),
+                                            WorkoutSet(reps: 8, weight: 100, duration: '60'),
+                                            WorkoutSet(reps: 8, weight: 100, duration: '60'),
+                                            WorkoutSet(reps: 8, weight: 100, duration: '60'),
+                                            WorkoutSet(reps: 8, weight: 100, duration: '60'),
+                                          ],
+                                        ),
+                                        Exercise(
+                                          id: '2',
+                                          name: 'Chest Dip',
+                                          type: 'Strength',
+                                          sets: [
+                                            WorkoutSet(reps: 10, weight: 50, duration: '60'),
+                                            WorkoutSet(reps: 10, weight: 50, duration: '60'),
+                                            WorkoutSet(reps: 10, weight: 50, duration: '60'),
+                                            WorkoutSet(reps: 10, weight: 50, duration: '60'),
+                                          ],
+                                        ),
+                                        Exercise(
+                                          id: '3',
+                                          name: 'Triceps Extension (Cable)',
+                                          type: 'Strength',
+                                          sets: [
+                                            WorkoutSet(reps: 12, weight: 20, duration: '60'),
+                                          ],
+                                        ),
+                                        Exercise(
+                                          id: '4',
+                                          name: 'Single Arm Triceps Pushdown (Cable)',
+                                          type: 'Strength',
+                                          sets: [
+                                            WorkoutSet(reps: 12, weight: 15, duration: '60'),
+                                          ],
+                                        ),
+                                        Exercise(
+                                          id: '5',
+                                          name: 'Treadmill',
+                                          type: 'Cardio',
+                                          sets: [
+                                            WorkoutSet(reps: 0, weight: 0, duration: '30'),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               );
                             },
@@ -313,8 +359,7 @@ class HomePage extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     itemCount: 5,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(width: 10),
+                    separatorBuilder: (context, index) => const SizedBox(width: 10),
                     itemBuilder: (context, index) => Container(
                       width: 150,
                       decoration: BoxDecoration(
@@ -332,10 +377,8 @@ class HomePage extends StatelessWidget {
                   scrollDirection: Axis.horizontal,
                   itemCount: controller.suggestedUsers.length,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: 10),
-                  itemBuilder: (context, index) =>
-                      SuggestedUserCard(user: controller.suggestedUsers[index]),
+                  separatorBuilder: (context, index) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) => SuggestedUserCard(user: controller.suggestedUsers[index]),
                 ),
               );
             }
@@ -386,8 +429,7 @@ class HomePage extends StatelessWidget {
           return ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount:
-                controller.allPosts.length + (controller.isLoadingMore ? 1 : 0),
+            itemCount: controller.allPosts.length + (controller.isLoadingMore ? 1 : 0),
             itemBuilder: (context, index) {
               if (index == controller.allPosts.length) {
                 return Center(

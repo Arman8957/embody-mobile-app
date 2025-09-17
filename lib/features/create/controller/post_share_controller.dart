@@ -86,9 +86,9 @@ class PostShareController extends GetxController {
         final fileSize = await File(
           pickedImageFromGallery.value!.path,
         ).length();
-        print('Picked file size: $fileSize bytes');
-        print(
-          'Picked file MIME type: ${pickedImageFromGallery.value!.mimeType ?? "unknown"}',
+        debugPrint('DEBUG: Picked file size: $fileSize bytes');
+        debugPrint(
+          'DEBUG: Picked file MIME type: ${pickedImageFromGallery.value!.mimeType ?? "unknown"}',
         );
       }
     } catch (e) {
@@ -109,8 +109,10 @@ class PostShareController extends GetxController {
         pickedImageFromGallery.value = null;
         pickedImageFromCamera.value = pickedFile;
         final fileSize = await File(pickedFile.path).length();
-        print('Picked file size: $fileSize bytes');
-        print('Picked file MIME type: ${pickedFile.mimeType ?? "unknown"}');
+        debugPrint('DEBUG: Picked file size: $fileSize bytes');
+        debugPrint(
+          'DEBUG: Picked file MIME type: ${pickedFile.mimeType ?? "unknown"}',
+        );
       }
     } catch (e) {
       Get.snackbar(
@@ -154,6 +156,7 @@ class PostShareController extends GetxController {
     final XFile? file =
         pickedImageFromGallery.value ?? pickedImageFromCamera.value;
 
+    // Validation for required fields
     if (writeSomethingController.text.isEmpty) {
       Get.snackbar(
         'Validation Error',
@@ -181,14 +184,19 @@ class PostShareController extends GetxController {
       return;
     }
 
-    if (selectedWorkout.value == null) {
+    if (selectedWorkout.value == null || selectedWorkout.value!.id.isEmpty) {
       Get.snackbar(
         'Validation Error',
-        'Please select a workout to share.',
+        'Please select a valid workout to share.',
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
     }
+
+    final workoutId = selectedWorkout.value!.id;
+    debugPrint(
+      'DEBUG: Preparing to send workout_id: "$workoutId" (length: ${workoutId.length})',
+    );
 
     final fileSize = await File(file.path).length();
     if (fileSize > 10 * 1024 * 1024) {
@@ -252,7 +260,7 @@ class PostShareController extends GetxController {
           'is_public': 'true',
           'is_featured': 'false',
           'user_id': userId,
-          'workout_id': selectedWorkout.value!.id.toString(),
+          'workout_id': workoutId,
         });
 
       if (isVideoSelected && tagsController.text.isNotEmpty) {
@@ -267,7 +275,14 @@ class PostShareController extends GetxController {
         ),
       );
 
+      debugPrint(
+        'DEBUG: Sending POST request to $apiUrl with fields: ${request.fields}',
+      );
+
       final response = await http.Response.fromStream(await request.send());
+
+      debugPrint('DEBUG: Post API Status: ${response.statusCode}');
+      debugPrint('DEBUG: Post API Response: ${response.body}');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         Get.snackbar(
@@ -289,6 +304,7 @@ class PostShareController extends GetxController {
         );
       }
     } catch (e) {
+      debugPrint('DEBUG: Exception in uploadPost: $e');
       Get.snackbar(
         'Error',
         'Failed to upload post: $e',
@@ -300,6 +316,12 @@ class PostShareController extends GetxController {
       isPosting.value = false;
       if (Get.isSnackbarOpen) Get.back();
     }
+  }
+
+  bool _isValidUuid(String id) {
+    const uuidPattern =
+        r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
+    return RegExp(uuidPattern).hasMatch(id);
   }
 
   String? _getMimeType(String path) {

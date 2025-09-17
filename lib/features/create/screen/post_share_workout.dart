@@ -1,11 +1,10 @@
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/create/controller/post_share_controller.dart';
 import 'package:michaelcurranmc/features/create/controller/text_input_field.dart';
-import 'package:michaelcurranmc/features/create/screen/post_history.dart';
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
+import 'package:michaelcurranmc/features/create/screen/post_history.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'package:video_player/video_player.dart';
 import 'package:michaelcurranmc/features/workout/widgets/work_history_card.dart';
@@ -155,9 +154,31 @@ class PostShareWorkout extends StatelessWidget {
                           if (controller.selectedWorkout.value == null) {
                             return GestureDetector(
                               onTap: () async {
-                                final selectedWorkout = await Get.to(() => PostHistorylist());
-                                if (selectedWorkout != null) {
-                                  controller.setSelectedWorkout(selectedWorkout);
+                                final selectedWorkout = await Get.to(
+                                  () => PostHistorylist(),
+                                );
+                                if (selectedWorkout != null &&
+                                    selectedWorkout is Workout) {
+                                  debugPrint(
+                                    'DEBUG: Selected workout from PostHistorylist: id=${selectedWorkout.id}, title=${selectedWorkout.title}',
+                                  );
+                                  controller.setSelectedWorkout(
+                                    selectedWorkout,
+                                  );
+                                  Get.snackbar(
+                                    'Success',
+                                    'Workout "${selectedWorkout.title}" selected',
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
+                                } else {
+                                  debugPrint(
+                                    'DEBUG: No workout selected or invalid selection',
+                                  );
+                                  Get.snackbar(
+                                    'Info',
+                                    'No workout selected',
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
                                 }
                               },
                               child: Container(
@@ -201,7 +222,8 @@ class PostShareWorkout extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     const Text(
                                       'Selected Workout:',
@@ -213,6 +235,11 @@ class PostShareWorkout extends StatelessWidget {
                                     GestureDetector(
                                       onTap: () {
                                         controller.clearSelectedWorkout();
+                                        Get.snackbar(
+                                          'Info',
+                                          'Workout selection cleared',
+                                          snackPosition: SnackPosition.BOTTOM,
+                                        );
                                       },
                                       child: const Icon(Icons.close, size: 20),
                                     ),
@@ -221,15 +248,28 @@ class PostShareWorkout extends StatelessWidget {
                                 const SizedBox(height: 8),
                                 GestureDetector(
                                   onTap: () async {
-                                    final newSelected = await Get.to(() => PostHistorylist());
-                                    if (newSelected != null) {
-                                      controller.setSelectedWorkout(newSelected);
+                                    final newSelected = await Get.to(
+                                      () => PostHistorylist(),
+                                    );
+                                    if (newSelected != null &&
+                                        newSelected is Workout) {
+                                      controller.setSelectedWorkout(
+                                        newSelected,
+                                      );
+                                      Get.snackbar(
+                                        'Success',
+                                        'Workout "${newSelected.title}" selected',
+                                        snackPosition: SnackPosition.BOTTOM,
+                                      );
                                     }
                                   },
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 0),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 0,
+                                    ),
                                     child: WorkHistoryCard(
-                                      workout: controller.selectedWorkout.value!,
+                                      workout:
+                                          controller.selectedWorkout.value!,
                                     ),
                                   ),
                                 ),
@@ -250,129 +290,127 @@ class PostShareWorkout extends StatelessWidget {
   }
 
   Widget _buildMediaSelectionRow(PostShareController controller) {
-    return Obx(() => Row(
-          children: [
-            Expanded(
-              child: controller.pickedImageFromGallery.value != null
-                  ? GestureDetector(
-                      onTap: controller.clearGalleryImage,
-                      child: Container(
-                        height: 80,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: controller.isVideoSelected
-                              ? VideoPlayerThumbnail(
-                                  videoFile: File(
-                                    controller.pickedImageFromGallery.value!.path,
-                                  ),
-                                )
-                              : Image.file(
-                                  File(
-                                    controller.pickedImageFromGallery.value!.path,
-                                  ),
-                                  fit: BoxFit.cover,
-                                ),
-                        ),
+    return Obx(
+      () => Row(
+        children: [
+          Expanded(
+            child: controller.pickedImageFromGallery.value != null
+                ? GestureDetector(
+                    onTap: controller.clearGalleryImage,
+                    child: Container(
+                      height: 80,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    )
-                  : GestureDetector(
-                      onTap: controller.pickPhotosVideos,
-                      child: Container(
-                        height: 80,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0F8F0),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: const Color(0xFFE0E0E0),
-                          ),
-                        ),
-                        child: const Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.image_outlined,
-                              color: Color(0xFF4CAF50),
-                              size: 24,
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Add Photos/Videos',
-                              style: TextStyle(
-                                color: Color(0xFF4CAF50),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: controller.isVideoSelected
+                            ? VideoPlayerThumbnail(
+                                videoFile: File(
+                                  controller.pickedImageFromGallery.value!.path,
+                                ),
+                              )
+                            : Image.file(
+                                File(
+                                  controller.pickedImageFromGallery.value!.path,
+                                ),
+                                fit: BoxFit.cover,
                               ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: controller.pickedImageFromCamera.value != null
-                  ? GestureDetector(
-                      onTap: controller.clearCameraImage,
-                      child: Container(
-                        height: 80,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: controller.isVideoSelected
-                              ? VideoPlayerThumbnail(
-                                  videoFile: File(
-                                    controller.pickedImageFromCamera.value!.path,
-                                  ),
-                                )
-                              : Image.file(
-                                  File(
-                                    controller.pickedImageFromCamera.value!.path,
-                                  ),
-                                  fit: BoxFit.cover,
-                                ),
-                        ),
+                  )
+                : GestureDetector(
+                    onTap: controller.pickPhotosVideos,
+                    child: Container(
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0F8F0),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFE0E0E0)),
                       ),
-                    )
-                  : GestureDetector(
-                      onTap: controller.openCamera,
-                      child: Container(
-                        height: 80,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0F8F0),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: const Color(0xFFE0E0E0),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.image_outlined,
+                            color: Color(0xFF4CAF50),
+                            size: 24,
                           ),
-                        ),
-                        child: const Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.camera_alt_outlined,
+                          SizedBox(height: 4),
+                          Text(
+                            'Add Photos/Videos',
+                            style: TextStyle(
                               color: Color(0xFF4CAF50),
-                              size: 24,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
                             ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Open Camera',
-                              style: TextStyle(
-                                color: Color(0xFF4CAF50),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-            ),
-          ],
-        ));
+                  ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: controller.pickedImageFromCamera.value != null
+                ? GestureDetector(
+                    onTap: controller.clearCameraImage,
+                    child: Container(
+                      height: 80,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: controller.isVideoSelected
+                            ? VideoPlayerThumbnail(
+                                videoFile: File(
+                                  controller.pickedImageFromCamera.value!.path,
+                                ),
+                              )
+                            : Image.file(
+                                File(
+                                  controller.pickedImageFromCamera.value!.path,
+                                ),
+                                fit: BoxFit.cover,
+                              ),
+                      ),
+                    ),
+                  )
+                : GestureDetector(
+                    onTap: controller.openCamera,
+                    child: Container(
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0F8F0),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFE0E0E0)),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.camera_alt_outlined,
+                            color: Color(0xFF4CAF50),
+                            size: 24,
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Open Camera',
+                            style: TextStyle(
+                              color: Color(0xFF4CAF50),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

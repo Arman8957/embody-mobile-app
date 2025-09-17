@@ -4,13 +4,44 @@ import 'package:michaelcurranmc/features/home/home_workdetails/screen/workout_de
 import 'package:michaelcurranmc/features/home/home_workdetails/widget/workout_item.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/widget/social_icon.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/widget/stat_block.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import '../../home_workouts/screen/comment.dart';
 
 class HomeWorkoutDetails extends StatelessWidget {
-  const HomeWorkoutDetails({super.key});
+  final Workout workout;
+  const HomeWorkoutDetails({super.key, required this.workout});
 
   @override
   Widget build(BuildContext context) {
+    // Calculate workout stats
+    int totalExercises = workout.exercises.length;
+    int totalSets =
+        workout.exercises.fold(0, (sum, ex) => sum + ex.sets.length);
+    int totalReps = workout.exercises.fold(
+      0,
+      (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + (set.reps ?? 0)),
+    );
+    String totalDuration = workout.exercises
+        .fold(
+          0,
+          (sum, ex) =>
+              sum +
+              ex.sets.fold(0, (s, set) {
+                final duration = int.tryParse(set.duration ?? '') ?? 0;
+                return s + duration;
+              }),
+        )
+        .toString();
+    double totalVolume = workout.exercises.fold(
+      0.0,
+      (sum, ex) =>
+          sum +
+          ex.sets.fold(0.0, (s, set) {
+            final weight = (set.weight ?? 0).toDouble();
+            final reps = (set.reps ?? 0).toDouble();
+            return s + (weight * reps);
+          }),
+    );
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -73,11 +104,11 @@ class HomeWorkoutDetails extends StatelessWidget {
                 style: TextStyle(fontFamily: 'Manrope', fontSize: 12),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Text(
-                'Chest + Tris',
-                style: TextStyle(
+                workout.title ?? 'Workout',
+                style: const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -87,7 +118,7 @@ class HomeWorkoutDetails extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4),
               child: Text(
-                'Overall: A. Pump: A. Stamina: A. Sleep: 9. Calories: 804',
+                'Overall: A. Pump: A. Stamina: A. Sleep: 9. Calories: 804', // This seems to be static or from another source
                 style: TextStyle(
                   fontSize: 14,
                   fontFamily: 'Manrope',
@@ -100,12 +131,14 @@ class HomeWorkoutDetails extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  StatBlock(title: 'Exes', value: '4'),
-                  StatBlock(title: 'Sets', value: '16'),
-                  StatBlock(title: 'Reps', value: '120'),
-                  StatBlock(title: 'Duration', value: '60 mins'),
-                  StatBlock(title: 'Volume', value: '2.78 KG'),
+                children: [
+                  StatBlock(title: 'Exes', value: totalExercises.toString()),
+                  StatBlock(title: 'Sets', value: totalSets.toString()),
+                  StatBlock(title: 'Reps', value: totalReps.toString()),
+                  StatBlock(title: 'Duration', value: '$totalDuration mins'),
+                  StatBlock(
+                      title: 'Volume',
+                      value: '${(totalVolume / 1000).toStringAsFixed(2)} KG'),
                 ],
               ),
             ),
@@ -145,11 +178,11 @@ class HomeWorkoutDetails extends StatelessWidget {
             ),
             const Divider(thickness: 0.4, color: Colors.grey),
             const SizedBox(height: 4),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Text(
-                'Workout',
-                style: TextStyle(
+                workout.title ?? 'Workout',
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Manrope',
@@ -157,26 +190,14 @@ class HomeWorkoutDetails extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            const WorkoutItem(
-              title: '6 sets Bench Press',
-              sets: ['61.5kg x 12 reps', '8.5kg x 8 reps', '92kg x 12 reps', '102kg x 6 reps'],
-            ),
-            const WorkoutItem(
-              title: '4 sets Chest Dip',
-              sets: ['61.5kg x 12 reps', '8.5kg x 8 reps', '92kg x 12 reps', '102kg x 6 reps'],
-            ),
-            const WorkoutItem(
-              title: '1 sets Triceps Extension (Cable)',
-              sets: ['61.5kg x 12 reps', '8.5kg x 8 reps', '92kg x 12 reps', '102kg x 6 reps'],
-            ),
-            const WorkoutItem(
-              title: '1 sets Single Arm Triceps Pushdown (Cable)',
-              sets: [],
-            ),
-            const WorkoutItem(
-              title: 'Treadmill',
-              sets: [],
-            ),
+            ...workout.exercises.map((exercise) {
+              return WorkoutItem(
+                title: '${exercise.sets.length} sets ${exercise.name}',
+                sets: exercise.sets.map((set) {
+                  return '${set.weight ?? 0}kg x ${set.reps ?? 0} reps';
+                }).toList(),
+              );
+            }).toList(),
             const SizedBox(height: 24),
           ],
         ),

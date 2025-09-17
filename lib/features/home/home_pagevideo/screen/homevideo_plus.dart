@@ -1,10 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 
 class HomeVideoPlus extends StatelessWidget {
-  const HomeVideoPlus({super.key});
+  final Workout workout;
+  const HomeVideoPlus({super.key, required this.workout});
 
   @override
   Widget build(BuildContext context) {
+    // Calculate workout stats
+    int totalExercises = workout.exercises.length;
+    int totalSets =
+        workout.exercises.fold(0, (sum, ex) => sum + ex.sets.length);
+    int totalReps = workout.exercises.fold(
+      0,
+      (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + (set.reps ?? 0)),
+    );
+    String totalDuration = workout.exercises
+        .fold(
+          0,
+          (sum, ex) =>
+              sum +
+              ex.sets.fold(0, (s, set) {
+                final duration = int.tryParse(set.duration ?? '') ?? 0;
+                return s + duration;
+              }),
+        )
+        .toString();
+    double totalVolume = workout.exercises.fold(
+      0.0,
+      (sum, ex) =>
+          sum +
+          ex.sets.fold(0.0, (s, set) {
+            final weight = (set.weight ?? 0).toDouble();
+            final reps = (set.reps ?? 0).toDouble();
+            return s + (weight * reps);
+          }),
+    );
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.5),
       body: Center(
@@ -50,17 +81,17 @@ class HomeVideoPlus extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Full Body Strength',
-                      style: TextStyle(
+                    Text(
+                      workout.title ?? 'Workout',
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Tuesday, May 27, 2025',
-                      style: TextStyle(
+                    Text(
+                      '${workout.exercises.length} exercises', // Placeholder for date
+                      style: const TextStyle(
                         fontSize: 14,
                         color: Colors.grey,
                       ),
@@ -70,12 +101,19 @@ class HomeVideoPlus extends StatelessWidget {
                     // Info Row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        _SummaryItem(title: '2', label: 'Exes'),
-                        _SummaryItem(title: '6', label: 'Sets'),
-                        _SummaryItem(title: '50', label: 'Reps'),
-                        _SummaryItem(title: '60 mins', label: 'Duration'),
-                        _SummaryItem(title: '2.78 KG', label: 'Volume'),
+                      children: [
+                        _SummaryItem(
+                            title: totalExercises.toString(), label: 'Exes'),
+                        _SummaryItem(
+                            title: totalSets.toString(), label: 'Sets'),
+                        _SummaryItem(
+                            title: totalReps.toString(), label: 'Reps'),
+                        _SummaryItem(
+                            title: '$totalDuration mins', label: 'Duration'),
+                        _SummaryItem(
+                            title:
+                                '${(totalVolume / 1000).toStringAsFixed(2)} KG',
+                            label: 'Volume'),
                       ],
                     ),
                   ],
