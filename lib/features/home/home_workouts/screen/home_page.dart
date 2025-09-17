@@ -305,10 +305,10 @@ class HomePage extends StatelessWidget {
               );
             } else if (controller.isLoadingUsers) {
               return SizedBox(
-                height: 200,
+                height: 168,
                 child: Shimmer.fromColors(
-                  baseColor: Colors.grey[800]!,
-                  highlightColor: Colors.grey[500]!,
+                  baseColor: const Color(0xFF52525B),
+                  highlightColor: const Color(0xFF18181B),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: 5,
@@ -369,7 +369,7 @@ class HomePage extends StatelessWidget {
         } else if (controller.allPosts.isEmpty && controller.isLoadingMore) {
           return Center(
             child: Shimmer.fromColors(
-              baseColor: Colors.grey[800]!,
+              baseColor: const Color.fromARGB(255, 28, 151, 49)!,
               highlightColor: Colors.grey[500]!,
               child: Text(
                 "Loading posts...",

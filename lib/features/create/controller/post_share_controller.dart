@@ -1,5 +1,3 @@
-// File: post_share_controller.dart
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -10,6 +8,7 @@ import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path/path.dart' as p;
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 
 class PostShareController extends GetxController {
   final TextEditingController writeSomethingController =
@@ -20,6 +19,7 @@ class PostShareController extends GetxController {
 
   final Rx<XFile?> pickedImageFromGallery = Rx<XFile?>(null);
   final Rx<XFile?> pickedImageFromCamera = Rx<XFile?>(null);
+  final Rx<Workout?> selectedWorkout = Rx<Workout?>(null);
   final RxBool isPosting = false.obs;
 
   final ImagePicker _picker = ImagePicker();
@@ -46,21 +46,26 @@ class PostShareController extends GetxController {
     return false;
   }
 
+  void setSelectedWorkout(Workout workout) {
+    selectedWorkout.value = workout;
+  }
+
+  void clearSelectedWorkout() {
+    selectedWorkout.value = null;
+  }
+
   Future<void> pickPhotosVideos() async {
     try {
       final XFile? pickedFile = await _picker.pickMedia();
       if (pickedFile != null) {
         pickedImageFromCamera.value = null;
 
-        // Get the file extension
         final fileExtension = p.extension(pickedFile.path).toLowerCase();
 
-        // Check if the file is an HEIC image
         if (fileExtension == '.heic' || fileExtension == '.heif') {
-          // Compress and convert the HEIC file to JPEG
           final result = await FlutterImageCompress.compressAndGetFile(
             pickedFile.path,
-            '${pickedFile.path}.jpeg', // Save to a new path with .jpeg extension
+            '${pickedFile.path}.jpeg',
             quality: 88,
           );
 
@@ -142,6 +147,7 @@ class PostShareController extends GetxController {
     captionsController.clear();
     tagsController.clear();
     clearAllImages();
+    clearSelectedWorkout();
   }
 
   Future<void> uploadPost() async {
@@ -175,6 +181,15 @@ class PostShareController extends GetxController {
       return;
     }
 
+    if (selectedWorkout.value == null) {
+      Get.snackbar(
+        'Validation Error',
+        'Please select a workout to share.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
     final fileSize = await File(file.path).length();
     if (fileSize > 10 * 1024 * 1024) {
       Get.snackbar(
@@ -187,7 +202,6 @@ class PostShareController extends GetxController {
 
     final mimeType = file.mimeType ?? _getMimeType(file.path);
 
-    // Check for both common and converted types.
     if (![
       'image/jpeg',
       'image/png',
@@ -238,6 +252,7 @@ class PostShareController extends GetxController {
           'is_public': 'true',
           'is_featured': 'false',
           'user_id': userId,
+          'workout_id': selectedWorkout.value!.id.toString(),
         });
 
       if (isVideoSelected && tagsController.text.isNotEmpty) {
@@ -257,7 +272,7 @@ class PostShareController extends GetxController {
       if (response.statusCode == 200 || response.statusCode == 201) {
         Get.snackbar(
           'Success',
-          'Post uploaded successfully!',
+          'Post uploaded successfully! Linked to workout.',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green,
           colorText: Colors.white,

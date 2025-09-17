@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
+import 'package:michaelcurranmc/core/services/storage_service.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'commentvideosheet.dart';
 import 'homevideo_plus.dart';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:michaelcurranmc/core/services/storage_service.dart';
-import 'package:shimmer/shimmer.dart';
+import 'video_shimmer.dart';
 
 const String baseurl = 'https://embody-michaelcurranmc.onrender.com';
 
@@ -256,43 +256,19 @@ class _HomePageVideoState extends State<HomePageVideo> {
         future: _initializeVideos,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-              child: Shimmer.fromColors(
-                baseColor: Colors.grey[800]!,
-                highlightColor: Colors.grey[500]!,
-                child: Container(
-                  width: double.infinity,
-                  height: double.infinity,
-                  color: Colors.black,
-                  alignment: Alignment.center,
-                  child: const Text(
-                    "⏳ Loading videos...",
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            );
+            return const VideoShimmer();
           } else if (snapshot.hasError) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Shimmer.fromColors(
-                    baseColor: Colors.grey[800]!,
-                    highlightColor: Colors.grey[500]!,
-                    child: const Text(
-                      "⚠️ Check your internet connection or Login again..!!",
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
+                  const Text(
+                    "⚠️ Check your internet connection or Login again..!!",
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -345,11 +321,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                             videoController != null &&
                                 videoController.value.isInitialized
                             ? VideoPlayer(videoController)
-                            : Shimmer.fromColors(
-                                baseColor: Colors.grey[800]!,
-                                highlightColor: Colors.grey[500]!,
-                                child: Container(color: Colors.black),
-                              ),
+                            : const VideoShimmer(),
                       ),
                       // ===== TOP BAR =====
                       const Positioned(
