@@ -1,5 +1,3 @@
-// File: post_share_controller.dart
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -10,6 +8,8 @@ import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path/path.dart' as p;
+import 'package:michaelcurranmc/features/create/model/post_workout_model.dart';
+import 'dart:convert';
 
 class PostShareController extends GetxController {
   final TextEditingController writeSomethingController =
@@ -20,9 +20,13 @@ class PostShareController extends GetxController {
 
   final Rx<XFile?> pickedImageFromGallery = Rx<XFile?>(null);
   final Rx<XFile?> pickedImageFromCamera = Rx<XFile?>(null);
+  final Rx<Workout?> selectedWorkout = Rx<Workout?>(null);
   final RxBool isPosting = false.obs;
 
   final ImagePicker _picker = ImagePicker();
+
+  // Flag to control navigation (set to true to navigate to homepage, false to go back)
+  final bool navigateToHome = false; // Customize this based on your needs
 
   bool get isVideoSelected {
     if (pickedImageFromGallery.value != null) {
@@ -46,24 +50,36 @@ class PostShareController extends GetxController {
     return false;
   }
 
+  void setSelectedWorkout(Workout workout) {
+    selectedWorkout.value = workout;
+    debugPrint(
+      'DEBUG: Set selected workout ID: ${workout.id ?? "EMPTY"}, Title: ${workout.title ?? "EMPTY"}',
+    );
+    writeSomethingController.text = workout.title ?? '';
+    contentController.text = workout.description ?? '';
+    captionsController.text =
+        'Check out my ${workout.title ?? 'workout'} workout!';
+  }
+
+  void clearSelectedWorkout() {
+    selectedWorkout.value = null;
+    writeSomethingController.clear();
+    contentController.clear();
+    captionsController.clear();
+  }
+
   Future<void> pickPhotosVideos() async {
     try {
       final XFile? pickedFile = await _picker.pickMedia();
       if (pickedFile != null) {
         pickedImageFromCamera.value = null;
-
-        // Get the file extension
         final fileExtension = p.extension(pickedFile.path).toLowerCase();
-
-        // Check if the file is an HEIC image
         if (fileExtension == '.heic' || fileExtension == '.heif') {
-          // Compress and convert the HEIC file to JPEG
           final result = await FlutterImageCompress.compressAndGetFile(
             pickedFile.path,
-            '${pickedFile.path}.jpeg', // Save to a new path with .jpeg extension
+            '${pickedFile.path}.jpeg',
             quality: 88,
           );
-
           if (result != null) {
             pickedImageFromGallery.value = XFile(result.path);
           } else {
@@ -77,14 +93,10 @@ class PostShareController extends GetxController {
         } else {
           pickedImageFromGallery.value = pickedFile;
         }
-
         final fileSize = await File(
           pickedImageFromGallery.value!.path,
         ).length();
-        print('Picked file size: $fileSize bytes');
-        print(
-          'Picked file MIME type: ${pickedImageFromGallery.value!.mimeType ?? "unknown"}',
-        );
+        debugPrint('DEBUG: Picked file size: $fileSize bytes');
       }
     } catch (e) {
       Get.snackbar(
@@ -104,8 +116,7 @@ class PostShareController extends GetxController {
         pickedImageFromGallery.value = null;
         pickedImageFromCamera.value = pickedFile;
         final fileSize = await File(pickedFile.path).length();
-        print('Picked file size: $fileSize bytes');
-        print('Picked file MIME type: ${pickedFile.mimeType ?? "unknown"}');
+        debugPrint('DEBUG: Picked file size: $fileSize bytes');
       }
     } catch (e) {
       Get.snackbar(
@@ -142,6 +153,7 @@ class PostShareController extends GetxController {
     captionsController.clear();
     tagsController.clear();
     clearAllImages();
+    clearSelectedWorkout();
   }
 
   Future<void> uploadPost() async {
@@ -175,6 +187,18 @@ class PostShareController extends GetxController {
       return;
     }
 
+    if (selectedWorkout.value == null || selectedWorkout.value!.id.isEmpty) {
+      Get.snackbar(
+        'Validation Error',
+        'Please select a valid workout. ID: ${selectedWorkout.value?.id ?? "null"}',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final workoutId = selectedWorkout.value!.id;
+    debugPrint('DEBUG: Uploading post with workout_id: $workoutId');
+
     final fileSize = await File(file.path).length();
     if (fileSize > 10 * 1024 * 1024) {
       Get.snackbar(
@@ -186,8 +210,6 @@ class PostShareController extends GetxController {
     }
 
     final mimeType = file.mimeType ?? _getMimeType(file.path);
-
-    // Check for both common and converted types.
     if (![
       'image/jpeg',
       'image/png',
@@ -227,7 +249,6 @@ class PostShareController extends GetxController {
     );
 
     const String apiUrl = 'https://embody-michaelcurranmc.onrender.com/posts';
-
     try {
       var request = http.MultipartRequest('POST', Uri.parse(apiUrl))
         ..headers['Authorization'] = 'Bearer $token'
@@ -238,6 +259,7 @@ class PostShareController extends GetxController {
           'is_public': 'true',
           'is_featured': 'false',
           'user_id': userId,
+          'workout_id': workoutId,
         });
 
       if (isVideoSelected && tagsController.text.isNotEmpty) {
@@ -252,18 +274,43 @@ class PostShareController extends GetxController {
         ),
       );
 
+      debugPrint('DEBUG: Sending POST request with fields: ${request.fields}');
       final response = await http.Response.fromStream(await request.send());
 
+      debugPrint('DEBUG: Post API Status: ${response.statusCode}');
+      debugPrint('DEBUG: Post API Response: ${response.body}');
+
       if (response.statusCode == 200 || response.statusCode == 201) {
+        // Parse response to check for video_url
+        final responseBody = jsonDecode(response.body);
+        if (isVideoSelected &&
+            (responseBody['data']?['post']?['video_url'] == null ||
+                responseBody['data']?['post']?['video_url'].isEmpty)) {
+          Get.snackbar(
+            'Error',
+            'Video upload failed: No video URL returned from server.',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+          return;
+        }
+
         Get.snackbar(
           'Success',
-          'Post uploaded successfully!',
+          'Post uploaded successfully! Linked to workout.',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green,
           colorText: Colors.white,
         );
         clearAllFields();
-        Get.offAllNamed(AppRoute.bottomNavBar);
+
+        // Navigate based on navigateToHome flag
+        if (navigateToHome) {
+          Get.offAllNamed(AppRoute.bottomNavBar);
+        } else {
+          Get.back();
+        }
       } else {
         Get.snackbar(
           'Failed',
@@ -274,6 +321,7 @@ class PostShareController extends GetxController {
         );
       }
     } catch (e) {
+      debugPrint('DEBUG: Exception in uploadPost: $e');
       Get.snackbar(
         'Error',
         'Failed to upload post: $e',

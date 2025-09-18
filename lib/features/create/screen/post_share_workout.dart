@@ -1,9 +1,11 @@
-// File: post_share_workout.dart
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/create/controller/post_share_controller.dart';
-import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
+import 'package:michaelcurranmc/features/create/controller/text_input_field.dart';
+import 'package:michaelcurranmc/features/create/model/post_workout_model.dart';
+import 'package:michaelcurranmc/features/create/screen/post_history.dart';
+import 'package:michaelcurranmc/features/create/screen/post_work_history_card.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'package:video_player/video_player.dart';
 
@@ -42,6 +44,7 @@ class PostShareWorkout extends StatelessWidget {
                             controller.contentController.clear();
                             controller.captionsController.clear();
                             controller.tagsController.clear();
+                            controller.clearSelectedWorkout();
                             Get.back();
                           },
                         ),
@@ -109,46 +112,19 @@ class PostShareWorkout extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        TextFormField(
+                        TextInputField(
                           controller: controller.writeSomethingController,
-                          decoration: InputDecoration(
-                            hintText: 'Post Title',
-                            filled: true,
-                            fillColor: const Color(0xFFF5F5F5),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide.none,
-                            ),
-                            contentPadding: const EdgeInsets.all(16),
-                          ),
+                          hintText: 'Post Title',
                         ),
                         const SizedBox(height: 20),
-                        TextFormField(
+                        TextInputField(
                           controller: controller.contentController,
-                          decoration: InputDecoration(
-                            hintText: 'Post Content',
-                            filled: true,
-                            fillColor: const Color(0xFFF5F5F5),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide.none,
-                            ),
-                            contentPadding: const EdgeInsets.all(16),
-                          ),
+                          hintText: 'Post Content',
                         ),
                         const SizedBox(height: 20),
-                        TextFormField(
+                        TextInputField(
                           controller: controller.captionsController,
-                          decoration: InputDecoration(
-                            hintText: 'Caption (e.g., #LegDay)',
-                            filled: true,
-                            fillColor: const Color(0xFFF5F5F5),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide.none,
-                            ),
-                            contentPadding: const EdgeInsets.all(16),
-                          ),
+                          hintText: 'Caption (e.g., #LegDay)',
                         ),
                         const SizedBox(height: 20),
                         Obx(() {
@@ -159,22 +135,10 @@ class PostShareWorkout extends StatelessWidget {
                             child: showTagsField
                                 ? Column(
                                     children: [
-                                      // TextFormField(
+                                      // Uncomment if tags are needed for videos
+                                      // TextInputField(
                                       //   controller: controller.tagsController,
-                                      //   decoration: InputDecoration(
-                                      //     hintText: 'Tags for videos',
-                                      //     filled: true,
-                                      //     fillColor: const Color(0xFFF5F5F5),
-                                      //     border: OutlineInputBorder(
-                                      //       borderRadius: BorderRadius.circular(
-                                      //         8,
-                                      //       ),
-                                      //       borderSide: BorderSide.none,
-                                      //     ),
-                                      //     contentPadding: const EdgeInsets.all(
-                                      //       16,
-                                      //     ),
-                                      //   ),
+                                      //   hintText: 'Tags for videos',
                                       // ),
                                       const SizedBox(height: 20),
                                     ],
@@ -182,202 +146,135 @@ class PostShareWorkout extends StatelessWidget {
                                 : const SizedBox.shrink(),
                           );
                         }),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Obx(() {
-                                if (controller.pickedImageFromGallery.value !=
-                                    null) {
-                                  // This getter already checks if it's a video
-                                  bool isVideo = controller.isVideoSelected;
-                                  return GestureDetector(
-                                    onTap: controller.clearGalleryImage,
-                                    child: Container(
-                                      height: 80,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: isVideo
-                                            ? VideoPlayerThumbnail(
-                                                videoFile: File(
-                                                  controller
-                                                      .pickedImageFromGallery
-                                                      .value!
-                                                      .path,
-                                                ),
-                                              )
-                                            : Image.file(
-                                                File(
-                                                  controller
-                                                      .pickedImageFromGallery
-                                                      .value!
-                                                      .path,
-                                                ),
-                                                fit: BoxFit.cover,
-                                              ),
-                                      ),
-                                    ),
-                                  );
-                                } else {
-                                  return GestureDetector(
-                                    onTap: controller.pickPhotosVideos,
-                                    child: Container(
-                                      height: 80,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFF0F8F0),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                          color: const Color(0xFFE0E0E0),
-                                        ),
-                                      ),
-                                      child: const Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.image_outlined,
-                                            color: Color(0xFF4CAF50),
-                                            size: 24,
-                                          ),
-                                          SizedBox(height: 4),
-                                          Text(
-                                            'Add Photos/Videos',
-                                            style: TextStyle(
-                                              color: Color(0xFF4CAF50),
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }
-                              }),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Obx(() {
-                                if (controller.pickedImageFromCamera.value !=
-                                    null) {
-                                  // Check if the selected file from camera is a video
-                                  bool isVideo = controller.isVideoSelected;
-                                  return GestureDetector(
-                                    onTap: controller.clearCameraImage,
-                                    child: Container(
-                                      height: 80,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: isVideo
-                                            ? VideoPlayerThumbnail(
-                                                videoFile: File(
-                                                  controller
-                                                      .pickedImageFromCamera
-                                                      .value!
-                                                      .path,
-                                                ),
-                                              )
-                                            : Image.file(
-                                                File(
-                                                  controller
-                                                      .pickedImageFromCamera
-                                                      .value!
-                                                      .path,
-                                                ),
-                                                fit: BoxFit.cover,
-                                              ),
-                                      ),
-                                    ),
-                                  );
-                                } else {
-                                  return GestureDetector(
-                                    onTap: controller.openCamera,
-                                    child: Container(
-                                      height: 80,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFF0F8F0),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                          color: const Color(0xFFE0E0E0),
-                                        ),
-                                      ),
-                                      child: const Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.camera_alt_outlined,
-                                            color: Color(0xFF4CAF50),
-                                            size: 24,
-                                          ),
-                                          SizedBox(height: 4),
-                                          Text(
-                                            'Open Camera',
-                                            style: TextStyle(
-                                              color: Color(0xFF4CAF50),
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }
-                              }),
-                            ),
-                          ],
-                        ),
+                        _buildMediaSelectionRow(controller),
                         const SizedBox(height: 30),
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => const CreateWorkout(),
-                              ),
-                            );
-                          },
-                          child: Container(
-                            height: 50,
-                            width: 180,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 14,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF9FAFB),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: const Color(0xFFE5E7EB),
-                              ),
-                            ),
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  'Add Workout',
-                                  style: TextStyle(
-                                    fontFamily: 'Manrope',
-                                    color: Color(0xFF18181B),
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 14,
+                        Obx(() {
+                          if (controller.selectedWorkout.value == null) {
+                            return GestureDetector(
+                              onTap: () async {
+                                final selectedWorkout = await Get.to(
+                                  () => PostHistorylist(),
+                                );
+                                if (selectedWorkout != null &&
+                                    selectedWorkout is Workout) {
+                                  debugPrint(
+                                    'DEBUG: Selected workout from PostHistorylist: id=${selectedWorkout.id}, title=${selectedWorkout.title}',
+                                  );
+                                  controller.setSelectedWorkout(
+                                    selectedWorkout,
+                                  );
+                                  Get.snackbar(
+                                    'Success',
+                                    'Workout "${selectedWorkout.title}" selected',
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
+                                } else {
+                                  debugPrint(
+                                    'DEBUG: No workout selected or invalid selection',
+                                  );
+                                  Get.snackbar(
+                                    'Info',
+                                    'No workout selected',
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
+                                }
+                              },
+                              child: Container(
+                                height: 50,
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 14,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF9FAFB),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: const Color(0xFFE5E7EB),
                                   ),
                                 ),
-                                SizedBox(width: 8),
-                                Icon(
-                                  Icons.add,
-                                  color: Color(0xFF18181B),
-                                  size: 20,
+                                child: const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'Add Workout',
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        color: Color(0xFF18181B),
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    SizedBox(width: 8),
+                                    Icon(
+                                      Icons.add,
+                                      color: Color(0xFF18181B),
+                                      size: 20,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          } else {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text(
+                                      'Selected Workout:',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    GestureDetector(
+                                      onTap: () {
+                                        controller.clearSelectedWorkout();
+                                        Get.snackbar(
+                                          'Info',
+                                          'Workout selection cleared',
+                                          snackPosition: SnackPosition.BOTTOM,
+                                        );
+                                      },
+                                      child: const Icon(Icons.close, size: 20),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                GestureDetector(
+                                  onTap: () async {
+                                    final newSelected = await Get.to(
+                                      () => PostHistorylist(),
+                                    );
+                                    if (newSelected != null &&
+                                        newSelected is Workout) {
+                                      controller.setSelectedWorkout(
+                                        newSelected,
+                                      );
+                                      Get.snackbar(
+                                        'Success',
+                                        'Workout "${newSelected.title}" selected',
+                                        snackPosition: SnackPosition.BOTTOM,
+                                      );
+                                    }
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 0,
+                                    ),
+                                    child: PostWorkHistoryCard(
+                                      workout:
+                                          controller.selectedWorkout.value!,
+                                    ),
+                                  ),
                                 ),
                               ],
-                            ),
-                          ),
-                        ),
+                            );
+                          }
+                        }),
                       ],
                     ),
                   ),
@@ -386,6 +283,130 @@ class PostShareWorkout extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildMediaSelectionRow(PostShareController controller) {
+    return Obx(
+      () => Row(
+        children: [
+          Expanded(
+            child: controller.pickedImageFromGallery.value != null
+                ? GestureDetector(
+                    onTap: controller.clearGalleryImage,
+                    child: Container(
+                      height: 80,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: controller.isVideoSelected
+                            ? VideoPlayerThumbnail(
+                                videoFile: File(
+                                  controller.pickedImageFromGallery.value!.path,
+                                ),
+                              )
+                            : Image.file(
+                                File(
+                                  controller.pickedImageFromGallery.value!.path,
+                                ),
+                                fit: BoxFit.cover,
+                              ),
+                      ),
+                    ),
+                  )
+                : GestureDetector(
+                    onTap: controller.pickPhotosVideos,
+                    child: Container(
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0F8F0),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFE0E0E0)),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.image_outlined,
+                            color: Color(0xFF4CAF50),
+                            size: 24,
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Add Photos/Videos',
+                            style: TextStyle(
+                              color: Color(0xFF4CAF50),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: controller.pickedImageFromCamera.value != null
+                ? GestureDetector(
+                    onTap: controller.clearCameraImage,
+                    child: Container(
+                      height: 80,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: controller.isVideoSelected
+                            ? VideoPlayerThumbnail(
+                                videoFile: File(
+                                  controller.pickedImageFromCamera.value!.path,
+                                ),
+                              )
+                            : Image.file(
+                                File(
+                                  controller.pickedImageFromCamera.value!.path,
+                                ),
+                                fit: BoxFit.cover,
+                              ),
+                      ),
+                    ),
+                  )
+                : GestureDetector(
+                    onTap: controller.openCamera,
+                    child: Container(
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0F8F0),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFE0E0E0)),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.camera_alt_outlined,
+                            color: Color(0xFF4CAF50),
+                            size: 24,
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Open Camera',
+                            style: TextStyle(
+                              color: Color(0xFF4CAF50),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+        ],
       ),
     );
   }

@@ -9,6 +9,7 @@ import 'package:michaelcurranmc/features/home/home_workouts/widget/workout_step.
 import 'package:michaelcurranmc/features/home/home_workouts/widget/info_card.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/screen/comment.dart';
 import 'package:michaelcurranmc/features/home/home_workdetails/screen/home_workdetails.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import '../../../../core/utils/constants/icon_path.dart';
 import '../../home_workdetails/widget/social_icon.dart';
 import '../../../../core/utils/constants/colors.dart';
@@ -20,10 +21,8 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Initialize controller
     final controller = Get.put(HomePageController());
 
-    // Handle refresh argument if passed
     if (Get.arguments != null && Get.arguments['refresh'] == true) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.onRefresh();
@@ -40,17 +39,10 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // --- Example post (static) ---
               _buildStaticExamplePost(context, controller),
-
               const SizedBox(height: 16),
-
-              // --- Suggested users section ---
               _buildSuggestedUsersSection(context, controller),
-
               const SizedBox(height: 20),
-
-              // --- Dynamic posts section ---
               _buildDynamicPostsSection(context, controller),
             ],
           ),
@@ -159,8 +151,123 @@ class HomePage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const HomeWorkoutDetails(),
+                                  builder: (context) => HomeWorkoutDetails(
+                                    workout: Workout(
+                                      id: '1',
+                                      title: 'Chest + Tris',
+                                      description:
+                                          'A great workout for chest and triceps.',
+                                      isPublic: true,
+                                      timerActive: false,
+                                      user: User(
+                                        id: '1',
+                                        displayName: 'JaneFisher',
+                                      ),
+                                      exercises: [
+                                        Exercise(
+                                          id: '1',
+                                          name: 'Bench Press',
+                                          type: 'Strength',
+                                          sets: [
+                                            WorkoutSet(
+                                              reps: 8,
+                                              weight: 100,
+                                              duration: '60',
+                                            ),
+                                            WorkoutSet(
+                                              reps: 8,
+                                              weight: 100,
+                                              duration: '60',
+                                            ),
+                                            WorkoutSet(
+                                              reps: 8,
+                                              weight: 100,
+                                              duration: '60',
+                                            ),
+                                            WorkoutSet(
+                                              reps: 8,
+                                              weight: 100,
+                                              duration: '60',
+                                            ),
+                                            WorkoutSet(
+                                              reps: 8,
+                                              weight: 100,
+                                              duration: '60',
+                                            ),
+                                            WorkoutSet(
+                                              reps: 8,
+                                              weight: 100,
+                                              duration: '60',
+                                            ),
+                                          ],
+                                        ),
+                                        Exercise(
+                                          id: '2',
+                                          name: 'Chest Dip',
+                                          type: 'Strength',
+                                          sets: [
+                                            WorkoutSet(
+                                              reps: 10,
+                                              weight: 50,
+                                              duration: '60',
+                                            ),
+                                            WorkoutSet(
+                                              reps: 10,
+                                              weight: 50,
+                                              duration: '60',
+                                            ),
+                                            WorkoutSet(
+                                              reps: 10,
+                                              weight: 50,
+                                              duration: '60',
+                                            ),
+                                            WorkoutSet(
+                                              reps: 10,
+                                              weight: 50,
+                                              duration: '60',
+                                            ),
+                                          ],
+                                        ),
+                                        Exercise(
+                                          id: '3',
+                                          name: 'Triceps Extension (Cable)',
+                                          type: 'Strength',
+                                          sets: [
+                                            WorkoutSet(
+                                              reps: 12,
+                                              weight: 20,
+                                              duration: '60',
+                                            ),
+                                          ],
+                                        ),
+                                        Exercise(
+                                          id: '4',
+                                          name:
+                                              'Single Arm Triceps Pushdown (Cable)',
+                                          type: 'Strength',
+                                          sets: [
+                                            WorkoutSet(
+                                              reps: 12,
+                                              weight: 15,
+                                              duration: '60',
+                                            ),
+                                          ],
+                                        ),
+                                        Exercise(
+                                          id: '5',
+                                          name: 'Treadmill',
+                                          type: 'Cardio',
+                                          sets: [
+                                            WorkoutSet(
+                                              reps: 0,
+                                              weight: 0,
+                                              duration: '30',
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               );
                             },
@@ -305,10 +412,10 @@ class HomePage extends StatelessWidget {
               );
             } else if (controller.isLoadingUsers) {
               return SizedBox(
-                height: 200,
+                height: 168,
                 child: Shimmer.fromColors(
-                  baseColor: Colors.grey[800]!,
-                  highlightColor: Colors.grey[500]!,
+                  baseColor: const Color(0xFF52525B),
+                  highlightColor: const Color(0xFF18181B),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: 5,
@@ -369,7 +476,7 @@ class HomePage extends StatelessWidget {
         } else if (controller.allPosts.isEmpty && controller.isLoadingMore) {
           return Center(
             child: Shimmer.fromColors(
-              baseColor: Colors.grey[800]!,
+              baseColor: const Color.fromARGB(255, 28, 151, 49)!,
               highlightColor: Colors.grey[500]!,
               child: Text(
                 "Loading posts...",

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:video_player/video_player.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'commentvideosheet.dart';
@@ -21,6 +22,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
   List<Map<String, dynamic>> videoData = [];
   late PageController _pageController;
   final Map<int, VideoPlayerController> _videoControllers = {};
+  final Map<String, Workout?> _postWorkouts = {};
   int _currentPageIndex = 0;
   late Future<void> _initializeVideos;
   final Set<int> likedIndexes = {};
@@ -36,12 +38,28 @@ class _HomePageVideoState extends State<HomePageVideo> {
   Future<void> _loadVideos() async {
     try {
       final posts = await _fetchPosts();
+      debugPrint('DEBUG: Fetched posts: ${jsonEncode(posts)}'); // Log raw posts
       final videoPosts = posts
           .where(
             (p) =>
                 p['video_url'] != null && p['video_url'].toString().isNotEmpty,
           )
           .toList();
+      debugPrint(
+        'DEBUG: Filtered video posts: ${jsonEncode(videoPosts)}',
+      ); // Log filtered video posts
+
+      for (var post in videoPosts) {
+        final workoutId = post['workout_id'];
+        if (workoutId != null && workoutId.toString().isNotEmpty) {
+          final workout = await _fetchWorkoutForPost(workoutId);
+          if (workout != null) {
+            _postWorkouts[post['id']] = workout;
+          }
+        }
+      }
+
+      if (!mounted) return;
 
       setState(() {
         videoData = videoPosts.map((post) {
@@ -75,7 +93,12 @@ class _HomePageVideoState extends State<HomePageVideo> {
         }
       });
     } catch (e) {
-      debugPrint('Failed to load videos: $e');
+      debugPrint('ERROR: Failed to load videos: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to load videos: $e')));
+      }
       rethrow;
     }
   }
@@ -83,17 +106,36 @@ class _HomePageVideoState extends State<HomePageVideo> {
   Future<void> _initializeVideoController(int index) async {
     if (_videoControllers.containsKey(index)) return;
 
+    final videoUrl = videoData[index]['video_url'] as String;
+    debugPrint('DEBUG: Initializing video controller for URL: $videoUrl');
+
+    final token = await StorageService.token;
     final controller = VideoPlayerController.networkUrl(
-      Uri.parse(videoData[index]['video_url'] as String),
+      Uri.parse(videoUrl),
+      httpHeaders: token != null ? {'Authorization': 'Bearer $token'} : {},
     )..setLooping(true);
 
     _videoControllers[index] = controller;
-    await controller.initialize();
-    if (_currentPageIndex == index) {
-      controller.play();
-    }
-    if (mounted) {
-      setState(() {});
+    try {
+      await controller.initialize();
+      debugPrint('DEBUG: Video controller initialized for index $index');
+      if (_currentPageIndex == index) {
+        controller.play();
+        debugPrint('DEBUG: Playing video at index $index');
+      }
+      if (mounted) {
+        setState(() {});
+      }
+    } catch (e) {
+      debugPrint(
+        'ERROR: Failed to initialize video controller for index $index: $e',
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load video at index $index: $e')),
+        );
+      }
+      _videoControllers.remove(index)?.dispose();
     }
   }
 
@@ -209,6 +251,32 @@ class _HomePageVideoState extends State<HomePageVideo> {
     }
   }
 
+  Future<Workout?> _fetchWorkoutForPost(String workoutId) async {
+    try {
+      final token = await StorageService.token;
+      if (token == null) return null;
+
+      final response = await http.get(
+        Uri.parse('$baseurl/workout/$workoutId'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (response.statusCode == 200) {
+        final json = jsonDecode(response.body);
+        final workoutData = json['data']?['workout'] as Map<String, dynamic>?;
+        if (workoutData != null) {
+          return Workout.fromJson(workoutData);
+        }
+      }
+      debugPrint(
+        'DEBUG: Failed to fetch workout $workoutId: ${response.statusCode}',
+      );
+    } catch (e) {
+      debugPrint('ERROR: Error fetching workout $workoutId: $e');
+    }
+    return null;
+  }
+
   String _formatNumber(int num) {
     if (num >= 1000000) return '${(num / 1000000).toStringAsFixed(1)}M';
     if (num >= 1000) return '${(num / 1000).toStringAsFixed(1)}K';
@@ -228,8 +296,12 @@ class _HomePageVideoState extends State<HomePageVideo> {
 
     if (response.statusCode == 200) {
       final json = jsonDecode(response.body);
+      debugPrint('DEBUG: Fetch posts response: ${response.body}');
       return json['posts'] as List<dynamic>;
     } else {
+      debugPrint(
+        'ERROR: Failed to fetch posts: ${response.statusCode}, ${response.body}',
+      );
       throw Exception('Failed to load posts: ${response.statusCode}');
     }
   }
@@ -333,6 +405,40 @@ class _HomePageVideoState extends State<HomePageVideo> {
                 itemBuilder: (context, index) {
                   final data = videoData[index];
                   final isLiked = likedIndexes.contains(index);
+                  final workout = _postWorkouts[data['id']];
+                  final hasWorkout = workout != null;
+
+                  // Calculate workout stats if workout exists
+                  String workoutTitle = 'Workout';
+                  String totalDuration = '0';
+                  String totalVolume = '0.00';
+
+                  if (hasWorkout) {
+                    workoutTitle = workout.title;
+                    int totalDurationSeconds = workout.exercises.fold(
+                      0,
+                      (sum, ex) =>
+                          sum +
+                          ex.sets.fold(
+                            0,
+                            (s, set) => s + (int.tryParse(set.duration) ?? 0),
+                          ),
+                    );
+                    totalDuration = (totalDurationSeconds / 60)
+                        .ceil()
+                        .toString();
+
+                    double volume = workout.exercises.fold(
+                      0.0,
+                      (sum, ex) =>
+                          sum +
+                          ex.sets.fold(
+                            0.0,
+                            (s, set) => s + (set.weight * set.reps),
+                          ),
+                    );
+                    totalVolume = (volume / 1000).toStringAsFixed(2);
+                  }
 
                   _initializeVideoController(index);
                   final VideoPlayerController? videoController =
@@ -485,106 +591,117 @@ class _HomePageVideoState extends State<HomePageVideo> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              width: 259,
-                              height: 60,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        'Morning Workout',
-                                        style: TextStyle(
-                                          fontFamily: 'Manrope',
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 14,
-                                          color: Colors.black,
+                            if (hasWorkout)
+                              Container(
+                                width: 259,
+                                height: 60,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          workoutTitle,
+                                          style: const TextStyle(
+                                            fontFamily: 'Manrope',
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 14,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Row(
+                                          children: [
+                                            const Text(
+                                              'Time ',
+                                              style: TextStyle(
+                                                fontFamily: 'Manrope',
+                                                fontSize: 12,
+                                                color: Colors.black54,
+                                              ),
+                                            ),
+                                            Text(
+                                              '$totalDuration mins',
+                                              style: const TextStyle(
+                                                fontFamily: 'Manrope',
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 12,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            const Text(
+                                              'Volume ',
+                                              style: TextStyle(
+                                                fontFamily: 'Manrope',
+                                                fontSize: 12,
+                                                color: Colors.black54,
+                                              ),
+                                            ),
+                                            Text(
+                                              '$totalVolume KG',
+                                              style: const TextStyle(
+                                                fontFamily: 'Manrope',
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 12,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                    Align(
+                                      alignment: AlignmentDirectional.topCenter,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          if (workout != null) {
+                                            showModalBottomSheet(
+                                              context: context,
+                                              isScrollControlled: true,
+                                              shape:
+                                                  const RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.vertical(
+                                                          top: Radius.circular(
+                                                            24,
+                                                          ),
+                                                        ),
+                                                  ),
+                                              backgroundColor:
+                                                  Colors.transparent,
+                                              builder: (context) =>
+                                                  HomeVideoPlus(
+                                                    workout: workout,
+                                                  ),
+                                            );
+                                          }
+                                        },
+                                        child: const Icon(
+                                          Icons.add,
+                                          size: 16,
+                                          color: Colors.green,
                                         ),
                                       ),
-                                      SizedBox(height: 4),
-                                      Row(
-                                        children: [
-                                          Text(
-                                            'Time ',
-                                            style: TextStyle(
-                                              fontFamily: 'Manrope',
-                                              fontSize: 12,
-                                              color: Colors.black54,
-                                            ),
-                                          ),
-                                          Text(
-                                            '60 mins',
-                                            style: TextStyle(
-                                              fontFamily: 'Manrope',
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 12,
-                                              color: Colors.black,
-                                            ),
-                                          ),
-                                          SizedBox(width: 8),
-                                          Text(
-                                            'Volume ',
-                                            style: TextStyle(
-                                              fontFamily: 'Manrope',
-                                              fontSize: 12,
-                                              color: Colors.black54,
-                                            ),
-                                          ),
-                                          Text(
-                                            '2.78 KG',
-                                            style: TextStyle(
-                                              fontFamily: 'Manrope',
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 12,
-                                              color: Colors.black,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                  Align(
-                                    alignment: AlignmentDirectional.topCenter,
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        showModalBottomSheet(
-                                          context: context,
-                                          isScrollControlled: true,
-                                          shape: const RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.vertical(
-                                              top: Radius.circular(24),
-                                            ),
-                                          ),
-                                          backgroundColor: Colors.transparent,
-                                          builder: (context) =>
-                                              const HomeVideoPlus(),
-                                        );
-                                      },
-                                      child: const Icon(
-                                        Icons.add,
-                                        size: 16,
-                                        color: Colors.green,
-                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 8),
+                            if (hasWorkout) const SizedBox(height: 8),
                             Row(
                               children: [
                                 Text(

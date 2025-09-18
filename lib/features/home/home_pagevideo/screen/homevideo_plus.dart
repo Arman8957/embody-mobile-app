@@ -1,10 +1,53 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 
 class HomeVideoPlus extends StatelessWidget {
-  const HomeVideoPlus({super.key});
+  final Workout workout;
+  const HomeVideoPlus({super.key, required this.workout});
 
   @override
   Widget build(BuildContext context) {
+    // Calculate workout stats
+    int totalExercises = workout.exercises.length;
+    int totalSets =
+        workout.exercises.fold(0, (sum, ex) => sum + ex.sets.length);
+    int totalReps = workout.exercises.fold(
+      0,
+      (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + set.reps),
+    );
+    int totalDurationSeconds = workout.exercises.fold(
+      0,
+      (sum, ex) =>
+          sum +
+          ex.sets.fold(
+            0,
+            (s, set) => s + (int.tryParse(set.duration) ?? 0),
+          ),
+    );
+    int totalDurationMins = (totalDurationSeconds / 60).ceil();
+
+    double totalVolume = workout.exercises.fold(
+      0.0,
+      (sum, ex) =>
+          sum +
+          ex.sets.fold(
+            0.0,
+            (s, set) => s + (set.weight * set.reps),
+          ),
+    );
+
+    String formattedDate = 'Date unavailable';
+    try {
+      if (workout.createdAt.isNotEmpty) {
+        final dateTime = DateTime.parse(workout.createdAt);
+        formattedDate = DateFormat('EEEE, MMMM d, yyyy').format(dateTime);
+      }
+    } catch (e) {
+      // Fallback for unexpected date format
+      formattedDate = workout.createdAt.split('T').first;
+    }
+
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.5),
       body: Center(
@@ -50,32 +93,44 @@ class HomeVideoPlus extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Full Body Strength',
-                      style: TextStyle(
+                    Text(
+                      workout.title,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Tuesday, May 27, 2025',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
+                    Text(
+                      formattedDate,
+                      style: const TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                     const SizedBox(height: 12),
 
                     // Info Row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        _SummaryItem(title: '2', label: 'Exes'),
-                        _SummaryItem(title: '6', label: 'Sets'),
-                        _SummaryItem(title: '50', label: 'Reps'),
-                        _SummaryItem(title: '60 mins', label: 'Duration'),
-                        _SummaryItem(title: '2.78 KG', label: 'Volume'),
+                      children: [
+                        _SummaryItem(
+                          title: totalExercises.toString(),
+                          label: 'Exes',
+                        ),
+                        _SummaryItem(
+                          title: totalSets.toString(),
+                          label: 'Sets',
+                        ),
+                        _SummaryItem(
+                          title: totalReps.toString(),
+                          label: 'Reps',
+                        ),
+                        _SummaryItem(
+                          title: '$totalDurationMins mins',
+                          label: 'Duration',
+                        ),
+                        _SummaryItem(
+                          title: '${(totalVolume / 1000).toStringAsFixed(2)} KG',
+                          label: 'Volume',
+                        ),
                       ],
                     ),
                   ],
@@ -94,23 +149,16 @@ class HomeVideoPlus extends StatelessWidget {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  icon: const Icon(
-                    Icons.add,
-                    color: Colors.white,
-                    size: 14,
-                  ),
+                  icon: const Icon(Icons.add, color: Colors.white, size: 14),
                   label: const Text(
                     'Add To My Plans',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 14),
                   ),
                   onPressed: () {
                     // handle action
                   },
                 ),
-              )
+              ),
             ],
           ),
         ),
@@ -131,19 +179,10 @@ class _SummaryItem extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            color: Colors.grey,
-            fontSize: 14,
-          ),
-        ),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 14)),
       ],
     );
   }
