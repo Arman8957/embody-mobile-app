@@ -9,6 +9,7 @@ import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path/path.dart' as p;
 import 'package:michaelcurranmc/features/create/model/post_workout_model.dart';
+import 'dart:convert';
 
 class PostShareController extends GetxController {
   final TextEditingController writeSomethingController =
@@ -23,6 +24,9 @@ class PostShareController extends GetxController {
   final RxBool isPosting = false.obs;
 
   final ImagePicker _picker = ImagePicker();
+
+  // Flag to control navigation (set to true to navigate to homepage, false to go back)
+  final bool navigateToHome = false; // Customize this based on your needs
 
   bool get isVideoSelected {
     if (pickedImageFromGallery.value != null) {
@@ -277,6 +281,21 @@ class PostShareController extends GetxController {
       debugPrint('DEBUG: Post API Response: ${response.body}');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        // Parse response to check for video_url
+        final responseBody = jsonDecode(response.body);
+        if (isVideoSelected &&
+            (responseBody['data']?['post']?['video_url'] == null ||
+                responseBody['data']?['post']?['video_url'].isEmpty)) {
+          Get.snackbar(
+            'Error',
+            'Video upload failed: No video URL returned from server.',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
+          return;
+        }
+
         Get.snackbar(
           'Success',
           'Post uploaded successfully! Linked to workout.',
@@ -285,7 +304,13 @@ class PostShareController extends GetxController {
           colorText: Colors.white,
         );
         clearAllFields();
-        Get.offAllNamed(AppRoute.bottomNavBar);
+
+        // Navigate based on navigateToHome flag
+        if (navigateToHome) {
+          Get.offAllNamed(AppRoute.bottomNavBar);
+        } else {
+          Get.back();
+        }
       } else {
         Get.snackbar(
           'Failed',

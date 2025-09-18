@@ -38,12 +38,16 @@ class _HomePageVideoState extends State<HomePageVideo> {
   Future<void> _loadVideos() async {
     try {
       final posts = await _fetchPosts();
+      debugPrint('DEBUG: Fetched posts: ${jsonEncode(posts)}'); // Log raw posts
       final videoPosts = posts
           .where(
             (p) =>
                 p['video_url'] != null && p['video_url'].toString().isNotEmpty,
           )
           .toList();
+      debugPrint(
+        'DEBUG: Filtered video posts: ${jsonEncode(videoPosts)}',
+      ); // Log filtered video posts
 
       for (var post in videoPosts) {
         final workoutId = post['workout_id'];
@@ -89,7 +93,12 @@ class _HomePageVideoState extends State<HomePageVideo> {
         }
       });
     } catch (e) {
-      debugPrint('Failed to load videos: $e');
+      debugPrint('ERROR: Failed to load videos: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to load videos: $e')));
+      }
       rethrow;
     }
   }
@@ -97,17 +106,36 @@ class _HomePageVideoState extends State<HomePageVideo> {
   Future<void> _initializeVideoController(int index) async {
     if (_videoControllers.containsKey(index)) return;
 
+    final videoUrl = videoData[index]['video_url'] as String;
+    debugPrint('DEBUG: Initializing video controller for URL: $videoUrl');
+
+    final token = await StorageService.token;
     final controller = VideoPlayerController.networkUrl(
-      Uri.parse(videoData[index]['video_url'] as String),
+      Uri.parse(videoUrl),
+      httpHeaders: token != null ? {'Authorization': 'Bearer $token'} : {},
     )..setLooping(true);
 
     _videoControllers[index] = controller;
-    await controller.initialize();
-    if (_currentPageIndex == index) {
-      controller.play();
-    }
-    if (mounted) {
-      setState(() {});
+    try {
+      await controller.initialize();
+      debugPrint('DEBUG: Video controller initialized for index $index');
+      if (_currentPageIndex == index) {
+        controller.play();
+        debugPrint('DEBUG: Playing video at index $index');
+      }
+      if (mounted) {
+        setState(() {});
+      }
+    } catch (e) {
+      debugPrint(
+        'ERROR: Failed to initialize video controller for index $index: $e',
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load video at index $index: $e')),
+        );
+      }
+      _videoControllers.remove(index)?.dispose();
     }
   }
 
@@ -240,8 +268,11 @@ class _HomePageVideoState extends State<HomePageVideo> {
           return Workout.fromJson(workoutData);
         }
       }
+      debugPrint(
+        'DEBUG: Failed to fetch workout $workoutId: ${response.statusCode}',
+      );
     } catch (e) {
-      debugPrint('Error fetching workout $workoutId: $e');
+      debugPrint('ERROR: Error fetching workout $workoutId: $e');
     }
     return null;
   }
@@ -265,8 +296,12 @@ class _HomePageVideoState extends State<HomePageVideo> {
 
     if (response.statusCode == 200) {
       final json = jsonDecode(response.body);
+      debugPrint('DEBUG: Fetch posts response: ${response.body}');
       return json['posts'] as List<dynamic>;
     } else {
+      debugPrint(
+        'ERROR: Failed to fetch posts: ${response.statusCode}, ${response.body}',
+      );
       throw Exception('Failed to load posts: ${response.statusCode}');
     }
   }
@@ -389,8 +424,9 @@ class _HomePageVideoState extends State<HomePageVideo> {
                             (s, set) => s + (int.tryParse(set.duration) ?? 0),
                           ),
                     );
-                    totalDuration =
-                        (totalDurationSeconds / 60).ceil().toString();
+                    totalDuration = (totalDurationSeconds / 60)
+                        .ceil()
+                        .toString();
 
                     double volume = workout.exercises.fold(
                       0.0,
@@ -639,16 +675,19 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                               isScrollControlled: true,
                                               shape:
                                                   const RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.vertical(
-                                                  top: Radius.circular(24),
-                                                ),
-                                              ),
+                                                    borderRadius:
+                                                        BorderRadius.vertical(
+                                                          top: Radius.circular(
+                                                            24,
+                                                          ),
+                                                        ),
+                                                  ),
                                               backgroundColor:
                                                   Colors.transparent,
                                               builder: (context) =>
                                                   HomeVideoPlus(
-                                                      workout: workout),
+                                                    workout: workout,
+                                                  ),
                                             );
                                           }
                                         },
