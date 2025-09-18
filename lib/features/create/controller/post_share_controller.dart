@@ -8,7 +8,7 @@ import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path/path.dart' as p;
-import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
+import 'package:michaelcurranmc/features/create/model/post_workout_model.dart';
 
 class PostShareController extends GetxController {
   final TextEditingController writeSomethingController =
@@ -48,10 +48,20 @@ class PostShareController extends GetxController {
 
   void setSelectedWorkout(Workout workout) {
     selectedWorkout.value = workout;
+    debugPrint(
+      'DEBUG: Set selected workout ID: ${workout.id ?? "EMPTY"}, Title: ${workout.title ?? "EMPTY"}',
+    );
+    writeSomethingController.text = workout.title ?? '';
+    contentController.text = workout.description ?? '';
+    captionsController.text =
+        'Check out my ${workout.title ?? 'workout'} workout!';
   }
 
   void clearSelectedWorkout() {
     selectedWorkout.value = null;
+    writeSomethingController.clear();
+    contentController.clear();
+    captionsController.clear();
   }
 
   Future<void> pickPhotosVideos() async {
@@ -59,16 +69,13 @@ class PostShareController extends GetxController {
       final XFile? pickedFile = await _picker.pickMedia();
       if (pickedFile != null) {
         pickedImageFromCamera.value = null;
-
         final fileExtension = p.extension(pickedFile.path).toLowerCase();
-
         if (fileExtension == '.heic' || fileExtension == '.heif') {
           final result = await FlutterImageCompress.compressAndGetFile(
             pickedFile.path,
             '${pickedFile.path}.jpeg',
             quality: 88,
           );
-
           if (result != null) {
             pickedImageFromGallery.value = XFile(result.path);
           } else {
@@ -82,14 +89,10 @@ class PostShareController extends GetxController {
         } else {
           pickedImageFromGallery.value = pickedFile;
         }
-
         final fileSize = await File(
           pickedImageFromGallery.value!.path,
         ).length();
         debugPrint('DEBUG: Picked file size: $fileSize bytes');
-        debugPrint(
-          'DEBUG: Picked file MIME type: ${pickedImageFromGallery.value!.mimeType ?? "unknown"}',
-        );
       }
     } catch (e) {
       Get.snackbar(
@@ -110,9 +113,6 @@ class PostShareController extends GetxController {
         pickedImageFromCamera.value = pickedFile;
         final fileSize = await File(pickedFile.path).length();
         debugPrint('DEBUG: Picked file size: $fileSize bytes');
-        debugPrint(
-          'DEBUG: Picked file MIME type: ${pickedFile.mimeType ?? "unknown"}',
-        );
       }
     } catch (e) {
       Get.snackbar(
@@ -156,7 +156,6 @@ class PostShareController extends GetxController {
     final XFile? file =
         pickedImageFromGallery.value ?? pickedImageFromCamera.value;
 
-    // Validation for required fields
     if (writeSomethingController.text.isEmpty) {
       Get.snackbar(
         'Validation Error',
@@ -187,16 +186,14 @@ class PostShareController extends GetxController {
     if (selectedWorkout.value == null || selectedWorkout.value!.id.isEmpty) {
       Get.snackbar(
         'Validation Error',
-        'Please select a valid workout to share.',
+        'Please select a valid workout. ID: ${selectedWorkout.value?.id ?? "null"}',
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
     }
 
     final workoutId = selectedWorkout.value!.id;
-    debugPrint(
-      'DEBUG: Preparing to send workout_id: "$workoutId" (length: ${workoutId.length})',
-    );
+    debugPrint('DEBUG: Uploading post with workout_id: $workoutId');
 
     final fileSize = await File(file.path).length();
     if (fileSize > 10 * 1024 * 1024) {
@@ -209,7 +206,6 @@ class PostShareController extends GetxController {
     }
 
     final mimeType = file.mimeType ?? _getMimeType(file.path);
-
     if (![
       'image/jpeg',
       'image/png',
@@ -249,7 +245,6 @@ class PostShareController extends GetxController {
     );
 
     const String apiUrl = 'https://embody-michaelcurranmc.onrender.com/posts';
-
     try {
       var request = http.MultipartRequest('POST', Uri.parse(apiUrl))
         ..headers['Authorization'] = 'Bearer $token'
@@ -275,10 +270,7 @@ class PostShareController extends GetxController {
         ),
       );
 
-      debugPrint(
-        'DEBUG: Sending POST request to $apiUrl with fields: ${request.fields}',
-      );
-
+      debugPrint('DEBUG: Sending POST request with fields: ${request.fields}');
       final response = await http.Response.fromStream(await request.send());
 
       debugPrint('DEBUG: Post API Status: ${response.statusCode}');
@@ -316,12 +308,6 @@ class PostShareController extends GetxController {
       isPosting.value = false;
       if (Get.isSnackbarOpen) Get.back();
     }
-  }
-
-  bool _isValidUuid(String id) {
-    const uuidPattern =
-        r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
-    return RegExp(uuidPattern).hasMatch(id);
   }
 
   String? _getMimeType(String path) {

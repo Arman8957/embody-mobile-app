@@ -12,17 +12,16 @@ class TextInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
+    return TextField(
       controller: controller,
       decoration: InputDecoration(
         hintText: hintText,
-        filled: true,
-        fillColor: const Color(0xFFF5F5F5),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
         ),
-        contentPadding: const EdgeInsets.all(16),
+        filled: true,
+        fillColor: const Color(0xFFF9FAFB),
       ),
     );
   }

@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/create/controller/post_share_controller.dart';
 import 'package:michaelcurranmc/features/create/controller/text_input_field.dart';
-import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
+import 'package:michaelcurranmc/features/create/model/post_workout_model.dart';
 import 'package:michaelcurranmc/features/create/screen/post_history.dart';
+import 'package:michaelcurranmc/features/create/screen/post_work_history_card.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'package:video_player/video_player.dart';
-import 'package:michaelcurranmc/features/workout/widgets/work_history_card.dart';
 
 class PostShareWorkout extends StatelessWidget {
   const PostShareWorkout({super.key});
@@ -135,7 +135,7 @@ class PostShareWorkout extends StatelessWidget {
                             child: showTagsField
                                 ? Column(
                                     children: [
-                                      // Uncomment and use if tags are needed for videos
+                                      // Uncomment if tags are needed for videos
                                       // TextInputField(
                                       //   controller: controller.tagsController,
                                       //   hintText: 'Tags for videos',
@@ -146,10 +146,8 @@ class PostShareWorkout extends StatelessWidget {
                                 : const SizedBox.shrink(),
                           );
                         }),
-                        // Image/Video Selection Row
                         _buildMediaSelectionRow(controller),
                         const SizedBox(height: 30),
-                        // Workout Selection/Display Section
                         Obx(() {
                           if (controller.selectedWorkout.value == null) {
                             return GestureDetector(
@@ -267,7 +265,7 @@ class PostShareWorkout extends StatelessWidget {
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 0,
                                     ),
-                                    child: WorkHistoryCard(
+                                    child: PostWorkHistoryCard(
                                       workout:
                                           controller.selectedWorkout.value!,
                                     ),

@@ -3,24 +3,18 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/services/storage_service.dart';
-import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/models/data_model.dart';
 import 'package:michaelcurranmc/features/workout/models/exercise_model.dart'
     as exercise_model;
-import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
-import 'package:michaelcurranmc/features/workout/screens/restday.dart';
-import 'package:michaelcurranmc/features/workout/widgets/add_exercise_dialog.dart';
-import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
-import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
+import 'package:michaelcurranmc/features/create/model/post_workout_model.dart';
 
 class PostWorkoutcontroller extends GetxController {
   RxString searchQuery = ''.obs;
   bool isplan = false;
   List<Workout> allworkouts = [];
   List<exercise_model.Exercise> allExercises = [];
-  RxList<dynamic> workouts = <dynamic>[].obs;
+  RxList<Workout> workouts = <Workout>[].obs;
   final Rxn<Workout> lastWorkout = Rxn<Workout>();
   var isLoading = false.obs;
   var istimeractive = false.obs;
@@ -32,32 +26,26 @@ class PostWorkoutcontroller extends GetxController {
 
   RxList<Data> workoutslist = <Data>[].obs;
 
-  // This future is not needed here; move logic to onInit
-  // final Future<List<String?>> _initFuture = Future.wait([
-  //   StorageService.userId,
-  //   StorageService.token,
-  // ]);
+  final Future<List<String?>> _initFuture = Future.wait([
+    StorageService.userId,
+    StorageService.token,
+  ]);
 
   @override
   void onInit() {
     super.onInit();
-    // Start the refresh operation as soon as the controller is created
     refreshData();
   }
 
   Future<void> refreshData() async {
     try {
       isLoading.value = true;
-
-      final initData = await Future.wait([
-        StorageService.userId,
-        StorageService.token,
-      ]);
+      final initData = await _initFuture;
       final userId = initData[0];
       final token = initData[1];
 
       debugPrint(
-        'DEBUG: Refreshing data - userId: $userId, token: ${token != null ? '***' : null}',
+        '🔄 Refreshing data - userId: $userId, token: ${token != null ? '***' : null}',
       );
 
       if (userId != null &&
@@ -65,45 +53,159 @@ class PostWorkoutcontroller extends GetxController {
           userId.isNotEmpty &&
           token.isNotEmpty) {
         await fetchUserWorkouts(userId, token);
+        await fetchlastWorkout(userId, token);
       } else {
-        debugPrint('DEBUG: Invalid userId or token, skipping fetch');
+        debugPrint('⚠️ Invalid userId or token, skipping fetch');
         Get.snackbar('Error', 'Please sign in to load workouts');
-        // If there's no auth, we still need to set isLoading to false
-        isLoading.value = false;
       }
-
-      update();
     } catch (e) {
-      debugPrint('DEBUG: Error refreshing data: $e');
+      debugPrint('⚠️ Error refreshing data: $e');
       Get.snackbar('Error', 'Failed to refresh data: $e');
     } finally {
       isLoading.value = false;
     }
   }
 
-  // (The rest of your PostWorkoutcontroller methods remain the same)
-  // ... (showWorkoutSummaryDialog, showaddexercise, etc.)
-
   Future<void> fetchUserWorkouts(String userId, String token) async {
-    // This method is fine, no changes needed.
-    // It already sets isLoading to true/false.
-    // ... (Your existing fetchUserWorkouts code)
+    try {
+      isLoading.value = true;
+      debugPrint('🔄 Fetching workouts for userId: $userId');
+
+      var headers = {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      };
+      var url = Uri.parse(
+        'https://embody-michaelcurranmc.onrender.com/workout/user/$userId/workouts?limit=100',
+      );
+      var response = await http.get(url, headers: headers);
+
+      debugPrint('✅ API Response Status: ${response.statusCode}');
+      debugPrint('✅ RAW API Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        final List<dynamic>? rawList =
+            decoded["data"]?["workouts"] as List<dynamic>?;
+
+        if (rawList != null && rawList.isNotEmpty) {
+          workouts.clear();
+          for (var item in rawList) {
+            try {
+              final workout = Workout.fromJson(item as Map<String, dynamic>);
+              workouts.add(workout);
+              debugPrint(
+                '✅ Added workout: ${workout.title} (ID: ${workout.id})',
+              );
+            } catch (e) {
+              debugPrint('⚠️ Error parsing workout: $e, Item: $item');
+            }
+          }
+          allworkouts = List.from(workouts);
+          debugPrint('✅ Total workouts loaded: ${workouts.length}');
+        } else {
+          workouts.clear();
+          debugPrint('⚠️ No workouts found in API response');
+        }
+      } else {
+        workouts.clear();
+        debugPrint(
+          '⚠️ Failed to fetch workouts, Status: ${response.statusCode}, Body: ${response.body}',
+        );
+        Get.snackbar(
+          'Error',
+          'Failed to load workouts: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      workouts.clear();
+      debugPrint('⚠️ Exception in fetchUserWorkouts: $e');
+      Get.snackbar('Error', 'Failed to fetch workouts: $e');
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> fetchlastWorkout(String userId, String token) async {
-    // This method is fine, no changes needed.
-    // ... (Your existing fetchlastWorkout code)
+    try {
+      isLoading.value = true;
+      debugPrint('🔄 Fetching last workout for userId: $userId');
+
+      var headers = {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      };
+      var url = Uri.parse(
+        'https://embody-michaelcurranmc.onrender.com/workout/user/$userId/workouts',
+      );
+      var response = await http.get(url, headers: headers);
+
+      debugPrint('✅ API Response Status: ${response.statusCode}');
+      debugPrint('✅ RAW API Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        final List<dynamic>? rawList =
+            decoded["data"]?["workouts"] as List<dynamic>?;
+
+        if (rawList != null && rawList.isNotEmpty) {
+          final parsed = rawList
+              .map((item) => Workout.fromJson(item as Map<String, dynamic>))
+              .toList();
+          lastWorkout.value = parsed.last;
+          debugPrint(
+            '✅ Last workout loaded: ${lastWorkout.value?.title} (ID: ${lastWorkout.value?.id})',
+          );
+          if (workouts.isEmpty) workouts.assignAll(parsed);
+        } else {
+          lastWorkout.value = null;
+          debugPrint('⚠️ No last workout found in API response');
+        }
+      } else {
+        lastWorkout.value = null;
+        debugPrint(
+          '⚠️ Failed to fetch last workout, Status: ${response.statusCode}',
+        );
+        Get.snackbar(
+          'Error',
+          'Failed to load last workout: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      lastWorkout.value = null;
+      debugPrint('⚠️ Exception in fetchlastWorkout: $e');
+      Get.snackbar('Error', 'Failed to fetch last workout: $e');
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   void startTimer() {
-    // ... (Your existing startTimer code)
+    if (timer != null) return;
+    timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (second.value < 59)
+        second.value++;
+      else if (minute.value < 59) {
+        second.value = 0;
+        minute.value++;
+      } else {
+        second.value = 0;
+        minute.value = 0;
+        hour.value++;
+      }
+    });
+    istimeractive.value = true;
   }
 
-  // String formatTimer() {
-  //   // ... (Your existing formatTimer code)
-  // }
+  String formatTimer() =>
+      '${hour.value.toString().padLeft(2, '0')}:${minute.value.toString().padLeft(2, '0')}:${second.value.toString().padLeft(2, '0')}';
 
   void closetimer() {
-    // ... (Your existing closetimer code)
+    timer?.cancel();
+    timer = null;
+    istimeractive.value = false;
+    hour.value = 0;
+    minute.value = 0;
+    second.value = 0;
   }
 }

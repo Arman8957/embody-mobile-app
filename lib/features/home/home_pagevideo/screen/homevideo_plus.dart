@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 
 class HomeVideoPlus extends StatelessWidget {
@@ -13,29 +14,40 @@ class HomeVideoPlus extends StatelessWidget {
         workout.exercises.fold(0, (sum, ex) => sum + ex.sets.length);
     int totalReps = workout.exercises.fold(
       0,
-      (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + (set.reps ?? 0)),
+      (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + set.reps),
     );
-    String totalDuration = workout.exercises
-        .fold(
-          0,
-          (sum, ex) =>
-              sum +
-              ex.sets.fold(0, (s, set) {
-                final duration = int.tryParse(set.duration ?? '') ?? 0;
-                return s + duration;
-              }),
-        )
-        .toString();
+    int totalDurationSeconds = workout.exercises.fold(
+      0,
+      (sum, ex) =>
+          sum +
+          ex.sets.fold(
+            0,
+            (s, set) => s + (int.tryParse(set.duration) ?? 0),
+          ),
+    );
+    int totalDurationMins = (totalDurationSeconds / 60).ceil();
+
     double totalVolume = workout.exercises.fold(
       0.0,
       (sum, ex) =>
           sum +
-          ex.sets.fold(0.0, (s, set) {
-            final weight = (set.weight ?? 0).toDouble();
-            final reps = (set.reps ?? 0).toDouble();
-            return s + (weight * reps);
-          }),
+          ex.sets.fold(
+            0.0,
+            (s, set) => s + (set.weight * set.reps),
+          ),
     );
+
+    String formattedDate = 'Date unavailable';
+    try {
+      if (workout.createdAt.isNotEmpty) {
+        final dateTime = DateTime.parse(workout.createdAt);
+        formattedDate = DateFormat('EEEE, MMMM d, yyyy').format(dateTime);
+      }
+    } catch (e) {
+      // Fallback for unexpected date format
+      formattedDate = workout.createdAt.split('T').first;
+    }
+
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.5),
       body: Center(
@@ -82,7 +94,7 @@ class HomeVideoPlus extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      workout.title ?? 'Workout',
+                      workout.title,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -90,11 +102,8 @@ class HomeVideoPlus extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${workout.exercises.length} exercises', // Placeholder for date
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
+                      formattedDate,
+                      style: const TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                     const SizedBox(height: 12),
 
@@ -103,17 +112,25 @@ class HomeVideoPlus extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         _SummaryItem(
-                            title: totalExercises.toString(), label: 'Exes'),
+                          title: totalExercises.toString(),
+                          label: 'Exes',
+                        ),
                         _SummaryItem(
-                            title: totalSets.toString(), label: 'Sets'),
+                          title: totalSets.toString(),
+                          label: 'Sets',
+                        ),
                         _SummaryItem(
-                            title: totalReps.toString(), label: 'Reps'),
+                          title: totalReps.toString(),
+                          label: 'Reps',
+                        ),
                         _SummaryItem(
-                            title: '$totalDuration mins', label: 'Duration'),
+                          title: '$totalDurationMins mins',
+                          label: 'Duration',
+                        ),
                         _SummaryItem(
-                            title:
-                                '${(totalVolume / 1000).toStringAsFixed(2)} KG',
-                            label: 'Volume'),
+                          title: '${(totalVolume / 1000).toStringAsFixed(2)} KG',
+                          label: 'Volume',
+                        ),
                       ],
                     ),
                   ],
@@ -132,23 +149,16 @@ class HomeVideoPlus extends StatelessWidget {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  icon: const Icon(
-                    Icons.add,
-                    color: Colors.white,
-                    size: 14,
-                  ),
+                  icon: const Icon(Icons.add, color: Colors.white, size: 14),
                   label: const Text(
                     'Add To My Plans',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 14),
                   ),
                   onPressed: () {
                     // handle action
                   },
                 ),
-              )
+              ),
             ],
           ),
         ),
@@ -169,19 +179,10 @@ class _SummaryItem extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            color: Colors.grey,
-            fontSize: 14,
-          ),
-        ),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 14)),
       ],
     );
   }

@@ -1,20 +1,24 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/features/workout/models/data_model.dart';
 
-WorkoutModel workoutModelFromJson(String str) =>
-    WorkoutModel.fromJson(json.decode(str));
+PostWorkoutModel workoutModelFromJson(String str) =>
+    PostWorkoutModel.fromJson(json.decode(str));
 
-String workoutModelToJson(WorkoutModel data) => json.encode(data.toJson());
+String workoutModelToJson(PostWorkoutModel data) => json.encode(data.toJson());
 
-class WorkoutModel {
+class PostWorkoutModel {
   final int status;
   final Data data;
 
-  WorkoutModel({required this.status, required this.data});
+  PostWorkoutModel({required this.status, required this.data});
 
-  factory WorkoutModel.fromJson(Map<String, dynamic> json) =>
-      WorkoutModel(status: json["status"], data: Data.fromJson(json["data"]));
+  factory PostWorkoutModel.fromJson(Map<String, dynamic> json) =>
+      PostWorkoutModel(
+        status: json["status"],
+        data: Data.fromJson(json["data"]),
+      );
 
   Map<String, dynamic> toJson() => {"status": status, "data": data.toJson()};
 }
@@ -41,17 +45,12 @@ class Workout {
   });
 
   factory Workout.fromJson(Map<String, dynamic> json) {
-    // UPDATED: Try 'id' first, then '_id' to handle API variations
-    final id = json['id']?.toString() ?? json['_id']?.toString() ?? '';
-    if (id.isEmpty) {
-      debugPrint(
-        'DEBUG: Missing or empty ID in workout JSON (tried "id" and "_id"): $json',
-      );
-    } else {
-      debugPrint('DEBUG: Parsed workout ID: $id (length: ${id.length})');
+    final idValue = json['_id'] ?? json['id'] ?? '';
+    if (idValue.isEmpty) {
+      debugPrint('⚠️ Warning: Empty ID in workout JSON: $json');
     }
     return Workout(
-      id: id,
+      id: idValue,
       title: json['title'] ?? '',
       createdAt: json['created_at'] ?? '',
       description: json['description'] ?? '',
@@ -63,6 +62,17 @@ class Workout {
       user: User.fromJson(json['user'] ?? {}),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'created_at': createdAt,
+    'description': description,
+    'is_public': isPublic,
+    'timer_active': timerActive,
+    'exercises': exercises.map((e) => e.toJson()).toList(),
+    'user': user.toJson(),
+  };
 }
 
 class Exercise {
@@ -79,10 +89,9 @@ class Exercise {
   });
 
   factory Exercise.fromJson(Map<String, dynamic> json) {
-    // UPDATED: Try 'id' first, then '_id' to handle API variations
-    final id = json['id']?.toString() ?? json['_id']?.toString() ?? '';
+    final idValue = json['_id'] ?? json['id'] ?? '';
     return Exercise(
-      id: id,
+      id: idValue,
       name: json['name'] ?? '',
       type: json['type'] ?? '',
       sets: (json['sets'] as List<dynamic>? ?? [])
@@ -90,6 +99,13 @@ class Exercise {
           .toList(),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'type': type,
+    'sets': sets.map((s) => s.toJson()).toList(),
+  };
 }
 
 class WorkoutSet {
@@ -110,6 +126,12 @@ class WorkoutSet {
       duration: json['duration']?.toString() ?? "0",
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'reps': reps,
+    'weight': weight,
+    'duration': duration,
+  };
 }
 
 class User {
@@ -119,8 +141,9 @@ class User {
   User({required this.id, required this.displayName});
 
   factory User.fromJson(Map<String, dynamic> json) {
-    // UPDATED: Try 'id' first, then '_id' to handle API variations
-    final id = json['id']?.toString() ?? json['_id']?.toString() ?? '';
-    return User(id: id, displayName: json['displayName'] ?? 'Unknown');
+    final idValue = json['_id'] ?? json['id'] ?? '';
+    return User(id: idValue, displayName: json['displayName'] ?? 'Unknown');
   }
+
+  Map<String, dynamic> toJson() => {'id': id, 'displayName': displayName};
 }
