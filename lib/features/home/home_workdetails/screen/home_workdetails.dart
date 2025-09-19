@@ -9,14 +9,17 @@ import '../../home_workouts/screen/comment.dart';
 
 class HomeWorkoutDetails extends StatelessWidget {
   final Workout workout;
-  const HomeWorkoutDetails({super.key, required this.workout});
+  final String? imageUrl; // Added to handle real image from post
+  const HomeWorkoutDetails({super.key, required this.workout, this.imageUrl});
 
   @override
   Widget build(BuildContext context) {
     // Calculate workout stats
     int totalExercises = workout.exercises.length;
-    int totalSets =
-        workout.exercises.fold(0, (sum, ex) => sum + ex.sets.length);
+    int totalSets = workout.exercises.fold(
+      0,
+      (sum, ex) => sum + ex.sets.length,
+    );
     int totalReps = workout.exercises.fold(
       0,
       (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + (set.reps ?? 0)),
@@ -42,6 +45,7 @@ class HomeWorkoutDetails extends StatelessWidget {
             return s + (weight * reps);
           }),
     );
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -75,7 +79,6 @@ class HomeWorkoutDetails extends StatelessWidget {
           ),
         ],
       ),
-
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +86,7 @@ class HomeWorkoutDetails extends StatelessWidget {
             ListTile(
               leading: const CircleAvatar(
                 backgroundImage: AssetImage('assets/images/avatarimage.png'),
-                radius: 20, // 👈 40x40 avatar
+                radius: 20,
               ),
               title: Row(
                 children: const [
@@ -92,7 +95,7 @@ class HomeWorkoutDetails extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontWeight: FontWeight.w600,
-                      fontSize: 12, // 👈 12px text
+                      fontSize: 12,
                     ),
                   ),
                   SizedBox(width: 4),
@@ -115,11 +118,14 @@ class HomeWorkoutDetails extends StatelessWidget {
                 ),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 4,
+              ),
               child: Text(
-                'Overall: A. Pump: A. Stamina: A. Sleep: 9. Calories: 804', // This seems to be static or from another source
-                style: TextStyle(
+                workout.description ?? 'No description available',
+                style: const TextStyle(
                   fontSize: 14,
                   fontFamily: 'Manrope',
                   color: Colors.black54,
@@ -137,18 +143,36 @@ class HomeWorkoutDetails extends StatelessWidget {
                   StatBlock(title: 'Reps', value: totalReps.toString()),
                   StatBlock(title: 'Duration', value: '$totalDuration mins'),
                   StatBlock(
-                      title: 'Volume',
-                      value: '${(totalVolume / 1000).toStringAsFixed(2)} KG'),
+                    title: 'Volume',
+                    value: '${(totalVolume / 1000).toStringAsFixed(2)} KG',
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 12),
             Center(
-              child: Image.asset(
-                'assets/images/gymimage.png',
-                width: 395,
-                height: 240,
-                fit: BoxFit.cover,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: imageUrl != null && imageUrl!.isNotEmpty
+                    ? Image.network(
+                        imageUrl!,
+                        width: 395,
+                        height: 240,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            Image.asset(
+                              'assets/images/gymimage.png',
+                              width: 395,
+                              height: 240,
+                              fit: BoxFit.cover,
+                            ),
+                      )
+                    : Image.asset(
+                        'assets/images/gymimage.png',
+                        width: 395,
+                        height: 240,
+                        fit: BoxFit.cover,
+                      ),
               ),
             ),
             const SizedBox(height: 12),

@@ -21,12 +21,26 @@ import '../../../../core/utils/constants/colors.dart';
 import '../../../../core/common/styles/global_text_style.dart';
 import '../../../../core/utils/constants/image_path.dart';
 
+class _WorkoutStats {
+  final int totalExercises;
+  final int totalSets;
+  final int totalReps;
+  final String totalDuration;
+  final double totalVolume;
+
+  _WorkoutStats({
+    this.totalExercises = 0,
+    this.totalSets = 0,
+    this.totalReps = 0,
+    this.totalDuration = '0',
+    this.totalVolume = 0.0,
+  });
+}
+
 class HomePageController extends GetxController {
-  // Controllers
   final PageController pageController = PageController();
   final ScrollController scrollController = ScrollController();
 
-  // State variables
   int currentPage = 0;
   List<Map<String, dynamic>> allPosts = [];
   List<all_user_model.User> suggestedUsers = [];
@@ -37,7 +51,7 @@ class HomePageController extends GetxController {
   String? errorMessage;
   bool isLoadingUsers = false;
   String? userErrorMessage;
-  final Map<String, Workout?> postWorkouts = {}; // Cache for workout data
+  final Map<String, Workout?> postWorkouts = {};
 
   @override
   void onInit() {
@@ -58,6 +72,49 @@ class HomePageController extends GetxController {
   void onPageChanged(int index) {
     currentPage = index;
     update();
+  }
+
+  _WorkoutStats _calculateWorkoutStats(Workout? workout) {
+    if (workout == null || workout.exercises.isEmpty) {
+      return _WorkoutStats();
+    }
+
+    final totalExercises = workout.exercises.length;
+    final totalSets = workout.exercises.fold(
+      0,
+      (sum, ex) => sum + ex.sets.length,
+    );
+    final totalReps = workout.exercises.fold<int>(
+      0,
+      (sum, ex) => sum + ex.sets.fold<int>(0, (s, set) => s + (set.reps ?? 0)),
+    );
+    final totalDurationSeconds = workout.exercises.fold<int>(
+      0,
+      (sum, ex) =>
+          sum +
+          ex.sets.fold<int>(
+            0,
+            (s, set) => s + (int.tryParse(set.duration ?? '0') ?? 0),
+          ),
+    );
+    final totalDuration = '${(totalDurationSeconds / 60).ceil()}';
+    final totalVolume = workout.exercises.fold<double>(
+      0.0,
+      (sum, ex) =>
+          sum +
+          ex.sets.fold<double>(
+            0.0,
+            (s, set) => s + ((set.weight ?? 0) * (set.reps ?? 0)),
+          ),
+    );
+
+    return _WorkoutStats(
+      totalExercises: totalExercises,
+      totalSets: totalSets,
+      totalReps: totalReps,
+      totalDuration: totalDuration,
+      totalVolume: totalVolume,
+    );
   }
 
   Future<void> fetchPosts({bool isVideoPage = false}) async {
@@ -81,13 +138,18 @@ class HomePageController extends GetxController {
         return;
       }
 
-      String url = '$baseurl/posts?take=10';
-      if (nextCursorId != null && nextCursorCreatedAt != null) {
-        url += '&cursorId=$nextCursorId&cursorCreatedAt=$nextCursorCreatedAt';
-      }
+      final queryParameters = <String, String>{
+        'take': '10',
+        if (nextCursorId != null) 'cursorId': nextCursorId!,
+        if (nextCursorCreatedAt != null)
+          'cursorCreatedAt': nextCursorCreatedAt!,
+      };
+      final uri = Uri.parse(
+        '$baseurl/posts',
+      ).replace(queryParameters: queryParameters);
 
       final response = await http.get(
-        Uri.parse(url),
+        uri,
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -110,7 +172,6 @@ class HomePageController extends GetxController {
           nextCursorCreatedAt = null;
         }
 
-        // Filter posts based on media type
         final filteredPosts = isVideoPage
             ? newPosts
                   .where(
@@ -129,11 +190,23 @@ class HomePageController extends GetxController {
 
         allPosts.addAll(filteredPosts);
 
-        // Fetch workout data for posts with workout_id
         for (var post in filteredPosts) {
-          final workoutId = post['workout_id'];
-          if (workoutId != null && workoutId.toString().isNotEmpty) {
-            await fetchWorkoutForPost(workoutId, token, post['id']);
+          final workoutArray = post['workout'] as List<dynamic>?;
+          if (workoutArray != null && workoutArray.isNotEmpty) {
+            try {
+              final workoutData = workoutArray[0] as Map<String, dynamic>;
+              final workout = Workout.fromJson(workoutData);
+              postWorkouts[post['id']] = workout;
+              debugPrint(
+                'Parsed workout for post ${post['id']}: id=${workout.id}, title=${workout.title}, exercises=${workout.exercises.length}',
+              );
+            } catch (e) {
+              debugPrint('Error parsing workout for post ${post['id']}: $e');
+              postWorkouts[post['id']] = null;
+            }
+          } else {
+            postWorkouts[post['id']] = null;
+            debugPrint('No workout array found for post ${post['id']}');
           }
         }
 
@@ -164,47 +237,6 @@ class HomePageController extends GetxController {
     update();
   }
 
-  Future<void> fetchWorkoutForPost(
-    String workoutId,
-    String token,
-    String postId,
-  ) async {
-    try {
-      final response = await http.get(
-        Uri.parse('$baseurl/workout/$workoutId'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
-
-      debugPrint(
-        'GET workout/$workoutId response: ${response.statusCode} - ${response.body}',
-      );
-
-      if (response.statusCode == 200) {
-        final json = jsonDecode(response.body);
-        final workoutData = json['data']?['workout'] as Map<String, dynamic>?;
-        if (workoutData != null) {
-          final workout = Workout.fromJson(workoutData);
-          postWorkouts[postId] = workout;
-          debugPrint(
-            'Fetched workout for post $postId: id=${workout.id}, title=${workout.title}',
-          );
-        } else {
-          postWorkouts[postId] = null;
-          debugPrint('No workout data found for workout_id: $workoutId');
-        }
-      } else {
-        postWorkouts[postId] = null;
-        debugPrint(
-          'Failed to fetch workout $workoutId: ${response.statusCode}',
-        );
-      }
-    } catch (e) {
-      postWorkouts[postId] = null;
-      debugPrint('Error fetching workout $workoutId: $e');
-    }
-    update();
-  }
-
   Future<void> fetchSuggestedUsers() async {
     if (isLoadingUsers) return;
 
@@ -227,8 +259,16 @@ class HomePageController extends GetxController {
         return;
       }
 
+      final uri = Uri.parse('$baseurl/users').replace(
+        queryParameters: {
+          'skip': '0',
+          'take': '5',
+          'sort': 'lastLoginAt',
+          'order': 'desc',
+        },
+      );
       final response = await http.get(
-        Uri.parse('$baseurl/users?skip=0&take=5&sort=lastLoginAt&order=desc'),
+        uri,
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -314,10 +354,10 @@ class HomePageController extends GetxController {
   }
 
   String getInitials(String name) {
-    if (name.trim().isEmpty) return 'U';
-    final parts = name.trim().split(' ');
-    if (parts.length == 1) return parts[0][0].toUpperCase();
-    return (parts[0][0] + (parts.length > 1 ? parts[1][0] : '')).toUpperCase();
+    final names = name.trim().split(' ').where((s) => s.isNotEmpty).toList();
+    if (names.isEmpty) return 'U';
+    if (names.length == 1) return names[0][0].toUpperCase();
+    return (names[0][0] + names[1][0]).toUpperCase();
   }
 
   Future<void> likePost(Map<String, dynamic> post) async {
@@ -402,98 +442,12 @@ class HomePageController extends GetxController {
 
     final workout = postWorkouts[post['id']];
     final hasWorkout = workout != null && workout.exercises.isNotEmpty;
-    final pageController = PageController();
-
-    // Calculate workout stats
-    int totalExercises = workout?.exercises.length ?? 0;
-    int totalSets =
-        workout?.exercises.fold(0, (sum, ex) => (sum ?? 0) + ex.sets.length) ??
-        0;
-    int totalReps = workout?.exercises.fold(
-          0,
-          (sum, ex) =>
-              (sum ?? 0) +
-              ex.sets.fold(0, (s, set) => (s ?? 0) + (set.reps ?? 0)),
-        ) ??
-        0;
-    String totalDuration = workout?.exercises
-            .fold(
-              0,
-              (sum, ex) =>
-                  (sum ?? 0) +
-                  ex.sets.fold(0, (s, set) {
-                    final duration = int.tryParse(set.duration ?? '') ?? 0;
-                    return (s ?? 0) + duration;
-                  }),
-            )
-            .toString() ??
-        '0';
-    double totalVolume = workout?.exercises.fold(
-          0.0,
-          (sum, ex) =>
-              (sum ?? 0.0) +
-              ex.sets.fold(0.0, (s, set) {
-                final weight = (set.weight ?? 0).toDouble();
-                final reps = (set.reps ?? 0).toDouble();
-                return (s ?? 0.0) + (weight * reps);
-              }),
-        ) ??
-        0.0;
+    final workoutStats = _calculateWorkoutStats(workout);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ListTile(
-          leading: CircleAvatar(
-            radius: 24,
-            backgroundColor: AppColors.logoBg,
-            child: post['user']['userImageUrl']?.isNotEmpty == true
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Image.network(
-                      post['user']['userImageUrl'],
-                      width: 48,
-                      height: 48,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Text(
-                        getInitials(post['user']['name'] ?? 'Unknown'),
-                        style: getTextStyle(
-                          color: AppColors.primaryBackground,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  )
-                : Text(
-                    getInitials(post['user']['name'] ?? 'Unknown'),
-                    style: getTextStyle(
-                      color: AppColors.primaryBackground,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-          ),
-          title: Row(
-            children: [
-              Text(
-                post['user']['name'] ?? 'Unknown User',
-                style: getTextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16,
-                  color: AppColors.blackColor,
-                ),
-              ),
-              const SizedBox(width: 4),
-              if (post['user']['is_premium'] == true)
-                Image.asset(ImagePath.check, width: 16, height: 16),
-            ],
-          ),
-          subtitle: Text(
-            timeAgo(post['created_at'] ?? DateTime.now().toIso8601String()),
-            style: getTextStyle(fontSize: 14, color: AppColors.blackText),
-          ),
-        ),
+        _buildPostHeader(post),
         const SizedBox(height: 8),
         Text(
           post['title'] ?? 'No Title',
@@ -519,148 +473,285 @@ class HomePageController extends GetxController {
         ),
         const SizedBox(height: 10),
         if (hasWorkout)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              InfoCard(title: 'Exes', value: totalExercises.toString()),
-              InfoCard(title: 'Sets', value: totalSets.toString()),
-              InfoCard(title: 'Reps', value: totalReps.toString()),
-              InfoCard(title: 'Duration', value: '$totalDuration mins'),
-              InfoCard(
-                title: 'Volume',
-                value: '${(totalVolume / 1000).toStringAsFixed(2)} KG',
-              ),
-            ],
-          ),
-        const SizedBox(height: 20),
-        Container(
-          decoration: const BoxDecoration(
-            border: Border(
-              top: BorderSide(color: AppColors.borderColor, width: 1),
-              bottom: BorderSide(color: AppColors.borderColor, width: 1),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      workout.title ?? 'Workout',
+                      style: getTextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: AppColors.blackColor,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Text(
+                          'Time: ${workoutStats.totalDuration} mins',
+                          style: getTextStyle(
+                            fontSize: 12,
+                            color: AppColors.blackText,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Volume: ${(workoutStats.totalVolume / 1000).toStringAsFixed(2)} KG',
+                          style: getTextStyle(
+                            fontSize: 12,
+                            color: AppColors.blackText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                GestureDetector(
+                  onTap: () {
+                    if (workout != null) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => HomeWorkoutDetails(
+                            workout: workout,
+                            imageUrl: post['image_url'],
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: const Icon(Icons.add, color: Colors.green, size: 16),
+                ),
+              ],
             ),
           ),
-          height: 300,
-          child: Stack(
-            children: [
-              PageView(
-                controller: pageController,
-                onPageChanged: (index) => onPageChanged(index),
-                children: [
-                  if (hasWorkout)
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ...workout!.exercises
-                              .take(4)
-                              .map(
-                                (exercise) => WorkoutStep(
-                                  title:
-                                      '${exercise.sets.length} sets ${exercise.name}',
-                                ),
-                              ),
-                          if (workout.exercises.length > 4)
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        HomeWorkoutDetails(workout: workout),
-                                  ),
-                                );
-                              },
-                              child: Text(
-                                'See ${workout.exercises.length - 4} more exercises',
-                                style: getTextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 10,
-                                  color: AppColors.blackColor,
-                                ),
-                              ),
-                            ),
-                          const SizedBox(height: 30),
-                        ],
-                      ),
-                    ),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      post['image_url'],
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      height: double.infinity,
-                      errorBuilder: (context, error, stackTrace) => Text(
-                        'Failed to load image',
-                        style: getTextStyle(
-                          fontSize: 14,
-                          color: AppColors.blackText,
-                        ),
-                      ),
+        const SizedBox(height: 20),
+        _buildPostMedia(context, post, workout, hasWorkout),
+        const SizedBox(height: 20),
+        _buildPostActions(context, post),
+        const SizedBox(height: 16),
+        const Divider(),
+      ],
+    );
+  }
+
+  Widget _buildPostHeader(Map<String, dynamic> post) {
+    return ListTile(
+      leading: CircleAvatar(
+        radius: 24,
+        backgroundColor: AppColors.logoBg,
+        child: post['user']['userImageUrl']?.isNotEmpty == true
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Image.network(
+                  post['user']['userImageUrl'],
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Text(
+                    getInitials(post['user']['name'] ?? 'Unknown'),
+                    style: getTextStyle(
+                      color: AppColors.primaryBackground,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
                   ),
-                ],
+                ),
+              )
+            : Text(
+                getInitials(post['user']['name'] ?? 'Unknown'),
+                style: getTextStyle(
+                  color: AppColors.primaryBackground,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
-              Positioned(
-                bottom: 8,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: SmoothPageIndicator(
-                    controller: pageController,
-                    count: hasWorkout ? 2 : 1,
-                    effect: const WormEffect(
-                      dotHeight: 8,
-                      dotWidth: 8,
-                      activeDotColor: AppColors.greenbutton,
+      ),
+      title: Row(
+        children: [
+          Text(
+            post['user']['name'] ?? 'Unknown User',
+            style: getTextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              color: AppColors.blackColor,
+            ),
+          ),
+          const SizedBox(width: 4),
+          if (post['user']['is_premium'] == true)
+            Image.asset(ImagePath.check, width: 16, height: 16),
+        ],
+      ),
+      subtitle: Text(
+        timeAgo(post['created_at'] ?? DateTime.now().toIso8601String()),
+        style: getTextStyle(fontSize: 14, color: AppColors.blackText),
+      ),
+    );
+  }
+
+  Widget _buildWorkoutInfo(_WorkoutStats workoutStats) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        InfoCard(title: 'Exes', value: workoutStats.totalExercises.toString()),
+        InfoCard(title: 'Sets', value: workoutStats.totalSets.toString()),
+        InfoCard(title: 'Reps', value: workoutStats.totalReps.toString()),
+        InfoCard(
+          title: 'Duration',
+          value: '${workoutStats.totalDuration} mins',
+        ),
+        InfoCard(
+          title: 'Volume',
+          value: '${(workoutStats.totalVolume / 1000).toStringAsFixed(2)} KG',
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPostMedia(
+    BuildContext context,
+    Map<String, dynamic> post,
+    Workout? workout,
+    bool hasWorkout,
+  ) {
+    final pageController = PageController();
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(
+          top: BorderSide(color: AppColors.borderColor, width: 1),
+          bottom: BorderSide(color: AppColors.borderColor, width: 1),
+        ),
+      ),
+      height: 300,
+      child: Stack(
+        children: [
+          PageView(
+            controller: pageController,
+            onPageChanged: (index) => onPageChanged(index),
+            children: [
+              if (hasWorkout)
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ...workout!.exercises
+                          .take(5)
+                          .map(
+                            (exercise) => WorkoutStep(
+                              title:
+                                  '${exercise.sets.length} sets ${exercise.name}',
+                            ),
+                          ),
+                      if (workout.exercises.length > 5)
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => HomeWorkoutDetails(
+                                  workout: workout,
+                                  imageUrl: post['image_url'],
+                                ),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            'See ${workout.exercises.length - 5} more exercises',
+                            style: getTextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 10,
+                              color: AppColors.blackColor,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 30),
+                    ],
+                  ),
+                ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  post['image_url'],
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                  errorBuilder: (context, error, stackTrace) => Text(
+                    'Failed to load image',
+                    style: getTextStyle(
+                      fontSize: 14,
+                      color: AppColors.blackText,
                     ),
                   ),
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 20),
-        Padding(
-          padding: const EdgeInsets.only(left: 10.0, right: 8.0),
-          child: Row(
-            children: [
-              SocialIcon(
-                iconPath: IconPath.react,
-                label: formatLikeCount(post['like_count'] ?? 0),
-                onTap: () => likePost(post),
-                isLiked: post['liked'] ?? false,
+          Positioned(
+            bottom: 8,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: SmoothPageIndicator(
+                controller: pageController,
+                count: hasWorkout ? 2 : 1,
+                effect: const WormEffect(
+                  dotHeight: 8,
+                  dotWidth: 8,
+                  activeDotColor: AppColors.greenbutton,
+                ),
               ),
-              const SizedBox(width: 40),
-              SocialIcon(
-                iconPath: IconPath.comment,
-                label: (post['comment_count'] ?? 0).toString(),
-                onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => CommentPage(postId: post['id']),
-                    ),
-                  );
-                  onRefresh();
-                },
-              ),
-              const SizedBox(width: 40),
-              SocialIcon(
-                iconPath: IconPath.share,
-                label: '0',
-                onTap: () {
-                  Get.snackbar('Info', 'Share functionality not implemented');
-                },
-              ),
-            ],
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        const Divider(),
-      ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPostActions(BuildContext context, Map<String, dynamic> post) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 10.0, right: 8.0),
+      child: Row(
+        children: [
+          SocialIcon(
+            iconPath: IconPath.react,
+            label: formatLikeCount(post['like_count'] ?? 0),
+            onTap: () => likePost(post),
+            isLiked: post['liked'] ?? false,
+          ),
+          const SizedBox(width: 40),
+          SocialIcon(
+            iconPath: IconPath.comment,
+            label: (post['comment_count'] ?? 0).toString(),
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CommentPage(postId: post['id']),
+                ),
+              );
+              onRefresh();
+            },
+          ),
+          const SizedBox(width: 40),
+          SocialIcon(
+            iconPath: IconPath.share,
+            label: '0',
+            onTap: () {
+              Get.snackbar('Info', 'Share functionality not implemented');
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -673,42 +764,7 @@ class HomePageController extends GetxController {
   ) {
     final workout = postWorkouts[post['id']];
     final hasWorkout = workout != null && workout.exercises.isNotEmpty;
-
-    // Calculate workout stats
-    int totalExercises = workout?.exercises.length ?? 0;
-    int totalSets =
-        workout?.exercises.fold(0, (sum, ex) => (sum ?? 0) + ex.sets.length) ??
-        0;
-    int totalReps = workout?.exercises.fold(
-          0,
-          (sum, ex) =>
-              (sum ?? 0) +
-              ex.sets.fold(0, (s, set) => (s ?? 0) + (set.reps ?? 0)),
-        ) ??
-        0;
-    String totalDuration = workout?.exercises
-            .fold(
-              0,
-              (sum, ex) =>
-                  (sum ?? 0) +
-                  ex.sets.fold(0, (s, set) {
-                    final duration = int.tryParse(set.duration ?? '') ?? 0;
-                    return (s ?? 0) + duration;
-                  }),
-            )
-            .toString() ??
-        '0';
-    double totalVolume = workout?.exercises.fold(
-          0.0,
-          (sum, ex) =>
-              (sum ?? 0.0) +
-              ex.sets.fold(0.0, (s, set) {
-                final weight = (set.weight ?? 0).toDouble();
-                final reps = (set.reps ?? 0).toDouble();
-                return (s ?? 0.0) + (weight * reps);
-              }),
-        ) ??
-        0.0;
+    final workoutStats = _calculateWorkoutStats(workout);
 
     return Stack(
       children: [
@@ -717,7 +773,6 @@ class HomePageController extends GetxController {
               ? VideoPlayer(videoController)
               : const Center(child: CircularProgressIndicator()),
         ),
-        // Top bar
         const Positioned(
           top: 20,
           left: 16,
@@ -754,7 +809,6 @@ class HomePageController extends GetxController {
             ],
           ),
         ),
-        // Action buttons (right side)
         Positioned(
           right: 16,
           bottom: 120,
@@ -846,7 +900,6 @@ class HomePageController extends GetxController {
             ],
           ),
         ),
-        // Bottom info
         Positioned(
           left: 16,
           bottom: 36,
@@ -895,7 +948,7 @@ class HomePageController extends GetxController {
                                 ),
                               ),
                               Text(
-                                '$totalDuration mins',
+                                '${workoutStats.totalDuration} mins',
                                 style: const TextStyle(
                                   fontFamily: 'Manrope',
                                   fontWeight: FontWeight.w600,
@@ -913,7 +966,7 @@ class HomePageController extends GetxController {
                                 ),
                               ),
                               Text(
-                                '${(totalVolume / 1000).toStringAsFixed(2)} KG',
+                                '${(workoutStats.totalVolume / 1000).toStringAsFixed(2)} KG',
                                 style: const TextStyle(
                                   fontFamily: 'Manrope',
                                   fontWeight: FontWeight.w600,
