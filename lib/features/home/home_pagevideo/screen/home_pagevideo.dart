@@ -1,5 +1,5 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:video_player/video_player.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'commentvideosheet.dart';
@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 
 const String baseurl = 'https://embody-michaelcurranmc.onrender.com';
 
@@ -38,23 +39,25 @@ class _HomePageVideoState extends State<HomePageVideo> {
   Future<void> _loadVideos() async {
     try {
       final posts = await _fetchPosts();
-      debugPrint('DEBUG: Fetched posts: ${jsonEncode(posts)}'); // Log raw posts
+      debugPrint('DEBUG: Fetched posts: ${jsonEncode(posts)}');
       final videoPosts = posts
           .where(
             (p) =>
                 p['video_url'] != null && p['video_url'].toString().isNotEmpty,
           )
           .toList();
-      debugPrint(
-        'DEBUG: Filtered video posts: ${jsonEncode(videoPosts)}',
-      ); // Log filtered video posts
+      debugPrint('DEBUG: Filtered video posts: ${jsonEncode(videoPosts)}');
 
       for (var post in videoPosts) {
-        final workoutId = post['workout_id'];
-        if (workoutId != null && workoutId.toString().isNotEmpty) {
-          final workout = await _fetchWorkoutForPost(workoutId);
-          if (workout != null) {
+        final workoutArray = post['workout'] as List<dynamic>?;
+        if (workoutArray != null && workoutArray.isNotEmpty) {
+          try {
+            final workoutData = workoutArray[0] as Map<String, dynamic>;
+            final workout = Workout.fromJson(workoutData);
             _postWorkouts[post['id']] = workout;
+          } catch (e) {
+            debugPrint('Error parsing workout for post ${post['id']}: $e');
+            _postWorkouts[post['id']] = null;
           }
         }
       }
@@ -406,7 +409,8 @@ class _HomePageVideoState extends State<HomePageVideo> {
                   final data = videoData[index];
                   final isLiked = likedIndexes.contains(index);
                   final workout = _postWorkouts[data['id']];
-                  final hasWorkout = workout != null;
+                  final hasWorkout =
+                      workout != null && (workout.exercises.isNotEmpty);
 
                   // Calculate workout stats if workout exists
                   String workoutTitle = 'Workout';
@@ -414,19 +418,18 @@ class _HomePageVideoState extends State<HomePageVideo> {
                   String totalVolume = '0.00';
 
                   if (hasWorkout) {
-                    workoutTitle = workout.title;
+                    workoutTitle = workout.title ?? 'Workout';
                     int totalDurationSeconds = workout.exercises.fold(
                       0,
                       (sum, ex) =>
                           sum +
                           ex.sets.fold(
                             0,
-                            (s, set) => s + (int.tryParse(set.duration) ?? 0),
+                            (s, set) =>
+                                s + (int.tryParse(set.duration ?? '0') ?? 0),
                           ),
                     );
-                    totalDuration = (totalDurationSeconds / 60)
-                        .ceil()
-                        .toString();
+                    totalDuration = '${(totalDurationSeconds / 60).ceil()}';
 
                     double volume = workout.exercises.fold(
                       0.0,
@@ -434,7 +437,8 @@ class _HomePageVideoState extends State<HomePageVideo> {
                           sum +
                           ex.sets.fold(
                             0.0,
-                            (s, set) => s + (set.weight * set.reps),
+                            (s, set) =>
+                                s + ((set.weight ?? 0) * (set.reps ?? 0)),
                           ),
                     );
                     totalVolume = (volume / 1000).toStringAsFixed(2);
@@ -502,7 +506,9 @@ class _HomePageVideoState extends State<HomePageVideo> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             CircleAvatar(
-                              backgroundImage: AssetImage(data['avatar']),
+                              backgroundImage: const AssetImage(
+                                'assets/images/avatarimage.png',
+                              ),
                               radius: 26,
                             ),
                             const SizedBox(height: 24),
@@ -635,7 +641,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                               ),
                                             ),
                                             Text(
-                                              '$totalDuration mins',
+                                              '${totalDuration} mins',
                                               style: const TextStyle(
                                                 fontFamily: 'Manrope',
                                                 fontWeight: FontWeight.w600,
@@ -653,7 +659,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                               ),
                                             ),
                                             Text(
-                                              '$totalVolume KG',
+                                              '${totalVolume} KG',
                                               style: const TextStyle(
                                                 fontFamily: 'Manrope',
                                                 fontWeight: FontWeight.w600,
@@ -669,27 +675,20 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                       alignment: AlignmentDirectional.topCenter,
                                       child: GestureDetector(
                                         onTap: () {
-                                          if (workout != null) {
-                                            showModalBottomSheet(
-                                              context: context,
-                                              isScrollControlled: true,
-                                              shape:
-                                                  const RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.vertical(
-                                                          top: Radius.circular(
-                                                            24,
-                                                          ),
-                                                        ),
+                                          showModalBottomSheet(
+                                            context: context,
+                                            isScrollControlled: true,
+                                            shape: const RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.vertical(
+                                                    top: Radius.circular(24),
                                                   ),
-                                              backgroundColor:
-                                                  Colors.transparent,
-                                              builder: (context) =>
-                                                  HomeVideoPlus(
-                                                    workout: workout,
-                                                  ),
-                                            );
-                                          }
+                                            ),
+                                            backgroundColor: Colors.transparent,
+                                            builder: (context) => HomeVideoPlus(
+                                              workout: workout!,
+                                            ),
+                                          );
                                         },
                                         child: const Icon(
                                           Icons.add,
@@ -701,7 +700,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                   ],
                                 ),
                               ),
-                            if (hasWorkout) const SizedBox(height: 8),
+                            const SizedBox(height: 8),
                             Row(
                               children: [
                                 Text(
@@ -714,11 +713,12 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.verified,
-                                  color: Colors.blueAccent,
-                                  size: 16,
-                                ),
+                                if (data['is_premium'] == true)
+                                  const Icon(
+                                    Icons.verified,
+                                    color: Colors.blueAccent,
+                                    size: 16,
+                                  ),
                               ],
                             ),
                             const SizedBox(height: 4),

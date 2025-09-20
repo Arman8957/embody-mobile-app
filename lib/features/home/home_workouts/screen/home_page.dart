@@ -99,7 +99,7 @@ class HomePage extends StatelessWidget {
             color: AppColors.blackColor,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Text(
           'Overall: A. Pump: A. Stamina: A. Sleep: 9. Calories: 804',
           style: getTextStyle(color: AppColors.blackText, fontSize: 14),
@@ -267,6 +267,8 @@ class HomePage extends StatelessWidget {
                                         ),
                                       ],
                                     ),
+                                    imageUrl:
+                                        'assets/images/gymimage.png', // Static image for example
                                   ),
                                 ),
                               );

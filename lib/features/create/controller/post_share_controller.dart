@@ -17,16 +17,12 @@ class PostShareController extends GetxController {
   final TextEditingController contentController = TextEditingController();
   final TextEditingController captionsController = TextEditingController();
   final TextEditingController tagsController = TextEditingController();
-
   final Rx<XFile?> pickedImageFromGallery = Rx<XFile?>(null);
   final Rx<XFile?> pickedImageFromCamera = Rx<XFile?>(null);
   final Rx<Workout?> selectedWorkout = Rx<Workout?>(null);
   final RxBool isPosting = false.obs;
-
   final ImagePicker _picker = ImagePicker();
-
-  // Flag to control navigation (set to true to navigate to homepage, false to go back)
-  final bool navigateToHome = false; // Customize this based on your needs
+  final bool navigateToHome = false;
 
   bool get isVideoSelected {
     if (pickedImageFromGallery.value != null) {

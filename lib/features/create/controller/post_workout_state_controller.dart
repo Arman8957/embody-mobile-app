@@ -12,7 +12,7 @@ class PostWorkoutStatsController extends GetxController {
     return workout.exercises.fold(0, (sum, ex) => sum + ex.sets.length);
   }
 
-  /// Calculate total number of reps across all sets
+  /// Calculate total number of reps across all sets7
   int getTotalReps(Workout workout) {
     return workout.exercises.fold(
       0,
