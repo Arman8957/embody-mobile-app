@@ -148,7 +148,7 @@ class PostWorkHistoryCard extends StatelessWidget {
       totalExercises: totalExercises,
       totalSets: totalSets,
       totalReps: totalReps,
-      totalDuration: totalDuration ~/ 60, // Convert seconds to minutes
+      totalDuration: totalDuration, // Convert seconds to minutes
       totalVolume: totalVolume,
     );
   }
