@@ -1,64 +1,8 @@
+
+
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
-import 'package:michaelcurranmc/core/services/storage_service.dart';
-import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
-
-// Model for the API response
-class WorkoutToday {
-  final String id;
-  final String displayName;
-  final String? userImageUrl;
-  final bool hasWorkoutToday;
-
-  WorkoutToday({
-    required this.id,
-    required this.displayName,
-    this.userImageUrl,
-    required this.hasWorkoutToday,
-  });
-
-  factory WorkoutToday.fromJson(Map<String, dynamic> json) {
-    return WorkoutToday(
-      id: json['id'],
-      displayName: json['displayName'],
-      userImageUrl: json['userImageUrl'],
-      hasWorkoutToday: json['hasWorkoutToday'],
-    );
-  }
-}
-
-// Service to fetch workout data
-class WorkoutService {
-  Future<WorkoutToday?> fetchWorkoutToday(String userId) async {
-    try {
-      // Ensure StorageService is initialized
-      await StorageService.init();
-      final token = await StorageService.token;
-
-      if (token == null || token.isEmpty) {
-        print('❌ No token found');
-        return null;
-      }
-
-      final response = await http.get(
-        Uri.parse('$baseurl/users/$userId/workout-today'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
-
-      if (response.statusCode == 200) {
-        final json = jsonDecode(response.body);
-        return WorkoutToday.fromJson(json['data']);
-      } else {
-        print('Failed to fetch workout data: ${response.statusCode}');
-        return null;
-      }
-    } catch (e) {
-      print('Error fetching workout data: $e');
-      return null;
-    }
-  }
-}
+import 'package:michaelcurranmc/features/home/home_workouts/model/workout_today.dart';
+import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
 class FriendsCard extends StatelessWidget {
   const FriendsCard({super.key});

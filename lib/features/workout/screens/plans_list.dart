@@ -6,7 +6,8 @@ import 'package:michaelcurranmc/features/workout/controllers/workout_controller.
 import 'package:michaelcurranmc/features/workout/widgets/plan_card.dart';
 
 class PlansList extends StatelessWidget {
-  final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
+  // Use Get.find() to get the existing controller instance
+  final Workoutcontroller workoutcontroller = Get.find<Workoutcontroller>();
 
   PlansList({super.key});
 
@@ -23,36 +24,46 @@ class PlansList extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "My Plans",
+                  "My Plans(${workoutcontroller.workouts.length})",
                   style: getTextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                Container(
-                  height: 30,
-                  width: 30,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.textPrimary, width: 1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    Icons.add,
-                    color: AppColors.textPrimary,
-                    size: 20,
-                  ),
-                ),
+                
               ],
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              itemCount: workoutcontroller.workouts.length,
-              itemBuilder: (context, index) =>
-                  PlanCard(workout: workoutcontroller.workouts[index]),
-            ),
+            child: Obx(() {
+              // Show a loading indicator while data is being fetched
+              if (workoutcontroller.isLoading.value) {
+                return Center(child: CircularProgressIndicator());
+              }
+
+              // Show a message if there are no workouts
+              if (workoutcontroller.workouts.isEmpty) {
+                return Center(
+                  child: Text(
+                    "No plans found",
+                    style: getTextStyle(color: AppColors.textSecondary),
+                  ),
+                );
+              }
+
+              // Display the list of workouts
+              return ListView.builder(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                itemCount: workoutcontroller.workouts.length,
+                itemBuilder: (context, index) {
+                  final workout = workoutcontroller.workouts[index];
+                  return PlanCard(
+                    workout: workout, // Pass the Workout model directly
+                  );
+                },
+              );
+            }),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+// templates_list.dart
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -9,106 +10,140 @@ import 'package:michaelcurranmc/features/workout/controllers/workout_controller.
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/body_strengthcard.dart';
 import 'package:michaelcurranmc/features/workout/widgets/card_shimmer.dart';
+import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
-class Tamplateslist extends StatelessWidget {
-  Tamplateslist({super.key});
+class Tamplateslist extends StatefulWidget {
+  const Tamplateslist({super.key});
 
+  @override
+  State<Tamplateslist> createState() => _TamplateslistState();
+}
+
+class _TamplateslistState extends State<Tamplateslist> {
   final Workoutcontroller workoutController = Get.put(Workoutcontroller());
+  final WorkoutService workoutService = Get.put(WorkoutService());
+  late final ScrollController _scrollController;
 
-  // Cache the async read so we don't re-run the futures on every build
   final Future<List<String?>> _initFuture = Future.wait([
     StorageService.userId,
     StorageService.token,
   ]);
 
   @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.position.pixels;
+
+    // Trigger loading of next page when the user is near the end of the list
+    if (currentScroll >= maxScroll * 0.9 &&
+        !workoutService.isLoading.value &&
+        workoutService.hasMore.value) {
+      workoutService.fetchAllWorkouts();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<String?>>(
       future: _initFuture,
       builder: (context, snapshot) {
-        // still loading storage values
         if (snapshot.connectionState != ConnectionState.done) {
           return const Scaffold(
             backgroundColor: AppColors.primaryBackground,
-            body: Center(child: CircularProgressIndicator()),
+            body: Center(
+              child: CircularProgressIndicator(
+                backgroundColor: AppColors.greenbutton,
+              ),
+            ),
           );
         }
 
         final values = snapshot.data ?? [];
-        final String? userId = values.isNotEmpty ? values[0] : null;
         final String? token = values.length > 1 ? values[1] : null;
 
-        // if credentials missing show a friendly message
-        if (userId == null ||
-            token == null ||
-            userId.isEmpty ||
-            token.isEmpty) {
+        if (token == null || token.isEmpty) {
           return Scaffold(
             backgroundColor: AppColors.primaryBackground,
             body: Center(
               child: Text(
-                'Please sign in to view templates',
+                'Authentication token not found.',
                 style: getTextStyle(),
               ),
             ),
           );
         }
 
-        // Trigger fetch once if needed (guard prevents repeated fetches while loading/data present)
-        if (workoutController.workouts.isEmpty &&
-            !workoutController.isLoading.value) {
-          workoutController.fetchUserWorkouts(userId, token);
+        // Trigger fetch ONCE after token is available and only if the list is empty
+        if (workoutService.workouts.isEmpty &&
+            !workoutService.isLoading.value) {
+          workoutService.fetchAllWorkouts();
         }
 
         return Scaffold(
           backgroundColor: AppColors.primaryBackground,
           body: Obx(() {
-            if (workoutController.isLoading.value) {
-              // show shimmer placeholders while loading
-              return Padding(
-                padding: const EdgeInsets.all(16.0),
+            if (workoutService.workouts.isEmpty &&
+                workoutService.isLoading.value) {
+              return const Padding(
+                padding: EdgeInsets.all(16.0),
                 child: CardShimmer(),
               );
             }
 
-            if (workoutController.workouts.isEmpty) {
-              return Center(
-                child: Text("No workouts found", style: getTextStyle()),
-              );
-            }
+            final items = workoutService.workouts;
+            final hasMore = workoutService.hasMore.value;
 
-            return SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeaderRow(
+            // This is the new, single scrollable widget for the entire screen
+            return ListView.builder(
+              controller: _scrollController,
+              padding: const EdgeInsets.only(top: 16),
+              itemCount: items.length + (hasMore ? 1 : 0),
+              itemBuilder: (context, index) {
+                // First item is the header
+                if (index == 0) {
+                  return _buildHeaderRow(
                     context,
-                    title:
-                        "My Templates (${workoutController.workouts.length})",
-                  ),
-                  SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.70,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      itemCount: workoutController.workouts.length,
-                      itemBuilder: (context, index) {
-                        final workout = workoutController.workouts[index];
-                        return BodyStrengthCard(
-                          workout: workout,
-                          onStartNow: () {
-                            Get.to(() => const CreateWorkout());
-                          },
-                          onAddToPlan: () {
-                            workoutController.showSavePlanDialog(context);
-                          },
-                        );
-                      },
+                    title: "All Templates (${items.length})",
+                  );
+                }
+
+                // Last item is the loading indicator if more data is available
+                if (index == items.length && hasMore) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: CircularProgressIndicator(
+                        backgroundColor: AppColors.greenbutton,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildUpgradeMessage(),
-                ],
-              ),
+                  );
+                }
+
+                // Render the workout cards
+                final workout = items[index];
+                return BodyStrengthCard(
+                  workout: workout,
+                  onStartNow: () {
+                    Get.to(() => const CreateWorkout());
+                  },
+                  onAddToPlan: () {
+                    workoutController.showSavePlanDialog(context);
+                  },
+                );
+              },
             );
           }),
         );
@@ -116,6 +151,7 @@ class Tamplateslist extends StatelessWidget {
     );
   }
 
+  // Moved helper widgets inside the state class or to a separate file if needed
   Widget _buildHeaderRow(BuildContext context, {String? title}) {
     return Padding(
       padding: const EdgeInsets.only(left: 16.0, right: 16, top: 16),
@@ -145,15 +181,13 @@ class Tamplateslist extends StatelessWidget {
             const TextSpan(text: 'You have 2 more left. '),
             TextSpan(
               text: 'Upgrade to premium',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
-                color: const Color(0xFFF06A3D),
+                color: Color(0xFFF06A3D),
                 decoration: TextDecoration.underline,
               ),
               recognizer: TapGestureRecognizer()
-                ..onTap = () {
-                  Get.to(() => Subscription());
-                },
+                ..onTap = () => Get.to(() => Subscription()),
             ),
             const WidgetSpan(child: SizedBox(width: 4)),
             const TextSpan(text: 'to create unlimited templates.'),
