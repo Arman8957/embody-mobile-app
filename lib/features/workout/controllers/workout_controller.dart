@@ -41,6 +41,70 @@ class Workoutcontroller extends GetxController {
     StorageService.token,
   ]);
 
+
+
+
+
+// Future<void> fetchALLWorkouts() async {
+
+// final token = await StorageService.token;
+// debugPrint("Token for authentication: $token");
+
+
+
+//   try {
+//     isLoading.value = true;
+//     debugPrint("Attempting to fetch all workouts...");
+//     debugPrint("Using token: $token");
+
+//     var url = Uri.parse(
+//       'https://embody-michaelcurranmc.onrender.com/workout/getAllWorkouts?limit=100',
+//     );
+
+//     var headers = {
+//       'Authorization': 'Bearer $token',
+//       'Content-Type': 'application/json',
+//     };
+
+//     var response = await http.get(url, headers: headers);
+//     debugPrint("API Response Status Code: ${response.statusCode}");
+//     debugPrint("API Response Body: ${response.body}");
+
+//     if (response.statusCode == 200) {
+//       final decoded = jsonDecode(response.body);
+
+//       // Check for nested data structure as per your response
+//       final List<dynamic>? rawList = decoded["data"] != null &&
+//               decoded["data"]["data"] != null &&
+//               decoded["data"]["data"]["workouts"] != null
+//           ? decoded["data"]["data"]["workouts"] as List<dynamic>?
+//           : null;
+
+//       if (rawList != null && rawList.isNotEmpty) {
+//         final parsedWorkouts = rawList
+//             .map((item) => Workout.fromJson(item as Map<String, dynamic>))
+//             .toList();
+
+//         workouts.value = parsedWorkouts;
+//         debugPrint("Successfully fetched ${workouts.length} workouts.");
+//       } else {
+//         workouts.clear();
+//         debugPrint("API returned empty workouts list.");
+//       }
+//     } else {
+//       workouts.clear();
+//       debugPrint("Failed to fetch workouts: ${response.reasonPhrase}");
+//     }
+//   } catch (e) {
+//     workouts.clear();
+//     debugPrint("An error occurred during workout fetching: $e");
+//   } finally {
+//     isLoading.value = false;
+//   }
+// }
+
+
+
   Future<void> refreshData() async {
     try {
       isLoading.value = true;
