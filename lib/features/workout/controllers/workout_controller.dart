@@ -114,15 +114,34 @@ class Workoutcontroller extends GetxController {
 
       // Build request
       final request = http.MultipartRequest('POST', endpoint)
-        ..headers.addAll({'Authorization': 'Bearer $token'})
-        ..fields.addAll({
-          'title': title,
-          'content': content,
-          'caption': caption ?? '',
-          'is_public': isPublic.toString(),
-          'is_featured': isFeatured.toString(),
-          'workout_id': resolvedWorkoutId, // <-- safe now
-        });
+  ..headers.addAll({'Authorization': 'Bearer $token'})
+  ..fields.addAll({
+    'user_id': await StorageService.userId ?? '',
+    'title': title,
+    'content': content,
+    'caption': caption ?? '',
+    'is_public': isPublic.toString(),
+    'is_featured': isFeatured.toString(),
+    'workout_id': resolvedWorkoutId, // <-- safe now
+  });
+
+// 👉 Debug print before sending
+final debugReq = http.MultipartRequest('POST', endpoint)
+  ..headers.addAll(request.headers)
+  ..fields.addAll(request.fields)
+  ..files.addAll(request.files);
+
+final debugStream = await debugReq.finalize().toBytes();
+print('➡️ Headers: ${debugReq.headers}');
+print('➡️ Fields: ${debugReq.fields}');
+print('➡️ Raw body:\n${utf8.decode(debugStream)}');
+
+// then continue with your actual request
+// final streamedResponse = await request.send();
+
+
+
+        
 
       // Optional file
       if (filePath != null && filePath.isNotEmpty) {
@@ -137,9 +156,12 @@ class Workoutcontroller extends GetxController {
         );
       }
 
-      // Send
+      // Send\
+      debugPrint('➡️ Sending request...');
       final streamedResponse = await request.send();
+      debugPrint('➡️ Response received.');
       final body = await streamedResponse.stream.bytesToString();
+      debugPrint('✅ Response body: $body');
 
       if (streamedResponse.statusCode == 200 ||
           streamedResponse.statusCode == 201) {
