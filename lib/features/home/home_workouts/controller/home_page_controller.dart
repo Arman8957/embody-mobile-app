@@ -97,7 +97,7 @@ class HomePageController extends GetxController {
             (s, set) => s + (int.tryParse(set.duration ?? '0') ?? 0),
           ),
     );
-    final totalDuration = '${(totalDurationSeconds / 60).ceil()}';
+    final totalDuration = totalDurationSeconds.toString();
     final totalVolume = workout.exercises.fold<double>(
       0.0,
       (sum, ex) =>
@@ -473,68 +473,12 @@ class HomePageController extends GetxController {
         ),
         const SizedBox(height: 10),
         if (hasWorkout)
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      workout.title ?? 'Workout',
-                      style: getTextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: AppColors.blackColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Text(
-                          'Time: ${workoutStats.totalDuration} mins',
-                          style: getTextStyle(
-                            fontSize: 12,
-                            color: AppColors.blackText,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Volume: ${(workoutStats.totalVolume / 1000).toStringAsFixed(2)} KG',
-                          style: getTextStyle(
-                            fontSize: 12,
-                            color: AppColors.blackText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                GestureDetector(
-                  onTap: () {
-                    if (workout != null) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => HomeWorkoutDetails(
-                            workout: workout,
-                            imageUrl: post['image_url'],
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: const Icon(Icons.add, color: Colors.green, size: 16),
-                ),
-              ],
-            ),
+          Column(
+            children: [
+              _buildWorkoutInfo(workoutStats),
+              const SizedBox(height: 20),
+            ],
           ),
-        const SizedBox(height: 20),
         _buildPostMedia(context, post, workout, hasWorkout),
         const SizedBox(height: 20),
         _buildPostActions(context, post),
@@ -611,7 +555,7 @@ class HomePageController extends GetxController {
         ),
         InfoCard(
           title: 'Volume',
-          value: '${(workoutStats.totalVolume / 1000).toStringAsFixed(2)} KG',
+          value: '${workoutStats.totalVolume.toStringAsFixed(2)} KG',
         ),
       ],
     );
@@ -623,7 +567,6 @@ class HomePageController extends GetxController {
     Workout? workout,
     bool hasWorkout,
   ) {
-    final pageController = PageController();
     return Container(
       decoration: const BoxDecoration(
         border: Border(
@@ -644,36 +587,33 @@ class HomePageController extends GetxController {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ...workout!.exercises
-                          .take(5)
-                          .map(
-                            (exercise) => WorkoutStep(
-                              title:
-                                  '${exercise.sets.length} sets ${exercise.name}',
-                            ),
-                          ),
-                      if (workout.exercises.length > 5)
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => HomeWorkoutDetails(
-                                  workout: workout,
-                                  imageUrl: post['image_url'],
-                                ),
+                      ...workout!.exercises.map(
+                        (exercise) => WorkoutStep(
+                          title:
+                              '${exercise.sets.length} sets ${exercise.name}',
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => HomeWorkoutDetails(
+                                workout: workout!,
+                                imageUrl: post['image_url'],
                               ),
-                            );
-                          },
-                          child: Text(
-                            'See ${workout.exercises.length - 5} more exercises',
-                            style: getTextStyle(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 10,
-                              color: AppColors.blackColor,
                             ),
+                          );
+                        },
+                        child: Text(
+                          'See more exercises',
+                          style: getTextStyle(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 10,
+                            color: AppColors.blackColor,
                           ),
                         ),
+                      ),
                       const SizedBox(height: 30),
                     ],
                   ),
