@@ -599,10 +599,16 @@ class HomePageController extends GetxController {
                             context,
                             MaterialPageRoute(
                               builder: (context) => HomeWorkoutDetails(
-                                workout: workout!,
+                                workout: workout,
                                 imageUrl: post['image_url'],
                                 userName: post['user']?['name'] ?? 'Unknown',
+                                userImageUrl: post['user']?['userImageUrl'],
                                 createdAt: post['created_at'],
+                                likeCount: post['like_count'] ?? 0,
+                                commentCount: post['comment_count'] ?? 0,
+                                isLiked: post['liked'] ?? false,
+                                postId: post['id'],
+                                onLikePressed: () => likePost(post),
                               ),
                             ),
                           );
