@@ -269,6 +269,8 @@ class HomePage extends StatelessWidget {
                                     ),
                                     imageUrl:
                                         'assets/images/gymimage.png', // Static image for example
+                                    userName: 'JaneFisher',
+                                    createdAt: DateTime.now().toIso8601String(),
                                   ),
                                 ),
                               );
