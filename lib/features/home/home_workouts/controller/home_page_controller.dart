@@ -601,6 +601,8 @@ class HomePageController extends GetxController {
                               builder: (context) => HomeWorkoutDetails(
                                 workout: workout!,
                                 imageUrl: post['image_url'],
+                                userName: post['user']?['name'] ?? 'Unknown',
+                                createdAt: post['created_at'],
                               ),
                             ),
                           );

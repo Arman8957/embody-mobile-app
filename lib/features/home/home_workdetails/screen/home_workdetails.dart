@@ -6,14 +6,30 @@ import 'package:michaelcurranmc/features/home/home_workdetails/widget/social_ico
 import 'package:michaelcurranmc/features/home/home_workdetails/widget/stat_block.dart';
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import '../../home_workouts/screen/comment.dart';
+import 'package:intl/intl.dart';
 
 class HomeWorkoutDetails extends StatelessWidget {
   final Workout workout;
-  final String? imageUrl; // Added to handle real image from post
-  const HomeWorkoutDetails({super.key, required this.workout, this.imageUrl});
+  final String? imageUrl;
+  final String userName;
+  final String? userImageUrl;
+  final String createdAt; // Added to handle real post creation date
+
+  const HomeWorkoutDetails({
+    super.key,
+    required this.workout,
+    this.imageUrl,
+    required this.userName,
+    this.userImageUrl,
+    required this.createdAt,
+  });
 
   @override
   Widget build(BuildContext context) {
+    // Parse and format the createdAt date
+    final DateTime parsedDate = DateTime.parse(createdAt);
+    final String formattedDate = DateFormat('MMM d, yyyy').format(parsedDate);
+
     // Calculate workout stats
     int totalExercises = workout.exercises.length;
     int totalSets = workout.exercises.fold(
@@ -84,27 +100,31 @@ class HomeWorkoutDetails extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ListTile(
-              leading: const CircleAvatar(
-                backgroundImage: AssetImage('assets/images/avatarimage.png'),
+              leading: CircleAvatar(
+                backgroundImage:
+                    userImageUrl != null && userImageUrl!.isNotEmpty
+                    ? NetworkImage(userImageUrl!)
+                    : const AssetImage('assets/images/avatarimage.png')
+                          as ImageProvider,
                 radius: 20,
               ),
               title: Row(
-                children: const [
+                children: [
                   Text(
-                    'JaneFisher',
-                    style: TextStyle(
+                    userName,
+                    style: const TextStyle(
                       fontFamily: 'Manrope',
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
                   ),
-                  SizedBox(width: 4),
-                  Icon(Icons.verified, color: Colors.blue, size: 16),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.verified, color: Colors.blue, size: 16),
                 ],
               ),
-              subtitle: const Text(
-                'Yesterday',
-                style: TextStyle(fontFamily: 'Manrope', fontSize: 12),
+              subtitle: Text(
+                formattedDate,
+                style: const TextStyle(fontFamily: 'Manrope', fontSize: 12),
               ),
             ),
             Padding(
