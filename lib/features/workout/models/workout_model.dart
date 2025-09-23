@@ -42,7 +42,7 @@ class Workout {
 
   factory Workout.fromJson(Map<String, dynamic> json) {
     return Workout(
-      id: json['_id'] ?? '',
+      id: json['id'] ?? '',
       title: json['title'] ?? '',
       createdAt: json['created_at'] ?? '',
       description: json['description'] ?? '',

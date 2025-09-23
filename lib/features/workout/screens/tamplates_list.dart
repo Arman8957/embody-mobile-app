@@ -7,6 +7,7 @@ import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/subscription.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/body_strengthcard.dart';
 import 'package:michaelcurranmc/features/workout/widgets/card_shimmer.dart';
@@ -23,7 +24,7 @@ class _TamplateslistState extends State<Tamplateslist> {
   final Workoutcontroller workoutController = Get.put(Workoutcontroller());
   final WorkoutService workoutService = Get.put(WorkoutService());
   late final ScrollController _scrollController;
-
+    late final Workout? workout; // <-- NEW
   final Future<List<String?>> _initFuture = Future.wait([
     StorageService.userId,
     StorageService.token,
@@ -137,7 +138,7 @@ class _TamplateslistState extends State<Tamplateslist> {
                 return BodyStrengthCard(
                   workout: workout,
                   onStartNow: () {
-                    Get.to(() => const CreateWorkout());
+                    Get.to(() =>  CreateWorkout(prefill: workout,));
                   },
                   onAddToPlan: () {
                     workoutController.showSavePlanDialog(context);

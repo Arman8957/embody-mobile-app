@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:get/route_manager.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
@@ -17,6 +19,7 @@ import 'package:michaelcurranmc/features/workout/screens/restday.dart';
 import 'package:michaelcurranmc/features/workout/widgets/add_exercise_dialog.dart';
 import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
 import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
+import 'package:mime/mime.dart';
 
 class Workoutcontroller extends GetxController {
   RxString searchQuery = ''.obs;
@@ -25,7 +28,7 @@ class Workoutcontroller extends GetxController {
 
   List<exercise_model.Exercise> allExercises = [];
   RxList<dynamic> workouts = <dynamic>[].obs;
-    final Rxn<Workout> lastWorkout = Rxn<Workout>();
+  final Rxn<Workout> lastWorkout = Rxn<Workout>();
   var isLoading = false.obs;
   var istimeractive = false.obs;
 
@@ -41,69 +44,116 @@ class Workoutcontroller extends GetxController {
     StorageService.token,
   ]);
 
+  //CONTROLLERS
+  final titlecontroller = TextEditingController();
+  final contentcontroller = TextEditingController();
+  final captioncontroller = TextEditingController();
 
+  Uri _buildEndpoint(String baseUrl, String endpointPath) {
+    final base = Uri.parse(baseUrl);
+    final normalizedBasePath = base.path.endsWith('/')
+        ? base.path.substring(0, base.path.length - 1)
+        : base.path;
+    final normalizedEndpoint = endpointPath.startsWith('/')
+        ? endpointPath.substring(1)
+        : endpointPath;
+    return base.replace(path: '$normalizedBasePath/$normalizedEndpoint');
+  }
 
+  Future<Workout?> ensureLastWorkoutLoaded() async {
+    if (lastWorkout.value != null) return lastWorkout.value;
+    try {
+      final initData = await _initFuture; // [userId, token]
+      final String? userId = initData[0];
+      final String? token = initData[1];
+      if (userId == null || token == null) return null;
+      await fetchlastWorkout(userId, token);
+      return lastWorkout.value;
+    } catch (_) {
+      return null;
+    }
+  }
 
+  Future<Map<String, dynamic>> createPost({
+    required String title,
+    required String content,
+    String? caption,
+    bool isPublic = true,
+    bool isFeatured = false,
+    String? filePath,
+    String? workoutId, // caller can pass an id; if null we'll resolve it
+  }) async {
+    const String baseUrl = "https://embody-michaelcurranmc.onrender.com";
+    const String endpointPath = "/posts";
+    final Uri endpoint = Uri.parse('$baseUrl$endpointPath');
 
-// Future<void> fetchALLWorkouts() async {
+    // Token
+    final String? token = await StorageService.token;
+    if (token == null) {
+      throw Exception('Authentication token not found.');
+    }
 
-// final token = await StorageService.token;
-// debugPrint("Token for authentication: $token");
+    isLoading.value = true;
+    try {
+      // --- Resolve a valid workout ID ---
+      // Prefer the parameter; else use loaded lastWorkout; else try to load it now.
+      String? resolvedWorkoutId = workoutId ?? lastWorkout.value?.id;
+      if (resolvedWorkoutId == null || resolvedWorkoutId.isEmpty) {
+        final last = await ensureLastWorkoutLoaded();
+   
+            debugPrint('✅ Last workout loaded: ${last?.title} (ID: ${last?.id})');
+        resolvedWorkoutId = last?.id;
+      }
+      if (resolvedWorkoutId == null || resolvedWorkoutId.isEmpty) {
+        throw Exception(
+          'No workout found to share. Please complete a workout first.',
+        );
+      }
 
+      debugPrint('✅ Using workout ID: $resolvedWorkoutId');
 
+      // Build request
+      final request = http.MultipartRequest('POST', endpoint)
+        ..headers.addAll({'Authorization': 'Bearer $token'})
+        ..fields.addAll({
+          'title': title,
+          'content': content,
+          'caption': caption ?? '',
+          'is_public': isPublic.toString(),
+          'is_featured': isFeatured.toString(),
+          'workout_id': resolvedWorkoutId, // <-- safe now
+        });
 
-//   try {
-//     isLoading.value = true;
-//     debugPrint("Attempting to fetch all workouts...");
-//     debugPrint("Using token: $token");
+      // Optional file
+      if (filePath != null && filePath.isNotEmpty) {
+        final mime = lookupMimeType(filePath) ?? 'application/octet-stream';
+        final parts = mime.split('/');
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'file',
+            filePath,
+            contentType: MediaType(parts.first, parts.last),
+          ),
+        );
+      }
 
-//     var url = Uri.parse(
-//       'https://embody-michaelcurranmc.onrender.com/workout/getAllWorkouts?limit=100',
-//     );
+      // Send
+      final streamedResponse = await request.send();
+      final body = await streamedResponse.stream.bytesToString();
 
-//     var headers = {
-//       'Authorization': 'Bearer $token',
-//       'Content-Type': 'application/json',
-//     };
-
-//     var response = await http.get(url, headers: headers);
-//     debugPrint("API Response Status Code: ${response.statusCode}");
-//     debugPrint("API Response Body: ${response.body}");
-
-//     if (response.statusCode == 200) {
-//       final decoded = jsonDecode(response.body);
-
-//       // Check for nested data structure as per your response
-//       final List<dynamic>? rawList = decoded["data"] != null &&
-//               decoded["data"]["data"] != null &&
-//               decoded["data"]["data"]["workouts"] != null
-//           ? decoded["data"]["data"]["workouts"] as List<dynamic>?
-//           : null;
-
-//       if (rawList != null && rawList.isNotEmpty) {
-//         final parsedWorkouts = rawList
-//             .map((item) => Workout.fromJson(item as Map<String, dynamic>))
-//             .toList();
-
-//         workouts.value = parsedWorkouts;
-//         debugPrint("Successfully fetched ${workouts.length} workouts.");
-//       } else {
-//         workouts.clear();
-//         debugPrint("API returned empty workouts list.");
-//       }
-//     } else {
-//       workouts.clear();
-//       debugPrint("Failed to fetch workouts: ${response.reasonPhrase}");
-//     }
-//   } catch (e) {
-//     workouts.clear();
-//     debugPrint("An error occurred during workout fetching: $e");
-//   } finally {
-//     isLoading.value = false;
-//   }
-// }
-
-
+      if (streamedResponse.statusCode == 200 ||
+          streamedResponse.statusCode == 201) {
+        return json.decode(body) as Map<String, dynamic>;
+      } else {
+        throw HttpException(
+          'Post failed (${streamedResponse.statusCode}): $body',
+          uri: endpoint,
+        );
+      }
+    } finally {
+      isLoading.value = false; // ensure we reset regardless of success/failure
+    }
+  }
 
   Future<void> refreshData() async {
     try {
@@ -484,6 +534,8 @@ class Workoutcontroller extends GetxController {
               .toList();
 
           workouts.value = parsed;
+
+  
         } else {
           workouts.clear();
         }
@@ -497,7 +549,8 @@ class Workoutcontroller extends GetxController {
       isLoading.value = false;
     }
   }
- Future<void> fetchlastWorkout(String userId, String token) async {
+
+  Future<void> fetchlastWorkout(String userId, String token) async {
     try {
       isLoading.value = true;
 
@@ -527,6 +580,7 @@ class Workoutcontroller extends GetxController {
 
           // ✅ Get the last workout from the parsed list
           lastWorkout.value = parsed.last;
+         
 
           // You can also update the full list if needed
           workouts.value = parsed;
