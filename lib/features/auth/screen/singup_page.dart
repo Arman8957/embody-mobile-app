@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 import 'package:loading_indicator/loading_indicator.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
+import 'package:michaelcurranmc/features/auth/controller/authentication_controller.dart';
 import 'package:flutter/gestures.dart';
 import 'package:michaelcurranmc/features/auth/screen/login_page.dart';
 

@@ -271,6 +271,10 @@ class HomePage extends StatelessWidget {
                                         'assets/images/gymimage.png', // Static image for example
                                     userName: 'JaneFisher',
                                     createdAt: DateTime.now().toIso8601String(),
+                                    likeCount: 1300,
+                                    commentCount: 10,
+                                    isLiked: false,
+                                    postId: 'd4885cb5-134a-4701-830a-fd1462f4f94d',
                                   ),
                                 ),
                               );

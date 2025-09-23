@@ -13,7 +13,12 @@ class HomeWorkoutDetails extends StatelessWidget {
   final String? imageUrl;
   final String userName;
   final String? userImageUrl;
-  final String createdAt; // Added to handle real post creation date
+  final String createdAt;
+  final int likeCount; // Added for real like count
+  final int commentCount; // Added for real comment count
+  final bool isLiked; // Added for like status
+  final String postId; // Added for comment page navigation and like action
+  final VoidCallback? onLikePressed; // Added for like action callback
 
   const HomeWorkoutDetails({
     super.key,
@@ -22,6 +27,11 @@ class HomeWorkoutDetails extends StatelessWidget {
     required this.userName,
     this.userImageUrl,
     required this.createdAt,
+    required this.likeCount,
+    required this.commentCount,
+    required this.isLiked,
+    required this.postId,
+    this.onLikePressed,
   });
 
   @override
@@ -201,22 +211,40 @@ class HomeWorkoutDetails extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  const SocialIcon(iconPath: IconPath.react, label: '1.3k'),
+                  SocialIcon(
+                    iconPath: IconPath.react,
+                    label: likeCount >= 1000
+                        ? '${(likeCount / 1000).toStringAsFixed(1)}k'
+                        : likeCount.toString(),
+                    isLiked: isLiked,
+                    onTap: onLikePressed,
+                  ),
                   const SizedBox(width: 40),
                   SocialIcon(
                     iconPath: IconPath.comment,
-                    label: '10',
+                    label: commentCount.toString(),
                     onTap: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const CommentPage(postId: "1"),
+                          builder: (_) => CommentPage(postId: postId),
                         ),
                       );
                     },
                   ),
                   const SizedBox(width: 40),
-                  const SocialIcon(iconPath: IconPath.share, label: '3'),
+                  SocialIcon(
+                    iconPath: IconPath.share,
+                    label: '',
+                    onTap: () {
+                      // Implement share functionality if needed
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Share functionality not implemented'),
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),

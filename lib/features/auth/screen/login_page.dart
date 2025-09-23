@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:loading_indicator/loading_indicator.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/auth/controller/Authentication_controller.dart';
+import 'package:michaelcurranmc/features/auth/controller/authentication_controller.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
