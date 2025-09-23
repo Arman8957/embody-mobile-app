@@ -17,14 +17,11 @@ extension DayOnly on DateTime {
 
 class CalendarController extends GetxController {
   final RxMap<DateTime, List<TaskStatus>> taskData = <DateTime, List<TaskStatus>>{}.obs;
-
   // start focused on "today"
   final Rx<DateTime> focusedDay = DateTime.now().obs;
   final Rxn<DateTime> selectedDay = Rxn<DateTime>();
-
   final workoutcontroller = Get.put(Workoutcontroller());
   final workoutservice = Get.put(WorkoutService());
-
   final Future<List<String?>> _initFuture = Future.wait([
     StorageService.userId,
     StorageService.token,
@@ -33,10 +30,8 @@ class CalendarController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-
     // optional: pre-select today; comment out if you don't want it selected
     // selectedDay.value = DateTime.now();
-
     _recomputeMonth(focusedDay.value);
     ever(workoutcontroller.workouts, (_) => _recomputeMonth(focusedDay.value));
     _fetchWorkoutsOnce();

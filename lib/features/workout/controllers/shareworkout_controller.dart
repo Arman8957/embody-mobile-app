@@ -12,25 +12,23 @@ class ShareWorkoutController extends GetxController {
 
   final Rxn<XFile> pickedMedia = Rxn<XFile>();
   final Rx<MediaSource> mediaSource = MediaSource.none.obs;
-
+    /// Returns the selected media absolute path (or null)
+  String? get filePath => pickedMedia.value?.path;
   void clearMedia() {
     pickedMedia.value = null;
     mediaSource.value = MediaSource.none;
-  }
-
+  } 
   Future<void> pickMedia() async {
     final XFile? media = await _picker.pickMedia();
-    
     if (media != null) {
       if (media.path.endsWith('.mp4') || media.path.endsWith('.mov')) {
         File videoFile = File(media.path);
         int sizeInBytes = videoFile.lengthSync();
         double sizeInMb = sizeInBytes / (1024 * 1024);
-
         if (sizeInMb > 10) {
           Get.snackbar(
             'Video Too Large',
-            'Please select a video less than 10MB.',
+            'Please select a video less than 10MB',
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.red,
             colorText: Colors.white,

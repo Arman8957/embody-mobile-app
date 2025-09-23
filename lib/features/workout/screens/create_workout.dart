@@ -11,12 +11,12 @@ import 'package:michaelcurranmc/features/workout/controllers/workout_controller.
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:michaelcurranmc/features/workout/screens/Addexercise.dart';
 import 'package:michaelcurranmc/features/workout/widgets/congratulations_card.dart';
-import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/workflow_card.dart';
 import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
 class CreateWorkout extends StatefulWidget {
-  const CreateWorkout({super.key});
+    final Workout? prefill; // <-- NEW
+  const CreateWorkout({super.key, this.prefill});
   @override
   _CreateWorkoutState createState() => _CreateWorkoutState();
 }
@@ -26,6 +26,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   final TextEditingController _descriptionController = TextEditingController();
   final CreateWorkflowController controller = Get.put(
     CreateWorkflowController(),
+    
   );
   final ExerciseListController exercisecontroller = Get.put(
     permanent: true,
@@ -35,6 +36,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   final WorkoutService workoutService = Get.put(WorkoutService());
   final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
   bool isLoading = false;
+  
 
   @override
   Widget build(BuildContext context) {
