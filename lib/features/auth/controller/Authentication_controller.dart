@@ -1,5 +1,3 @@
-// ignore_for_file: avoid_print
-
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -140,6 +138,19 @@ class Authcontroller extends GetxController {
   // 🔑 Login API call
   Future<void> login() async {
     try {
+
+if(emailController.text.isEmpty || passwordController.text.isEmpty){
+  Get.snackbar(
+    '❌ Missing Fields',
+    'Please enter both email and password',
+    backgroundColor: Colors.red,
+    colorText: Colors.white,
+  );
+  return;
+}
+
+
+
       isloading.value = true;
 
       final response = await http.post(
