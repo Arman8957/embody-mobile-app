@@ -174,7 +174,7 @@ class HomeWorkoutDetails extends StatelessWidget {
                   StatBlock(title: 'Duration', value: '$totalDuration mins'),
                   StatBlock(
                     title: 'Volume',
-                    value: '${(totalVolume / 1000).toStringAsFixed(2)} KG',
+                    value: '${(totalVolume / 1).toStringAsFixed(2)} KG',
                   ),
                 ],
               ),

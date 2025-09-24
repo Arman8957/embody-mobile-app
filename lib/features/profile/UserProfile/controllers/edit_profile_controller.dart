@@ -6,8 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path/path.dart' as p;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
-import 'package:michaelcurranmc/features/profile/controllers/profile_controller.dart';
-import 'package:michaelcurranmc/features/profile/model/user_model.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/controllers/profile_controller.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/model/user_model.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/profile_overview.dart';
 
 class EditProfileController extends GetxController {

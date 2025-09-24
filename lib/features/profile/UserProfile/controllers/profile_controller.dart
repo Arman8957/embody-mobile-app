@@ -1,9 +1,10 @@
+// profile_controller.dart
 import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:get/get.dart' hide FormData, MultipartFile, Response;
+import 'package:get/Get.dart' hide FormData, MultipartFile, Response;
 import 'package:path/path.dart' as p;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
-import 'package:michaelcurranmc/features/profile/model/user_model.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/model/user_model.dart';
 
 class ProfileController extends GetxController {
   Rx<User> user = Rx<User>(
@@ -22,8 +23,15 @@ class ProfileController extends GetxController {
     ),
   );
 
+  RxList<Post> posts = <Post>[].obs;
+  Rx<NextCursor?> nextCursor = Rx<NextCursor?>(null);
+  RxBool hasNextPage = false.obs;
+  RxBool isFetchingPosts = false.obs;
+  RxSet<String> seenPostIds = RxSet<String>();
+
   final Dio _dio = Dio();
   static const String _baseUrl = 'https://embody-michaelcurranmc.onrender.com';
+  static const int _postsPerPage = 5;
 
   @override
   void onInit() {
@@ -37,6 +45,7 @@ class ProfileController extends GetxController {
       if (userId != null && userId.isNotEmpty) {
         user.value = user.value.copyWith(id: userId);
         await fetchUser();
+        await fetchUserPosts();
       } else {
         Get.snackbar('Error', 'No user ID found. Please log in again.');
         Get.toNamed('/login');
@@ -76,6 +85,73 @@ class ProfileController extends GetxController {
         'Error',
         'Failed to fetch user: ${e.response?.data ?? e.message}',
       );
+    }
+  }
+
+  Future<void> fetchUserPosts({
+    String? afterId,
+    DateTime? afterCreatedAt,
+  }) async {
+    try {
+      if (isFetchingPosts.value) return;
+      isFetchingPosts.value = true;
+
+      String? token = await StorageService.token;
+      if (token == null || token.isEmpty) {
+        Get.snackbar('Error', 'No authentication token found.');
+        Get.toNamed('/login');
+        return;
+      }
+
+      if (user.value.id.isEmpty) {
+        Get.snackbar('Error', 'No user ID found.');
+        Get.toNamed('/login');
+        return;
+      }
+
+      Map<String, dynamic> queryParams = {'limit': _postsPerPage};
+      if (afterId != null && afterCreatedAt != null) {
+        queryParams.addAll({
+          'after_id': afterId,
+          'after_created_at': afterCreatedAt.toIso8601String(),
+        });
+      }
+
+      final response = await _dio.get(
+        '$_baseUrl/posts/user/${user.value.id}',
+        queryParameters: queryParams,
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+
+      if (response.statusCode == 200) {
+        UserPostModel model = UserPostModel.fromJson(response.data);
+        List<Post> fetchedPosts = model.posts;
+        if (afterId != null &&
+            fetchedPosts.isNotEmpty &&
+            fetchedPosts.first.id == afterId) {
+          fetchedPosts = fetchedPosts.skip(1).toList();
+        }
+        if (afterId == null) {
+          seenPostIds.clear();
+          posts.clear();
+        }
+        List<Post> newPosts = fetchedPosts
+            .where((p) => !seenPostIds.contains(p.id))
+            .toList();
+        posts.addAll(newPosts);
+        newPosts.forEach((p) => seenPostIds.add(p.id));
+        nextCursor.value = model.nextCursor;
+        hasNextPage.value = model.hasNextPage && newPosts.isNotEmpty;
+      } else {
+        Get.snackbar('Error', 'Failed to fetch posts: ${response.statusCode}');
+      }
+    } on DioException catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to fetch posts: ${e.response?.data ?? e.message}',
+      );
+    } finally {
+      isFetchingPosts.value = false;
     }
   }
 
@@ -195,7 +271,7 @@ class ProfileController extends GetxController {
           final updatedUser = User.fromJson(response.data);
           user.value = updatedUser.copyWith(id: userId);
           Get.snackbar('Success', 'Image updated successfully!');
-          await fetchUser(); // Refresh user data to ensure consistency
+          await fetchUser();
         } catch (e) {
           Get.snackbar('Error', 'Failed to parse updated user data: $e');
         }

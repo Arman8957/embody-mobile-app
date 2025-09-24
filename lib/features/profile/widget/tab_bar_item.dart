@@ -8,7 +8,7 @@ import 'package:michaelcurranmc/features/profile/UserProfile/screens/friends.dar
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/posts.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/profile_settings.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/subscription.dart';
-import 'package:michaelcurranmc/features/profile/controllers/profile_controller.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/controllers/profile_controller.dart';
 import 'package:michaelcurranmc/features/profile/widget/coustom_card.dart';
 import 'package:michaelcurranmc/features/profile/widget/premium_button.dart';
 

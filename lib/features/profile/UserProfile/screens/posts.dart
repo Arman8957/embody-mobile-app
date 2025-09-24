@@ -1,52 +1,56 @@
+// posts.dart
 import 'package:flutter/material.dart';
+import 'package:get/Get.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/controllers/profile_controller.dart';
 import 'package:michaelcurranmc/features/profile/widget/posts_card.dart';
 
 class Posts extends StatelessWidget {
-  Posts({super.key});
-  // Dummy list of posts
-  final List<Map<String, String>> posts = [
-    {
-      'date': '4 May, 2025',
-      'content': 'America is a great Country',
-      'hashtags': '#hashtag #hashtag',
-      'likes': '1.2k',
-      'comments': '25',
-      'shares': '123',
-      'views': '12k',
-      'imagePath': 'assets/images/gympost.jpg', // Replace with your image path
-    },
-    {
-      'date': '15 May, 2025',
-      'content': 'Fitness is Life',
-      'hashtags': '#fitness #motivation',
-      'likes': '800',
-      'comments': '30',
-      'shares': '200',
-      'views': '20k',
-      'imagePath': 'assets/images/gympost.jpg', // Replace with your image path
-    },
-    // Add more posts if needed
-  ];
+  const Posts({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
+    final ProfileController controller = Get.find<ProfileController>();
+    final ScrollController scrollController = ScrollController();
+
+    // Set up pagination listener
+    scrollController.addListener(() {
+      if (scrollController.position.pixels >=
+              scrollController.position.maxScrollExtent - 200 &&
+          controller.hasNextPage.value &&
+          !controller.isFetchingPosts.value) {
+        controller.fetchUserPosts(
+          afterId: controller.nextCursor.value?.id,
+          afterCreatedAt: controller.nextCursor.value?.createdAt,
+        );
+      }
+    });
+
+    return Obx(() {
+      if (controller.posts.isEmpty && controller.isFetchingPosts.value) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (controller.posts.isEmpty) {
+        return const Center(child: Text('No posts available.'));
+      }
+      return Column(
         children: [
           Expanded(
             child: ListView.builder(
-              itemCount: posts.length,
-              itemBuilder: (context, index) => Posts_card(
-                date: posts[index]['date']!,
-                title: posts[index]['content']!,
-                hashtag: posts[index]['hashtags']!,
-                likes: posts[index]['likes']!,
-                comments: posts[index]['comments']!,
-                views: posts[index]['views']!,
-              ),
+              controller: scrollController,
+              itemCount:
+                  controller.posts.length +
+                  (controller.hasNextPage.value ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index == controller.posts.length) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final post = controller.posts[index];
+                return PostsCard(post: post);
+              },
             ),
           ),
         ],
-      ),
-    );
+      );
+    });
   }
 }

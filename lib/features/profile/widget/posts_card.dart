@@ -1,55 +1,63 @@
-// ignore_for_file: camel_case_types
-
+// posts_card.dart
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/model/user_model.dart';
+import 'package:intl/intl.dart';
 
-class Posts_card extends StatelessWidget {
-  final String title;
-  final String date;
-  final String hashtag;
-  final String likes;
-  final String comments;
-  final String views;
+class PostsCard extends StatelessWidget {
+  final Post post;
 
-  const Posts_card({
-    super.key,
-    required this.title,
-    required this.date,
-    required this.likes,
-    required this.comments,
-    required this.views,
-    required this.hashtag,
-  });
+  const PostsCard({super.key, required this.post});
+
+  String _formatDate(DateTime date) {
+    return DateFormat('d MMM, yyyy').format(date);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(color: Colors.white),
+      width: 343,
+      height: 180,
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      decoration: const BoxDecoration(color: Colors.white),
       child: Padding(
         padding: const EdgeInsets.all(18.0),
         child: Row(
           children: [
-            // Image with Play Button overlay
+            // Image or Video
             Container(
               width: 100,
               height: 180,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                image: DecorationImage(
-                  image: AssetImage(
-                    'assets/images/gympost.jpg',
-                  ), // Replace with actual image path
-                  fit: BoxFit.cover,
-                ),
+                color: Colors.black12,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: post.imageUrl != null && post.imageUrl!.isNotEmpty
+                    ? Image.network(
+                        post.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.supervised_user_circle, size: 50),
+                      )
+                    : (post.videoUrl != null &&
+                              post.videoUrl.toString().isNotEmpty
+                          ? Center(
+                              child: Text(
+                                'Video',
+                                style: getTextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.blackColor,
+                                ),
+                              ),
+                            )
+                          : const Icon(Icons.error, size: 50)),
               ),
             ),
-
-            SizedBox(width: 10),
-
+            const SizedBox(width: 10),
             // Post content and stats
             Expanded(
               child: Container(
@@ -59,66 +67,68 @@ class Posts_card extends StatelessWidget {
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     // Date and More Options
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          date,
+                          _formatDate(post.createdAt),
                           style: getTextStyle(
                             fontSize: 12,
+                            fontWeight: FontWeight.w500,
                             color: AppColors.textColor,
                           ),
                         ),
-                        Icon(Icons.more_horiz, color: AppColors.textColor),
-                      ],
-                    ),
-                    SizedBox(height: 52),
-
-                    // Post Content
-                    Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: getTextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            SizedBox(height: 4),
-
-                            // Hashtags
-                            Text(
-                              hashtag,
-                              style: getTextStyle(
-                                fontSize: 14,
-                                color: AppColors.backgroundDark,
-                              ),
-                            ),
-                            SizedBox(height: 12),
-                          ],
+                        const Icon(
+                          Icons.more_horiz,
+                          color: AppColors.textColor,
                         ),
                       ],
                     ),
-                    SizedBox(height: 16),
-                    // Action buttons (like, comment, share, views)
+                    // Title and Hashtag
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          post.title,
+                          style: getTextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.blackColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          post.caption,
+                          style: getTextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.backgroundDark,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                    // Likes and Comments
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            SvgPicture.asset(
-                              IconPath.heart,
+                            Image.asset(
+                              'assets/icons/afterlike.png',
                               width: 14,
                               height: 14,
+                              color: post.liked ? Colors.red : Colors.grey,
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Text(
-                              likes,
+                              '${post.likeCount} Likes',
                               style: getTextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -127,53 +137,18 @@ class Posts_card extends StatelessWidget {
                             ),
                           ],
                         ),
+                        const SizedBox(width: 16),
                         Row(
                           children: [
-                            SvgPicture.asset(
-                              IconPath.chat,
-
+                            Image.asset(
+                              'assets/icons/comment.png',
                               width: 14,
                               height: 14,
+                              color: Colors.grey,
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Text(
-                              comments,
-                              style: getTextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            SvgPicture.asset(
-                              IconPath.share1,
-                              width: 14,
-                              height: 14,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              '123',
-                              style: getTextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            SvgPicture.asset(
-                              IconPath.eye,
-                              width: 14,
-                              height: 14,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              views,
+                              '${post.commentCount} Comments',
                               style: getTextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
