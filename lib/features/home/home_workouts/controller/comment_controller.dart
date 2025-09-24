@@ -11,6 +11,7 @@ class CommentController extends ChangeNotifier {
   String? _error;
   final String postId;
   User? currentUser;
+  bool _isDisposed = false;
 
   CommentController({required this.postId}) {
     _init();
@@ -40,17 +41,24 @@ class CommentController extends ChangeNotifier {
     try {
       _isLoading = true;
       _error = null;
-      notifyListeners();
+      if (!_isDisposed) notifyListeners();
 
       final token = await StorageService.token;
       if (token == null) {
         throw Exception('No authentication token found');
       }
 
-      final response = await http.get(
-        Uri.parse('$baseurl/posts/$postId/comments?skip=0&take=50'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
+      final response = await http
+          .get(
+            Uri.parse('$baseurl/posts/$postId/comments?skip=0&take=50'),
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(
+            const Duration(seconds: 10),
+            onTimeout: () {
+              throw Exception('Request timed out');
+            },
+          );
 
       print('GET comments response: ${response.statusCode} - ${response.body}');
 
@@ -82,7 +90,7 @@ class CommentController extends ChangeNotifier {
         }
 
         _isLoading = false;
-        notifyListeners();
+        if (!_isDisposed) notifyListeners();
       } else {
         throw Exception(
           'Failed to load comments: ${response.statusCode} - ${response.body}',
@@ -91,7 +99,7 @@ class CommentController extends ChangeNotifier {
     } catch (e) {
       _error = e.toString();
       _isLoading = false;
-      notifyListeners();
+      if (!_isDisposed) notifyListeners();
     }
   }
 
@@ -151,7 +159,6 @@ class CommentController extends ChangeNotifier {
       return null;
     }
 
-    // List of possible user profile endpoints
     final endpoints = [
       '$baseurl/user/profile',
       '$baseurl/users/me',
@@ -161,10 +168,17 @@ class CommentController extends ChangeNotifier {
 
     for (var endpoint in endpoints) {
       try {
-        final response = await http.get(
-          Uri.parse(endpoint),
-          headers: {'Authorization': 'Bearer $token'},
-        );
+        final response = await http
+            .get(
+              Uri.parse(endpoint),
+              headers: {'Authorization': 'Bearer $token'},
+            )
+            .timeout(
+              const Duration(seconds: 5),
+              onTimeout: () {
+                throw Exception('Request timed out');
+              },
+            );
 
         print(
           'Fetch user ($endpoint) response: ${response.statusCode} - ${response.body}',
@@ -193,10 +207,17 @@ class CommentController extends ChangeNotifier {
     }
 
     try {
-      final response = await http.get(
-        Uri.parse('$baseurl/users/$userId'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
+      final response = await http
+          .get(
+            Uri.parse('$baseurl/users/$userId'),
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(
+            const Duration(seconds: 5),
+            onTimeout: () {
+              throw Exception('Request timed out');
+            },
+          );
 
       print(
         'Fetch user by ID (/users/$userId) response: ${response.statusCode} - ${response.body}',
@@ -217,7 +238,6 @@ class CommentController extends ChangeNotifier {
 
   Future<User> _getFallbackUser(String userId) async {
     print('Using fallback user with ID: $userId');
-    // Use first 8 characters of userId for a cleaner display name
     final displayName = userId.isNotEmpty
         ? 'User-${userId.substring(0, userId.length > 8 ? 8 : userId.length)}'
         : 'User';
@@ -259,30 +279,35 @@ class CommentController extends ChangeNotifier {
       likeCount: 0,
     );
 
-    // Add optimistically to the list
     _comments.insert(0, newComment);
     _isLoading = false;
-    notifyListeners();
+    if (!_isDisposed) notifyListeners();
 
     try {
       final body = {'content': content};
       print('Posting main comment: ${jsonEncode(body)}');
 
-      final response = await http.post(
-        Uri.parse('$baseurl/posts/$postId/comment'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(body),
-      );
+      final response = await http
+          .post(
+            Uri.parse('$baseurl/posts/$postId/comment'),
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(body),
+          )
+          .timeout(
+            const Duration(seconds: 10),
+            onTimeout: () {
+              throw Exception('Request timed out');
+            },
+          );
 
       print('Main comment response: ${response.statusCode} - ${response.body}');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final json = jsonDecode(response.body);
         var serverComment = Comment.fromJson(json['comment']);
-        // Fetch user data by user_id if currentUser is default or missing
         if ((currentUser!.id.isEmpty ||
                 currentUser!.displayName.startsWith('User-')) &&
             serverComment.userId.isNotEmpty) {
@@ -290,7 +315,6 @@ class CommentController extends ChangeNotifier {
           currentUser =
               fetchedUser ?? await _getFallbackUser(serverComment.userId);
         }
-        // Ensure user data is preserved
         if (serverComment.user == null ||
             serverComment.user!.displayName.isEmpty) {
           print(
@@ -308,14 +332,13 @@ class CommentController extends ChangeNotifier {
           );
           currentUser = serverComment.user;
         }
-        // Replace the optimistic comment with the server comment
         final index = _comments.indexWhere((c) => c.id == tempId);
         if (index != -1) {
           _comments[index] = serverComment;
           print(
             'Replaced optimistic comment with server comment: ${serverComment.user!.displayName}',
           );
-          notifyListeners();
+          if (!_isDisposed) notifyListeners();
         }
         return serverComment;
       } else {
@@ -324,9 +347,8 @@ class CommentController extends ChangeNotifier {
         );
       }
     } catch (e) {
-      // Remove the optimistic comment on failure
       _comments.removeWhere((c) => c.id == tempId);
-      notifyListeners();
+      if (!_isDisposed) notifyListeners();
       print('Failed to post comment: $e');
       rethrow;
     }
@@ -367,7 +389,6 @@ class CommentController extends ChangeNotifier {
       likeCount: 0,
     );
 
-    // Find parent comment and add reply optimistically
     bool parentFound = false;
     for (int i = 0; i < _comments.length; i++) {
       if (_comments[i].id == parentId) {
@@ -389,27 +410,33 @@ class CommentController extends ChangeNotifier {
     }
 
     _isLoading = false;
-    notifyListeners();
+    if (!_isDisposed) notifyListeners();
 
     try {
       final body = {'content': content, 'parentId': parentId};
       print('Posting reply with body: ${jsonEncode(body)}');
 
-      final response = await http.post(
-        Uri.parse('$baseurl/posts/$postId/comment'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(body),
-      );
+      final response = await http
+          .post(
+            Uri.parse('$baseurl/posts/$postId/comment'),
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(body),
+          )
+          .timeout(
+            const Duration(seconds: 10),
+            onTimeout: () {
+              throw Exception('Request timed out');
+            },
+          );
 
       print('Reply response: ${response.statusCode} - ${response.body}');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final json = jsonDecode(response.body);
         var serverReply = Comment.fromJson(json['comment']);
-        // Fetch user data by user_id if currentUser is default or missing
         if ((currentUser!.id.isEmpty ||
                 currentUser!.displayName.startsWith('User-')) &&
             serverReply.userId.isNotEmpty) {
@@ -417,7 +444,6 @@ class CommentController extends ChangeNotifier {
           currentUser =
               fetchedUser ?? await _getFallbackUser(serverReply.userId);
         }
-        // Ensure user data is preserved
         if (serverReply.user == null || serverReply.user!.displayName.isEmpty) {
           print(
             'Server reply missing user data, using cached user: ${currentUser!.displayName}',
@@ -434,7 +460,6 @@ class CommentController extends ChangeNotifier {
           );
           currentUser = serverReply.user;
         }
-        // Replace the optimistic reply with the server reply
         for (int i = 0; i < _comments.length; i++) {
           if (_comments[i].id == parentId) {
             final replyIndex = _comments[i].replies.indexWhere(
@@ -445,7 +470,7 @@ class CommentController extends ChangeNotifier {
               print(
                 'Replaced optimistic reply with server reply: ${serverReply.user!.displayName}',
               );
-              notifyListeners();
+              if (!_isDisposed) notifyListeners();
               return serverReply;
             }
           } else {
@@ -459,7 +484,7 @@ class CommentController extends ChangeNotifier {
               print(
                 'Replaced nested reply with server reply: ${serverReply.user!.displayName}',
               );
-              notifyListeners();
+              if (!_isDisposed) notifyListeners();
               return serverReply;
             }
           }
@@ -471,7 +496,6 @@ class CommentController extends ChangeNotifier {
         );
       }
     } catch (e) {
-      // Remove the optimistic reply on failure
       for (int i = 0; i < _comments.length; i++) {
         if (_comments[i].id == parentId) {
           _comments[i].replies.removeWhere((r) => r.id == tempId);
@@ -480,7 +504,7 @@ class CommentController extends ChangeNotifier {
           _removeNestedReply(_comments[i], parentId, tempId);
         }
       }
-      notifyListeners();
+      if (!_isDisposed) notifyListeners();
       print('Failed to post reply: $e');
       rethrow;
     }
@@ -590,6 +614,8 @@ class CommentController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     super.dispose();
+    print('CommentController disposed for postId: $postId');
   }
 }
