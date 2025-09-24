@@ -97,7 +97,7 @@ class CreateWorkflowController extends GetxController {
     if (isRunning) {
       _updateSetData(exerciseId, setIndex);
     } else {
-      timerSeconds[exerciseId]![setIndex]!.value = seconds*60;
+      timerSeconds[exerciseId]![setIndex]!.value = seconds*60;/////dsyadgaygdyaysdgayda
       _runTimer(exerciseId, setIndex);
     }
   }

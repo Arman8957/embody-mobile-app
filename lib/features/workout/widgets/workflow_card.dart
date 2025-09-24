@@ -72,7 +72,7 @@ class WorkflowCard extends StatelessWidget {
               color: AppColors.textPrimary,
             ),
           ),
-          const Icon(Icons.more_horiz, size: 32, color: AppColors.textPrimary),
+         
         ],
       ),
     );
@@ -125,11 +125,6 @@ class WorkflowCard extends StatelessWidget {
                 (val) {
                   final parsed = int.tryParse(val);
                   if (parsed == null || parsed <= 0) {
-                    Get.snackbar(
-                      'Error',
-                      'Set number must be a positive integer',
-                      snackPosition: SnackPosition.BOTTOM,
-                    );
                     exerciseController
                         .getSetNumberController(exercise.id, setIndex)
                         .text = (setIndex + 1)
@@ -150,11 +145,6 @@ class WorkflowCard extends StatelessWidget {
                 (val) {
                   final parsed = int.tryParse(val);
                   if (parsed == null || parsed < 0) {
-                    Get.snackbar(
-                      'Error',
-                      'Distance must be a non-negative integer',
-                      snackPosition: SnackPosition.BOTTOM,
-                    );
                     exerciseController
                         .getDistanceController(exercise.id, setIndex)
                         .text = set.distanceKm
@@ -175,11 +165,6 @@ class WorkflowCard extends StatelessWidget {
                 (val) {
                   final parsed = int.tryParse(val);
                   if (parsed == null || parsed < 0) {
-                    Get.snackbar(
-                      'Error',
-                      'Weight must be an int value',
-                      snackPosition: SnackPosition.BOTTOM,
-                    );
                     exerciseController
                         .getWeightController(exercise.id, setIndex)
                         .text = set.weight
@@ -201,11 +186,6 @@ class WorkflowCard extends StatelessWidget {
                 (val) {
                   final parsed = int.tryParse(val);
                   if (parsed == null || parsed < 0) {
-                    Get.snackbar(
-                      'Error',
-                      'Reps must be a non-negative integer',
-                      snackPosition: SnackPosition.BOTTOM,
-                    );
                     exerciseController
                         .getRepsController(exercise.id, setIndex)
                         .text = set.reps
@@ -226,11 +206,6 @@ class WorkflowCard extends StatelessWidget {
                 (val) {
                   final parsed = int.tryParse(val);
                   if (parsed == null || parsed < 0) {
-                    Get.snackbar(
-                      'Error',
-                      'Time must be a non-negative integer',
-                      snackPosition: SnackPosition.BOTTOM,
-                    );
                     exerciseController
                             .getDurationController(exercise.id, setIndex)
                             .text =

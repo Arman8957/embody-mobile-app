@@ -134,6 +134,7 @@ class WorkoutService extends GetxController {
   errorMessage.value = '';
 
   try {
+    isLoading.value = true;
     final token = await StorageService.token;
     if (token == null) {
       errorMessage.value = 'No authentication token found';
@@ -164,7 +165,9 @@ class WorkoutService extends GetxController {
     if (response.statusCode == 200 || response.statusCode == 201) {
       final data = jsonDecode(response.body);
       // Optional toast; doesn’t change layout/state
+
       Get.snackbar("Success", "Workout posted successfully!");
+   
       return data;
     }
 
@@ -188,6 +191,7 @@ class WorkoutService extends GetxController {
     Get.snackbar('Error', errorMessage.value);
     return null;
   } finally {
+       isLoading.value = false;
     // Do NOT flip isLoading here either
   }
 }

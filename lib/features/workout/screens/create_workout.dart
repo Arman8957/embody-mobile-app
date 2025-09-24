@@ -32,11 +32,21 @@ class _CreateWorkoutState extends State<CreateWorkout> {
     permanent: true,
     ExerciseListController(),
   );
-  late final Exercise exercise;
+  // late final Exercise exercise; // This line seems to be a leftover. I've commented it out.
   final WorkoutService workoutService = Get.put(WorkoutService());
   final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
   bool isLoading = false;
-  
+
+  @override
+  void initState() {
+    super.initState();
+    // Prefill logic if a workout is passed
+    if (widget.prefill != null) {
+      _titleController.text = widget.prefill!.title;
+      _descriptionController.text = widget.prefill!.description;
+      // exercisecontroller.selectedExercises.assignAll(widget.prefill!.exercises.));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,9 +72,36 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: exercisecontroller.selectedExercises.length,
                   itemBuilder: (context, index) {
+                    final exercise = exercisecontroller.selectedExercises[index];
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8.0),
-                      child: WorkflowCard(index: index),
+                      child: Stack(
+                        children: [
+                          WorkflowCard(index: index),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: InkWell(
+                              onTap: () {
+                                // Add remove functionality here
+                                exercisecontroller.removeExercise(exercise);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: const BoxDecoration(
+                                  color: Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.close,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -115,123 +152,125 @@ class _CreateWorkoutState extends State<CreateWorkout> {
     centerTitle: true,
     actions: [
       Obx(
-        () => exercisecontroller.isLoading.value
+        () => workoutService.isLoading.value
             ? SizedBox(
                 width: 20,
                 height: 20,
                 child: LoadingIndicator(
                   indicatorType: Indicator.ballPulseSync,
-
                   colors: [AppColors.greenbutton],
                   strokeWidth: 2,
                   backgroundColor: Colors.transparent,
                 ),
               )
-            : Container(
-                margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: AppColors.success,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Center(
-                  child: TextButton(
-                    onPressed: () async {
-                      if (_titleController.text.isEmpty ||
-                          exercisecontroller.selectedExercises.isEmpty) {
-                        Get.snackbar(
-                          'Error',
-                          'Please add a title and at least one exercise',
-                        );
-                        return;
-                      }
-
-                      // Build payload to match your API (duration as String, distance as number)
-                      String normalizeDuration(dynamic duration) {
-                        try {
-                          if (duration == null) return "0";
-                          if (duration is int) return duration.toString();
-                          final str = duration.toString();
-                          if (str.contains(':')) {
-                            // mm:ss or hh:mm:ss -> convert to total seconds string
-                            final parts = str
-                                .split(':')
-                                .map(int.parse)
-                                .toList();
-                            int secs = 0;
-                            if (parts.length == 2) {
-                              secs = parts[0] * 60 + parts[1];
-                            } else if (parts.length == 3) {
-                              secs = parts[0] * 3600 + parts[1] * 60 + parts[2];
-                            }
-                            return secs.toString();
-                          }
-                          // already numeric string?
-                          int.parse(str); // validate
-                          return str;
-                        } catch (_) {
-                          return "0";
+            : Padding(
+              padding: const EdgeInsets.only(right: 20.0),
+              child: Container(
+                  margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.success,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Center(
+                    child: TextButton(
+                      onPressed: () async {
+                        if (_titleController.text.isEmpty ||
+                            exercisecontroller.selectedExercises.isEmpty) {
+                          Get.snackbar(
+                            'Error',
+                            'Please add a title and at least one exercise',
+                          );
+                          return;
                         }
-                      }
-
-                      final exercisesPayload = exercisecontroller
-                          .selectedExercises
-                          .map((e) {
-                            final setsList = e.sets.map((s) {
+              
+                        // Build payload to match your API (duration as String, distance as number)
+                        String normalizeDuration(dynamic duration) {
+                          try {
+                            if (duration == null) return "0";
+                            if (duration is int) return duration.toString();
+                            final str = duration.toString();
+                            if (str.contains(':')) {
+                              // mm:ss or hh:mm:ss -> convert to total seconds string
+                              final parts = str
+                                  .split(':')
+                                  .map(int.parse)
+                                  .toList();
+                              int secs = 0;
+                              if (parts.length == 2) {
+                                secs = parts[0] * 60 + parts[1];
+                              } else if (parts.length == 3) {
+                                secs = parts[0] * 3600 + parts[1] * 60 + parts[2];
+                              }
+                              return secs.toString();
+                            }
+                            // already numeric string?
+                            int.parse(str); // validate
+                            return str;
+                          } catch (_) {
+                            return "0";
+                          }
+                        }
+              
+                        final exercisesPayload = exercisecontroller
+                            .selectedExercises
+                            .map((e) {
+                              final setsList = e.sets.map((s) {
+                                return {
+                                  "setNumber": s.setNumber,
+                                  "weight": s.weight, // server can ignore extras
+                                  "reps": s.reps, // server can ignore extras
+                                  // ignore: unnecessary_type_check
+                                  "distanceKm": (s.distanceKm is num)
+                                      ? s.distanceKm
+                                      : num.tryParse(s.distanceKm.toString()) ??
+                                            0,
+                                  "duration": normalizeDuration(
+                                    s.duration,
+                                  ), // <- String like API sample
+                                };
+                              }).toList();
+              
                               return {
-                                "setNumber": s.setNumber,
-                                "weight": s.weight, // server can ignore extras
-                                "reps": s.reps, // server can ignore extras
-                                // ignore: unnecessary_type_check
-                                "distanceKm": (s.distanceKm is num)
-                                    ? s.distanceKm
-                                    : num.tryParse(s.distanceKm.toString()) ??
-                                          0,
-                                "duration": normalizeDuration(
-                                  s.duration,
-                                ), // <- String like API sample
+                                "name": e.name,
+                                "type": e.type ?? '',
+                                "sets": setsList,
                               };
-                            }).toList();
-
-                            return {
-                              "name": e.name,
-                              "type": e.type ?? '',
-                              "sets": setsList,
-                            };
-                          })
-                          .toList();
-
-                      // Call service WITHOUT toggling loading, navigation, or clearing fields
-                      final response = await workoutService.postWorkout(
-                        title: _titleController.text,
-                        description: _descriptionController.text,
-                        exercises: exercisesPayload,
-                      );
-
-                      if (response != null) {
-                        showCongratulationsDialog(context);
-                        workoutcontroller.refreshData();
-                        _titleController.clear();
-                        _descriptionController.clear();
-                        exercisecontroller.selectedExercises.clear();
-                        return;
-                      }
-
-                      // Optionally: light success toast only (no UI change)
-                      // Get.snackbar('Success', 'Workout created');
-                    },
-
-                    child: Text(
-                      'Finish',
-                      style: getTextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                            })
+                            .toList();
+              
+                        // Call service WITHOUT toggling loading, navigation, or clearing fields
+                        final response = await workoutService.postWorkout(
+                          title: _titleController.text,
+                          description: _descriptionController.text,
+                          exercises: exercisesPayload,
+                        );
+              
+                        if (response != null) {
+                          showCongratulationsDialog(context);
+                          workoutcontroller.refreshData();
+                          _titleController.clear();
+                          _descriptionController.clear();
+                          exercisecontroller.selectedExercises.clear();
+                          return;
+                        }
+              
+                        // Optionally: light success toast only (no UI change)
+                        // Get.snackbar('Success', 'Workout created');
+                      },
+              
+                      child: Text(
+                        'Finish',
+                        style: getTextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+            ),
       ),
     ],
   );
