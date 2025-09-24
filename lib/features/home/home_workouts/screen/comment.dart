@@ -6,15 +6,32 @@ import 'package:provider/provider.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/model/comment_model.dart';
 import 'package:shimmer/shimmer.dart';
 
-class CommentPage extends StatelessWidget {
+class CommentPage extends StatefulWidget {
   final String postId;
 
   const CommentPage({super.key, required this.postId});
 
   @override
+  _CommentPageState createState() => _CommentPageState();
+}
+
+class _CommentPageState extends State<CommentPage> {
+  @override
+  void initState() {
+    super.initState();
+    print('CommentPage initState for postId: ${widget.postId}');
+  }
+
+  @override
+  void dispose() {
+    print('CommentPage disposed for postId: ${widget.postId}');
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => CommentController(postId: postId),
+      create: (_) => CommentController(postId: widget.postId),
       child: Scaffold(
         backgroundColor: Colors.white,
         body: SafeArea(
@@ -41,7 +58,12 @@ class CommentPage extends StatelessWidget {
                             Icons.close,
                             color: Color(0xFF09140B),
                           ),
-                          onPressed: () => Navigator.pop(context),
+                          onPressed: () {
+                            print(
+                              'Close button pressed for postId: ${widget.postId}',
+                            );
+                            Navigator.pop(context);
+                          },
                         ),
                       ],
                     );
@@ -54,7 +76,11 @@ class CommentPage extends StatelessWidget {
                   child: Consumer<CommentController>(
                     builder: (context, controller, child) {
                       return RefreshIndicator(
-                        onRefresh: controller.refresh,
+                        onRefresh: () async {
+                          if (!controller.isLoading) {
+                            await controller.refresh();
+                          }
+                        },
                         child: _buildCommentsList(controller),
                       );
                     },
@@ -71,11 +97,12 @@ class CommentPage extends StatelessWidget {
                           return CommentInputBox(
                             controller: inputController,
                             onSend: (content) async {
+                              if (!mounted) return;
                               try {
                                 await commentController.postMainComment(
                                   content,
                                 );
-                                if (context.mounted) {
+                                if (mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text(
@@ -85,7 +112,7 @@ class CommentPage extends StatelessWidget {
                                   );
                                 }
                               } catch (e) {
-                                if (context.mounted) {
+                                if (mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text('Failed to post: $e'),
@@ -124,7 +151,11 @@ class CommentPage extends StatelessWidget {
           child: CommentCard(
             comment: controller.comments[index],
             timeAgo: controller.timeAgo,
-            onCommentPosted: controller.refresh,
+            onCommentPosted: () async {
+              if (!controller.isLoading) {
+                await controller.refresh();
+              }
+            },
             postId: controller.postId,
           ),
         ),
@@ -134,7 +165,7 @@ class CommentPage extends StatelessWidget {
 
   Widget _shimmerCommentList() {
     return ListView.builder(
-      itemCount: 5, // Number of shimmer placeholders
+      itemCount: 5,
       itemBuilder: (context, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -229,10 +260,6 @@ class CommentCard extends StatelessWidget {
     final hasReplies = comment.replies.isNotEmpty;
     final isVerified = comment.user?.displayName.startsWith('@') ?? false;
     final isReply = comment.parentId != null;
-    final commentController = Provider.of<CommentController>(
-      context,
-      listen: false,
-    );
 
     return Consumer<CommentCardController>(
       builder: (context, cardController, child) {
@@ -403,11 +430,12 @@ class CommentCard extends StatelessWidget {
                           return CommentInputBox(
                             controller: inputController,
                             onSend: (content) async {
+                              if (!context.mounted) return;
                               try {
-                                await commentController.postReply(
-                                  content,
-                                  comment.id,
-                                );
+                                await Provider.of<CommentController>(
+                                  context,
+                                  listen: false,
+                                ).postReply(content, comment.id);
                                 cardController.hideReplyInput();
                                 cardController.showReplies();
                                 if (context.mounted) {
@@ -536,6 +564,7 @@ class CommentInputBox extends StatelessWidget {
                 GestureDetector(
                   onTap: controller.hasText && !controller.isPosting
                       ? () async {
+                          if (!context.mounted) return;
                           try {
                             await controller.sendComment(onSend);
                           } catch (e) {
@@ -569,3 +598,4 @@ class CommentInputBox extends StatelessWidget {
     );
   }
 }
+
