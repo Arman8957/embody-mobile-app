@@ -10,6 +10,7 @@ TextStyle getTextStyle({
   
 }) {
   return GoogleFonts.manrope(
+    
     fontSize: fontSize,
     fontWeight: fontWeight,
     height: fontSize / lineHeight,

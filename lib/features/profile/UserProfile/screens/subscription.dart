@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/profile_overview.dart';
-import 'package:michaelcurranmc/features/profile/controllers/profile_controller.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/controllers/profile_controller.dart';
 
 class Subscription extends StatefulWidget {
   const Subscription({super.key});

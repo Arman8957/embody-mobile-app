@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart'; // Add this import
 import 'package:michaelcurranmc/core/services/storage_service.dart';
-import 'package:michaelcurranmc/features/profile/controllers/profile_controller.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/controllers/profile_controller.dart';
 
 import 'package:michaelcurranmc/routes/app_pages.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';

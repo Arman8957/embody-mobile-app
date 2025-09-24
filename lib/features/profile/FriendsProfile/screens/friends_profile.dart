@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
-import 'package:michaelcurranmc/features/profile/FriendsProfile/widgets.dart/dropdown_card.dart';
+import 'package:michaelcurranmc/features/profile/FriendsProfile/widgets/dropdown_card.dart';
 import 'package:michaelcurranmc/features/profile/widget/profile_appbar.dart';
 import 'package:michaelcurranmc/features/profile/widget/friends_tabbaritem.dart';
 

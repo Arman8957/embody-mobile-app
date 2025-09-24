@@ -5,7 +5,7 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/core/utils/constants/image_path.dart';
 import 'package:michaelcurranmc/core/services/storage_service.dart';
-import 'package:michaelcurranmc/features/profile/controllers/edit_profile_controller.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/controllers/edit_profile_controller.dart';
 
 class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
