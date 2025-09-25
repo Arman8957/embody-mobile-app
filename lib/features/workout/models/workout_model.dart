@@ -54,6 +54,16 @@ class Workout {
       user: User.fromJson(json['user'] ?? {}),
     );
   }
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'created_at': createdAt,
+        'description': description,
+        'is_public': isPublic,
+        'timer_active': timerActive,
+        'exercises': exercises.map((e) => e.toJson()).toList(),
+        'user': user.toJson(),
+      };
 }
 
 class Exercise {
@@ -79,6 +89,12 @@ class Exercise {
           .toList(),
     );
   }
+  Map<String, dynamic> toJson() => {
+        '_id': id,
+        'name': name,
+        'type': type,
+        'sets': sets.map((s) => s.toJson()).toList(),
+      };
 }
 
 class WorkoutSet {
@@ -99,6 +115,11 @@ class WorkoutSet {
       duration: json['duration']?.toString() ?? "0",
     );
   }
+  Map<String, dynamic> toJson() => {
+        'reps': reps,
+        'weight': weight,
+        'duration': duration,
+      };
 }
 
 class User {
@@ -113,6 +134,10 @@ class User {
       displayName: json['displayName'] ?? 'Unknown',
     );
   }
+  Map<String, dynamic> toJson() => {
+        '_id': id,
+        'displayName': displayName,
+      };
 }
 
 
