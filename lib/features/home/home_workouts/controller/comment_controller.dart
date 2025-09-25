@@ -1,19 +1,27 @@
-import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/model/comment_model.dart';
 
-class CommentController extends ChangeNotifier {
-  List<Comment> _comments = [];
-  bool _isLoading = true;
-  String? _error;
+class CommentController extends GetxController {
+  final RxList<Comment> _comments = <Comment>[].obs;
+  final RxBool _isLoading = true.obs;
+  final RxnString _error = RxnString();
   final String postId;
   User? currentUser;
-  bool _isDisposed = false;
 
-  CommentController({required this.postId}) {
+  CommentController({required this.postId});
+
+  List<Comment> get comments => _comments;
+  bool get isLoading => _isLoading.value;
+  String? get error => _error.value;
+  int get totalComments => _comments.length;
+
+  @override
+  void onInit() {
+    super.onInit();
     _init();
   }
 
@@ -32,16 +40,10 @@ class CommentController extends ChangeNotifier {
     await _fetchAndBuildComments();
   }
 
-  List<Comment> get comments => _comments;
-  bool get isLoading => _isLoading;
-  String? get error => _error;
-  int get totalComments => _comments.length;
-
   Future<void> _fetchAndBuildComments() async {
     try {
-      _isLoading = true;
-      _error = null;
-      if (!_isDisposed) notifyListeners();
+      _isLoading.value = true;
+      _error.value = null;
 
       final token = await StorageService.token;
       if (token == null) {
@@ -84,22 +86,20 @@ class CommentController extends ChangeNotifier {
           for (var root in commentsData.comments) {
             sortReplies(root);
           }
-          _comments = commentsData.comments;
+          _comments.value = commentsData.comments;
         } else {
-          _comments = _buildCommentTree(commentsData.comments);
+          _comments.value = _buildCommentTree(commentsData.comments);
         }
 
-        _isLoading = false;
-        if (!_isDisposed) notifyListeners();
+        _isLoading.value = false;
       } else {
         throw Exception(
           'Failed to load comments: ${response.statusCode} - ${response.body}',
         );
       }
     } catch (e) {
-      _error = e.toString();
-      _isLoading = false;
-      if (!_isDisposed) notifyListeners();
+      _error.value = e.toString();
+      _isLoading.value = false;
     }
   }
 
@@ -280,8 +280,7 @@ class CommentController extends ChangeNotifier {
     );
 
     _comments.insert(0, newComment);
-    _isLoading = false;
-    if (!_isDisposed) notifyListeners();
+    _isLoading.value = false;
 
     try {
       final body = {'content': content};
@@ -338,7 +337,6 @@ class CommentController extends ChangeNotifier {
           print(
             'Replaced optimistic comment with server comment: ${serverComment.user!.displayName}',
           );
-          if (!_isDisposed) notifyListeners();
         }
         return serverComment;
       } else {
@@ -348,7 +346,6 @@ class CommentController extends ChangeNotifier {
       }
     } catch (e) {
       _comments.removeWhere((c) => c.id == tempId);
-      if (!_isDisposed) notifyListeners();
       print('Failed to post comment: $e');
       rethrow;
     }
@@ -409,8 +406,8 @@ class CommentController extends ChangeNotifier {
       print('Warning: Parent comment $parentId not found for reply');
     }
 
-    _isLoading = false;
-    if (!_isDisposed) notifyListeners();
+    _isLoading.value = false;
+    _comments.refresh();
 
     try {
       final body = {'content': content, 'parentId': parentId};
@@ -470,7 +467,7 @@ class CommentController extends ChangeNotifier {
               print(
                 'Replaced optimistic reply with server reply: ${serverReply.user!.displayName}',
               );
-              if (!_isDisposed) notifyListeners();
+              _comments.refresh();
               return serverReply;
             }
           } else {
@@ -484,7 +481,7 @@ class CommentController extends ChangeNotifier {
               print(
                 'Replaced nested reply with server reply: ${serverReply.user!.displayName}',
               );
-              if (!_isDisposed) notifyListeners();
+              _comments.refresh();
               return serverReply;
             }
           }
@@ -504,7 +501,7 @@ class CommentController extends ChangeNotifier {
           _removeNestedReply(_comments[i], parentId, tempId);
         }
       }
-      if (!_isDisposed) notifyListeners();
+      _comments.refresh();
       print('Failed to post reply: $e');
       rethrow;
     }
@@ -613,9 +610,8 @@ class CommentController extends ChangeNotifier {
   }
 
   @override
-  void dispose() {
-    _isDisposed = true;
-    super.dispose();
+  void onClose() {
+    super.onClose();
     print('CommentController disposed for postId: $postId');
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/model/comment_model.dart';
-import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/controller/comment_controller.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/controller/comment_card_controller.dart';
@@ -13,105 +13,91 @@ class CommentVideoBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => CommentController(postId: postId),
-      child: Material(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.only(
-              top: 12,
-              left: 12,
-              right: 12,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 12,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Header
-                Consumer<CommentController>(
-                  builder: (context, controller, child) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '${controller.totalComments} Comments',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                            color: Color(0xFF71717A),
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(
-                            Icons.close,
-                            color: Color(0xFF09140B),
-                          ),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 8),
+    final CommentController commentController = Get.put(
+      CommentController(postId: postId),
+      tag: postId,
+    );
 
-                // Comments List
-                SizedBox(
-                  height: 300,
-                  child: Consumer<CommentController>(
-                    builder: (context, controller, child) {
-                      return RefreshIndicator(
-                        onRefresh: controller.refresh,
-                        child: _buildCommentsList(controller),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // Main Comment Input
-                Consumer<CommentController>(
-                  builder: (context, commentController, child) {
-                    return ChangeNotifierProvider(
-                      create: (_) => CommentInputController(),
-                      child: Consumer<CommentInputController>(
-                        builder: (context, inputController, child) {
-                          return CommentInputBox(
-                            controller: inputController,
-                            onSend: (content) async {
-                              try {
-                                await commentController.postMainComment(
-                                  content,
-                                );
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Comment posted successfully',
-                                      ),
-                                    ),
-                                  );
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Failed to post: $e'),
-                                    ),
-                                  );
-                                }
-                              }
-                            },
-                            placeholder: 'Add a comment...',
-                          );
-                        },
+    return Material(
+      color: Colors.white,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: 12,
+            left: 12,
+            right: 12,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 12,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header
+              Obx(() {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${commentController.totalComments} Comments',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: Color(0xFF71717A),
                       ),
-                    );
-                  },
-                ),
-              ],
-            ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: Color(0xFF09140B)),
+                      onPressed: () {
+                        Get.delete<CommentController>(tag: postId);
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ],
+                );
+              }),
+              const SizedBox(height: 8),
+
+              // Comments List
+              SizedBox(
+                height: 300,
+                child: Obx(() {
+                  return RefreshIndicator(
+                    onRefresh: commentController.refresh,
+                    child: _buildCommentsList(commentController),
+                  );
+                }),
+              ),
+              const SizedBox(height: 12),
+
+              // Main Comment Input
+              GetBuilder<CommentInputController>(
+                init: CommentInputController(),
+                builder: (inputController) {
+                  return CommentInputBox(
+                    controller: inputController,
+                    onSend: (content) async {
+                      try {
+                        await commentController.postMainComment(content);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Comment posted successfully'),
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Failed to post: $e')),
+                          );
+                        }
+                      }
+                    },
+                    placeholder: 'Add a comment...',
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),
@@ -128,14 +114,16 @@ class CommentVideoBottomSheet extends StatelessWidget {
     } else {
       return ListView.builder(
         itemCount: controller.comments.length,
-        itemBuilder: (context, index) => ChangeNotifierProvider(
-          create: (_) => CommentCardController(),
-          child: CommentCard(
-            comment: controller.comments[index],
-            timeAgo: controller.timeAgo,
-            onCommentPosted: controller.refresh,
-            postId: controller.postId,
-          ),
+        itemBuilder: (context, index) => GetBuilder<CommentCardController>(
+          init: CommentCardController(),
+          builder: (cardController) {
+            return CommentCard(
+              comment: controller.comments[index],
+              timeAgo: controller.timeAgo,
+              onCommentPosted: controller.refresh,
+              postId: controller.postId,
+            );
+          },
         ),
       );
     }
@@ -238,13 +226,11 @@ class CommentCard extends StatelessWidget {
     final hasReplies = comment.replies.isNotEmpty;
     final isVerified = comment.user?.displayName.startsWith('@') ?? false;
     final isReply = comment.parentId != null;
-    final commentController = Provider.of<CommentController>(
-      context,
-      listen: false,
-    );
+    final commentController = Get.find<CommentController>(tag: postId);
 
-    return Consumer<CommentCardController>(
-      builder: (context, cardController, child) {
+    return GetBuilder<CommentCardController>(
+      init: CommentCardController(),
+      builder: (cardController) {
         return Padding(
           padding: EdgeInsets.only(
             left: isReply ? 24.0 * comment.depth : 0,
@@ -408,45 +394,41 @@ class CommentCard extends StatelessWidget {
                 if (cardController.showReplyInput && !isReply)
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
-                    child: ChangeNotifierProvider(
-                      create: (_) => CommentInputController(),
-                      child: Consumer<CommentInputController>(
-                        builder: (context, inputController, child) {
-                          return CommentInputBox(
-                            controller: inputController,
-                            onSend: (content) async {
-                              try {
-                                await commentController.postReply(
-                                  content,
-                                  comment.id,
+                    child: GetBuilder<CommentInputController>(
+                      init: CommentInputController(),
+                      builder: (inputController) {
+                        return CommentInputBox(
+                          controller: inputController,
+                          onSend: (content) async {
+                            try {
+                              await commentController.postReply(
+                                content,
+                                comment.id,
+                              );
+                              cardController.hideReplyInput();
+                              cardController.showReplies();
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Reply posted successfully'),
+                                  ),
                                 );
-                                cardController.hideReplyInput();
-                                cardController.showReplies();
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Reply posted successfully',
-                                      ),
-                                    ),
-                                  );
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Failed to post reply: $e'),
-                                    ),
-                                  );
-                                }
                               }
-                            },
-                            placeholder:
-                                'Replying to ${comment.user?.displayName ?? 'Unknown'}',
-                            isReply: true,
-                          );
-                        },
-                      ),
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Failed to post reply: $e'),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          placeholder:
+                              'Replying to ${comment.user?.displayName ?? 'Unknown'}',
+                          isReply: true,
+                        );
+                      },
                     ),
                   ),
 
@@ -456,14 +438,16 @@ class CommentCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 16),
                     child: Column(
                       children: comment.replies.map((reply) {
-                        return ChangeNotifierProvider(
-                          create: (_) => CommentCardController(),
-                          child: CommentCard(
-                            comment: reply,
-                            timeAgo: timeAgo,
-                            onCommentPosted: onCommentPosted,
-                            postId: postId,
-                          ),
+                        return GetBuilder<CommentCardController>(
+                          init: CommentCardController(),
+                          builder: (replyCardController) {
+                            return CommentCard(
+                              comment: reply,
+                              timeAgo: timeAgo,
+                              onCommentPosted: onCommentPosted,
+                              postId: postId,
+                            );
+                          },
                         );
                       }).toList(),
                     ),
@@ -493,91 +477,85 @@ class CommentInputBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CommentInputController>(
-      builder: (context, controller, child) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          margin: isReply ? null : const EdgeInsets.only(top: 8),
-          decoration: BoxDecoration(
-            color: isReply ? Colors.green.shade50 : Colors.grey.shade50,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isReply ? Colors.green.shade100 : Colors.grey.shade300,
-            ),
+    return Obx(() {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: isReply ? null : const EdgeInsets.only(top: 8),
+        decoration: BoxDecoration(
+          color: isReply ? Colors.green.shade50 : Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isReply ? Colors.green.shade100 : Colors.grey.shade300,
           ),
-          child: Row(
-            children: [
-              const CircleAvatar(
-                backgroundImage: AssetImage('assets/images/gymimage.png'),
-                radius: 20,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: controller.textController,
-                  decoration: InputDecoration(
-                    hintText: placeholder,
-                    border: InputBorder.none,
-                    isCollapsed: true,
-                    hintStyle: const TextStyle(fontSize: 14),
-                  ),
-                  maxLines: null,
-                  keyboardType: TextInputType.multiline,
-                  style: const TextStyle(fontSize: 14),
+        ),
+        child: Row(
+          children: [
+            const CircleAvatar(
+              backgroundImage: AssetImage('assets/images/gymimage.png'),
+              radius: 20,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextField(
+                controller: controller.textController,
+                decoration: InputDecoration(
+                  hintText: placeholder,
+                  border: InputBorder.none,
+                  isCollapsed: true,
+                  hintStyle: const TextStyle(fontSize: 14),
                 ),
+                maxLines: null,
+                keyboardType: TextInputType.multiline,
+                style: const TextStyle(fontSize: 14),
               ),
-              const SizedBox(width: 8),
-              if (controller.isPosting)
-                SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: Shimmer.fromColors(
-                    baseColor: Colors.green[300]!,
-                    highlightColor: Colors.lightGreenAccent[100]!,
-                    child: Container(
-                      width: 20,
-                      height: 20,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white,
-                      ),
+            ),
+            const SizedBox(width: 8),
+            if (controller.isPosting)
+              SizedBox(
+                width: 20,
+                height: 20,
+                child: Shimmer.fromColors(
+                  baseColor: Colors.green[300]!,
+                  highlightColor: Colors.lightGreenAccent[100]!,
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
                     ),
                   ),
-                )
-              else
-                GestureDetector(
-                  onTap: controller.hasText && !controller.isPosting
-                      ? () async {
-                          try {
-                            await controller.sendComment(onSend);
-                          } catch (e) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Failed to post: $e')),
-                              );
-                            }
+                ),
+              )
+            else
+              GestureDetector(
+                onTap: controller.hasText && !controller.isPosting
+                    ? () async {
+                        try {
+                          await controller.sendComment(onSend);
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Failed to post: $e')),
+                            );
                           }
                         }
-                      : null,
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: controller.hasText
-                          ? const Color.fromARGB(255, 66, 158, 89)
-                          : Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Icon(
-                      Icons.send,
-                      color: Colors.white,
-                      size: 16,
-                    ),
+                      }
+                    : null,
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: controller.hasText
+                        ? const Color.fromARGB(255, 66, 158, 89)
+                        : Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(20),
                   ),
+                  child: const Icon(Icons.send, color: Colors.white, size: 16),
                 ),
-            ],
-          ),
-        );
-      },
-    );
+              ),
+          ],
+        ),
+      );
+    });
   }
 }
