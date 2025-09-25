@@ -484,7 +484,7 @@ class HomePage extends StatelessWidget {
         } else if (controller.allPosts.isEmpty && controller.isLoadingMore) {
           return Center(
             child: Shimmer.fromColors(
-              baseColor: const Color.fromARGB(255, 28, 151, 49)!,
+              baseColor: const Color.fromARGB(255, 28, 151, 49),
               highlightColor: Colors.grey[500]!,
               child: Text(
                 "Loading posts...",

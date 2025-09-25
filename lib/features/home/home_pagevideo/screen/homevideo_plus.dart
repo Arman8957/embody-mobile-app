@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/widget/workout_step.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/widget/info_card.dart';
-import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 
 class HomeVideoPlus extends StatelessWidget {
   final Workout workout;
@@ -19,7 +18,7 @@ class HomeVideoPlus extends StatelessWidget {
     );
     int totalReps = workout.exercises.fold(
       0,
-      (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + (set.reps ?? 0)),
+      (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + (set.reps)),
     );
     int totalDurationSeconds = workout.exercises.fold(
       0,
@@ -27,7 +26,7 @@ class HomeVideoPlus extends StatelessWidget {
           sum +
           ex.sets.fold(
             0,
-            (s, set) => s + (int.tryParse(set.duration ?? '0') ?? 0),
+            (s, set) => s + (int.tryParse(set.duration) ?? 0),
           ),
     );
     int totalDurationMins = (totalDurationSeconds / 60).ceil();
@@ -38,7 +37,7 @@ class HomeVideoPlus extends StatelessWidget {
           sum +
           ex.sets.fold(
             0.0,
-            (s, set) => s + ((set.weight ?? 0) * (set.reps ?? 0)),
+            (s, set) => s + ((set.weight) * (set.reps)),
           ),
     );
 
@@ -95,7 +94,7 @@ class HomeVideoPlus extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  workout.title ?? 'Untitled Workout',
+                  workout.title,
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -163,7 +162,6 @@ class HomeVideoPlus extends StatelessWidget {
                 style: TextStyle(color: Colors.white, fontSize: 14),
               ),
               onPressed: () {
-                // TODO: Implement add to plans logic
                 Navigator.of(context).pop();
               },
             ),

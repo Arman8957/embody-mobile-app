@@ -4,7 +4,6 @@ import 'package:video_player/video_player.dart';
 import 'package:michaelcurranmc/core/utils/constants/icon_path.dart';
 import 'commentvideosheet.dart';
 import 'homevideo_plus.dart';
-import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:shimmer/shimmer.dart';
@@ -254,31 +253,6 @@ class _HomePageVideoState extends State<HomePageVideo> {
     }
   }
 
-  Future<Workout?> _fetchWorkoutForPost(String workoutId) async {
-    try {
-      final token = await StorageService.token;
-      if (token == null) return null;
-
-      final response = await http.get(
-        Uri.parse('$baseurl/workout/$workoutId'),
-        headers: {'Authorization': 'Bearer $token'},
-      );
-
-      if (response.statusCode == 200) {
-        final json = jsonDecode(response.body);
-        final workoutData = json['data']?['workout'] as Map<String, dynamic>?;
-        if (workoutData != null) {
-          return Workout.fromJson(workoutData);
-        }
-      }
-      debugPrint(
-        'DEBUG: Failed to fetch workout $workoutId: ${response.statusCode}',
-      );
-    } catch (e) {
-      debugPrint('ERROR: Error fetching workout $workoutId: $e');
-    }
-    return null;
-  }
 
   String _formatNumber(int num) {
     if (num >= 1000000) return '${(num / 1000000).toStringAsFixed(1)}M';
@@ -418,7 +392,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                   String totalVolume = '0.00';
 
                   if (hasWorkout) {
-                    workoutTitle = workout.title ?? 'Workout';
+                    workoutTitle = workout.title;
                     int totalDurationSeconds = workout.exercises.fold(
                       0,
                       (sum, ex) =>
@@ -426,7 +400,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                           ex.sets.fold(
                             0,
                             (s, set) =>
-                                s + (int.tryParse(set.duration ?? '0') ?? 0),
+                                s + (int.tryParse(set.duration) ?? 0),
                           ),
                     );
                     totalDuration = '${(totalDurationSeconds / 60).ceil()}';
@@ -438,7 +412,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                           ex.sets.fold(
                             0.0,
                             (s, set) =>
-                                s + ((set.weight ?? 0) * (set.reps ?? 0)),
+                                s + ((set.weight) * (set.reps)),
                           ),
                     );
                     totalVolume = (volume / 1000).toStringAsFixed(2);
@@ -641,7 +615,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                               ),
                                             ),
                                             Text(
-                                              '${totalDuration} mins',
+                                              '$totalDuration mins',
                                               style: const TextStyle(
                                                 fontFamily: 'Manrope',
                                                 fontWeight: FontWeight.w600,
@@ -659,7 +633,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                               ),
                                             ),
                                             Text(
-                                              '${totalVolume} KG',
+                                              '$totalVolume KG',
                                               style: const TextStyle(
                                                 fontFamily: 'Manrope',
                                                 fontWeight: FontWeight.w600,
@@ -686,7 +660,7 @@ class _HomePageVideoState extends State<HomePageVideo> {
                                             ),
                                             backgroundColor: Colors.transparent,
                                             builder: (context) => HomeVideoPlus(
-                                              workout: workout!,
+                                              workout: workout,
                                             ),
                                           );
                                         },
