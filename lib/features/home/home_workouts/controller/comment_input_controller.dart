@@ -1,30 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-class CommentInputController extends ChangeNotifier {
+class CommentInputController extends GetxController {
   final TextEditingController textController = TextEditingController();
-  bool _hasText = false;
-  bool _isPosting = false;
+  final RxBool _hasText = false.obs;
+  final RxBool _isPosting = false.obs;
 
   CommentInputController() {
     textController.addListener(_onTextChanged);
   }
 
-  bool get hasText => _hasText;
-  bool get isPosting => _isPosting;
+  bool get hasText => _hasText.value;
+  bool get isPosting => _isPosting.value;
 
   void _onTextChanged() {
     final newHasText = textController.text.trim().isNotEmpty;
-    if (_hasText != newHasText) {
-      _hasText = newHasText;
-      notifyListeners();
+    if (_hasText.value != newHasText) {
+      _hasText.value = newHasText;
     }
   }
 
   Future<void> sendComment(Future<void> Function(String) onSend) async {
-    if (!_hasText || _isPosting) return;
+    if (!_hasText.value || _isPosting.value) return;
 
-    _isPosting = true;
-    notifyListeners();
+    _isPosting.value = true;
 
     try {
       await onSend(textController.text);
@@ -32,21 +31,20 @@ class CommentInputController extends ChangeNotifier {
     } catch (e) {
       rethrow;
     } finally {
-      _isPosting = false;
-      notifyListeners();
+      _isPosting.value = false;
     }
   }
 
   void clear() {
     textController.clear();
-    _hasText = false;
-    _isPosting = false;
-    notifyListeners();
+    _hasText.value = false;
+    _isPosting.value = false;
   }
 
   @override
-  void dispose() {
+  void onClose() {
     textController.dispose();
-    super.dispose();
+    super.onClose();
+    print('CommentInputController disposed');
   }
 }
