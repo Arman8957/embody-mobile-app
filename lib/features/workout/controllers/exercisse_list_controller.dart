@@ -53,6 +53,18 @@ class ExerciseListController extends GetxController {
       time: const Duration(milliseconds: 300),
     );
   }
+  /// Remove exercise
+void removeExercise(Exercise exercise) {
+  // Remove from the main list of all exercises
+  exercises.removeWhere((e) => e.id == exercise.id);
+  // Remove from the currently displayed filtered list
+  filteredExercises.removeWhere((e) => e.id == exercise.id);
+  // Remove from the list of exercises selected for the current workout
+  selectedExercises.removeWhere((e) => e.id == exercise.id);
+  // Optional: Refresh the main list to trigger an update in Obx widgets.
+  // This is good practice to ensure all dependent widgets are notified.
+  exercises.refresh();
+}
 
   /// Get selected exercise by index
   Exercise? getSelectedExerciseByIndex(int selectionIndex) {

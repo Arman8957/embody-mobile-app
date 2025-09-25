@@ -7,11 +7,14 @@ import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/api_constants.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/model/workout_today.dart';
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_response_model.dart';
 
 class WorkoutService extends GetxController {
   final isLoading = false.obs;
   final errorMessage = ''.obs;
   final RxList<Workout> workouts = <Workout>[].obs;
+    final _isLoadingWorkout = false.obs;
+  bool get isLoadingWorkout => _isLoadingWorkout.value;
   
   // ✅ Pagination variables
   var page = 1.obs;
@@ -28,7 +31,46 @@ class WorkoutService extends GetxController {
     errorMessage.value = '';
     isLoading.value = false;
   }
+// New function to fetch a single workout by ID
+  Future<Workout?> getWorkoutById(String workoutId) async {
+    _isLoadingWorkout.value = true;
+    try {
+      final token = await StorageService.token;
+      debugPrint("Fetching workout with ID: $workoutId");
+      debugPrint("Fetching workout with token: $token");
+      if (token == null) {
+        throw Exception('Authentication token not found.');
+      }
 
+      final url = Uri.parse('https://embody-michaelcurranmc.onrender.com/workout/getWorkout/$workoutId');
+      final headers = {
+        'Authorization': 'Bearer $token',
+      };
+      final response = await http.get(url, headers: headers);
+      debugPrint("Response Status: ${response.statusCode}");
+      debugPrint("Response Body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = json.decode(response.body);
+
+        // Use the new WorkoutResponse model to correctly parse the nested JSON
+        final workoutResponse = WorkoutResponse.fromJson(responseData);
+        final workout = workoutResponse.data.data.workout;
+
+        _isLoadingWorkout.value = false;
+        debugPrint('Successfully fetched and parsed workout.');
+        return workout;
+      } else {
+        _isLoadingWorkout.value = false;
+        Get.snackbar('Error', 'Failed to fetch workout: ${response.reasonPhrase}');
+        return null;
+      }
+    } catch (e) {
+      _isLoadingWorkout.value = false;
+      Get.snackbar('Error', 'Failed to fetch workout: $e');
+      return null;
+    }
+  }
   /// Fetch workouts from API with pagination
   Future<void> fetchAllWorkouts() async {
     final token = await StorageService.token;
@@ -134,6 +176,7 @@ class WorkoutService extends GetxController {
   errorMessage.value = '';
 
   try {
+    isLoading.value = true;
     final token = await StorageService.token;
     if (token == null) {
       errorMessage.value = 'No authentication token found';
@@ -164,7 +207,9 @@ class WorkoutService extends GetxController {
     if (response.statusCode == 200 || response.statusCode == 201) {
       final data = jsonDecode(response.body);
       // Optional toast; doesn’t change layout/state
+
       Get.snackbar("Success", "Workout posted successfully!");
+   
       return data;
     }
 
@@ -188,6 +233,7 @@ class WorkoutService extends GetxController {
     Get.snackbar('Error', errorMessage.value);
     return null;
   } finally {
+       isLoading.value = false;
     // Do NOT flip isLoading here either
   }
 }
