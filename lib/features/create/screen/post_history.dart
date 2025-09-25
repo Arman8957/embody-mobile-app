@@ -3,10 +3,8 @@ import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/create/controller/post_share_controller.dart';
 import 'package:michaelcurranmc/features/create/controller/post_workout_controller.dart';
 import 'package:michaelcurranmc/features/workout/widgets/card_shimmer.dart';
-import 'package:michaelcurranmc/features/create/model/post_workout_model.dart';
 import 'package:michaelcurranmc/features/create/screen/post_work_history_card.dart';
 
 class PostHistorylist extends StatelessWidget {

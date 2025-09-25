@@ -49,12 +49,12 @@ class PostShareController extends GetxController {
   void setSelectedWorkout(Workout workout) {
     selectedWorkout.value = workout;
     debugPrint(
-      'DEBUG: Set selected workout ID: ${workout.id ?? "EMPTY"}, Title: ${workout.title ?? "EMPTY"}',
+      'DEBUG: Set selected workout ID: ${workout.id}, Title: ${workout.title}',
     );
-    writeSomethingController.text = workout.title ?? '';
-    contentController.text = workout.description ?? '';
+    writeSomethingController.text = workout.title;
+    contentController.text = workout.description;
     captionsController.text =
-        'Check out my ${workout.title ?? 'workout'} workout!';
+        'Check out my ${workout.title} workout!';
   }
 
   void clearSelectedWorkout() {

@@ -30,7 +30,7 @@ class PostWorkHistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Initialize the controller
-    final PostWorkoutcontroller controller = Get.put(PostWorkoutcontroller());
+    Get.put(PostWorkoutcontroller());
 
     // Calculate stats
     final PostWorkoutStats stats = _getAllStats(workout);

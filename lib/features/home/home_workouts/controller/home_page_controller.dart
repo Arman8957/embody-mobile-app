@@ -86,7 +86,7 @@ class HomePageController extends GetxController {
     );
     final totalReps = workout.exercises.fold<int>(
       0,
-      (sum, ex) => sum + ex.sets.fold<int>(0, (s, set) => s + (set.reps ?? 0)),
+      (sum, ex) => sum + ex.sets.fold<int>(0, (s, set) => s + (set.reps)),
     );
     final totalDurationSeconds = workout.exercises.fold<int>(
       0,
@@ -94,7 +94,7 @@ class HomePageController extends GetxController {
           sum +
           ex.sets.fold<int>(
             0,
-            (s, set) => s + (int.tryParse(set.duration ?? '0') ?? 0),
+            (s, set) => s + (int.tryParse(set.duration) ?? 0),
           ),
     );
     final totalDuration = totalDurationSeconds.toString();
@@ -104,7 +104,7 @@ class HomePageController extends GetxController {
           sum +
           ex.sets.fold<double>(
             0.0,
-            (s, set) => s + ((set.weight ?? 0) * (set.reps ?? 0)),
+            (s, set) => s + ((set.weight) * (set.reps)),
           ),
     );
 
@@ -876,7 +876,7 @@ class HomePageController extends GetxController {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            workout!.title ?? 'Workout',
+                            workout.title,
                             style: const TextStyle(
                               fontFamily: 'Manrope',
                               fontWeight: FontWeight.w600,

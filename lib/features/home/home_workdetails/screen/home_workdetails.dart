@@ -48,7 +48,7 @@ class HomeWorkoutDetails extends StatelessWidget {
     );
     int totalReps = workout.exercises.fold(
       0,
-      (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + (set.reps ?? 0)),
+      (sum, ex) => sum + ex.sets.fold(0, (s, set) => s + (set.reps)),
     );
     String totalDuration = workout.exercises
         .fold(
@@ -56,7 +56,7 @@ class HomeWorkoutDetails extends StatelessWidget {
           (sum, ex) =>
               sum +
               ex.sets.fold(0, (s, set) {
-                final duration = int.tryParse(set.duration ?? '') ?? 0;
+                final duration = int.tryParse(set.duration) ?? 0;
                 return s + duration;
               }),
         )
@@ -66,8 +66,8 @@ class HomeWorkoutDetails extends StatelessWidget {
       (sum, ex) =>
           sum +
           ex.sets.fold(0.0, (s, set) {
-            final weight = (set.weight ?? 0).toDouble();
-            final reps = (set.reps ?? 0).toDouble();
+            final weight = (set.weight).toDouble();
+            final reps = (set.reps).toDouble();
             return s + (weight * reps);
           }),
     );
@@ -140,7 +140,7 @@ class HomeWorkoutDetails extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Text(
-                workout.title ?? 'Workout',
+                workout.title,
                 style: const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 16,
@@ -154,7 +154,7 @@ class HomeWorkoutDetails extends StatelessWidget {
                 vertical: 4,
               ),
               child: Text(
-                workout.description ?? 'No description available',
+                workout.description,
                 style: const TextStyle(
                   fontSize: 14,
                   fontFamily: 'Manrope',
@@ -253,7 +253,7 @@ class HomeWorkoutDetails extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Text(
-                workout.title ?? 'Workout',
+                workout.title,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -266,10 +266,10 @@ class HomeWorkoutDetails extends StatelessWidget {
               return WorkoutItem(
                 title: '${exercise.sets.length} sets ${exercise.name}',
                 sets: exercise.sets.map((set) {
-                  return '${set.weight ?? 0}kg x ${set.reps ?? 0} reps';
+                  return '${set.weight}kg x ${set.reps} reps';
                 }).toList(),
               );
-            }).toList(),
+            }),
             const SizedBox(height: 24),
           ],
         ),
