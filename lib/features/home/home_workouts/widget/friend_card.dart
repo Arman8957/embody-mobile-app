@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:michaelcurranmc/features/home/home_workouts/model/workout_today.dart';
 import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
@@ -9,28 +7,6 @@ class FriendsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Sample user IDs (replace with actual user IDs from your app)
-    final List<String> userIds = [
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7', // Repeated for demo
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-      '502fb94b-33de-4643-9217-b7f2835b5cd7',
-    ];
-
     return Container(
       padding: const EdgeInsets.all(8),
       margin: const EdgeInsets.only(bottom: 8),
@@ -53,57 +29,69 @@ class FriendsCard extends StatelessWidget {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: userIds.map((userId) {
-                      return FutureBuilder<WorkoutToday?>(
-                        future: WorkoutService().fetchWorkoutToday(userId),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Padding(
-                              padding: EdgeInsets.only(right: 8),
-                              child: CircularProgressIndicator(
-                                color: Colors.green,
-                                strokeWidth: 2,
-                              ),
-                            );
-                          } else if (snapshot.hasError || !snapshot.hasData) {
-                            return _buildFriendAvatar(null, false, '@Unknown');
-                          } else {
-                            final data = snapshot.data!;
+          FutureBuilder<List<WorkoutToday>>(
+            future: WorkoutService().fetchFriendsWorkoutToday(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                  child: CircularProgressIndicator(
+                    color: Colors.green,
+                    strokeWidth: 2,
+                  ),
+                );
+              } else if (snapshot.hasError ||
+                  !snapshot.hasData ||
+                  snapshot.data!.isEmpty) {
+                return const Text(
+                  "No friends found or an error occurred.",
+                  style: TextStyle(color: Colors.grey),
+                );
+              } else {
+                final friends = snapshot.data!;
+                return Row(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: friends.map((friend) {
                             return _buildFriendAvatar(
-                              data.userImageUrl,
-                              data.hasWorkoutToday,
-                              data.displayName,
+                              friend.userImageUrl,
+                              friend.hasWorkoutToday,
+                              friend.displayName,
                             );
-                          }
+                          }).toList(),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: const Color.fromARGB(255, 255, 255, 255),
+                        borderRadius: BorderRadius.zero,
+                      ),
+                      child: TextButton(
+                        // You can keep TextButton for the onPressed logic
+                        onPressed: () {
+                          // Your onPressed logic here
                         },
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ),
-              Container(
-                width: 100,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF57C773),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: TextButton(
-                  onPressed: () {},
-                  child: const Text(
-                    "Add Friend",
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ),
-              ),
-            ],
+                        child: Image.asset(
+                          // Use Image.asset to display the GIF
+                          'assets/animation/fast-forward.gif',
+                          width:
+                              40, // Match the Container's size or adjust as needed
+                          height:
+                              40, // Match the Container's size or adjust as needed
+                          fit: BoxFit
+                              .cover, // Ensures the GIF covers the button area
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }
+            },
           ),
         ],
       ),

@@ -13,17 +13,15 @@ class WorkoutService extends GetxController {
   final isLoading = false.obs;
   final errorMessage = ''.obs;
   final RxList<Workout> workouts = <Workout>[].obs;
-    final _isLoadingWorkout = false.obs;
+  final _isLoadingWorkout = false.obs;
   bool get isLoadingWorkout => _isLoadingWorkout.value;
-  
-  // ✅ Pagination variables
   var page = 1.obs;
   var hasMore = true.obs;
   static const int _limit = 20;
 
   static const String _baseHost = "embody-michaelcurranmc.onrender.com";
 
-  // ✅ New method to reset pagination state
+  // Reset pagination state
   void resetPagination() {
     workouts.clear();
     page.value = 1;
@@ -85,11 +83,10 @@ class WorkoutService extends GetxController {
 
     isLoading.value = true;
     try {
-      final uri = Uri.https(
-        _baseHost,
-        "/workout/getAllWorkouts",
-        {"limit": "$_limit", "page": "${page.value}"}, // ✅ Updated query params
-      );
+      final uri = Uri.https(_baseHost, "/workout/getAllWorkouts", {
+        "limit": "$_limit",
+        "page": "${page.value}",
+      });
       final headers = {
         "Authorization": "Bearer $token",
         "Accept": "application/json",
@@ -123,10 +120,10 @@ class WorkoutService extends GetxController {
           .toList();
 
       if (parsed.isEmpty) {
-        hasMore.value = false; // No more data to fetch
+        hasMore.value = false;
       } else {
-        workouts.addAll(parsed); // ✅ Use addAll to append new items
-        page.value++; // Increment the page for the next request
+        workouts.addAll(parsed);
+        page.value++;
       }
 
       debugPrint("[WorkoutService] Loaded ${parsed.length} new workouts.");
@@ -137,9 +134,10 @@ class WorkoutService extends GetxController {
       isLoading.value = false;
     }
   }
-    Future<WorkoutToday?> fetchWorkoutToday(String userId) async {
+
+  /// Fetch workout today for a specific user
+  Future<WorkoutToday?> fetchWorkoutToday(String userId) async {
     try {
-      // Ensure StorageService is initialized
       await StorageService.init();
       final token = await StorageService.token;
 
@@ -166,92 +164,129 @@ class WorkoutService extends GetxController {
     }
   }
 
-  // ...existing code...
-  Future<Map<String, dynamic>?> postWorkout({
-  required String title,
-  required String description,
-  required List<Map<String, dynamic>> exercises,
-}) async {
-  // Do NOT flip isLoading if you don’t want UI to change
-  errorMessage.value = '';
 
-  try {
-    isLoading.value = true;
-    final token = await StorageService.token;
-    if (token == null) {
-      errorMessage.value = 'No authentication token found';
+  /// Fetch followers and following users' workout today status
+  Future<List<WorkoutToday>> fetchFriendsWorkoutToday() async {
+    try {
+      await StorageService.init();
+      final token = await StorageService.token;
+      final userId = await StorageService.userId;
+      if (token == null || token.isEmpty || userId == null || userId.isEmpty) {
+        print('❌ No token or user ID found');
+        return [];
+      }
+
+      final response = await http.get(
+        Uri.parse('$baseurl/users/$userId/workouts/today'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (response.statusCode == 200) {
+        final json = jsonDecode(response.body);
+        final List<WorkoutToday> friends = [];
+
+        // Parse followers
+        final List<dynamic>? followers = json['followers']?['data'];
+        if (followers != null) {
+          friends.addAll(
+            followers
+                .whereType<Map<String, dynamic>>()
+                .map((m) => WorkoutToday.fromJson(m))
+                .toList(),
+          );
+        }
+
+        // Parse following
+        final List<dynamic>? following = json['following']?['data'];
+        if (following != null) {
+          friends.addAll(
+            following
+                .whereType<Map<String, dynamic>>()
+                .map((m) => WorkoutToday.fromJson(m))
+                .toList(),
+          );
+        }
+
+        // Remove duplicates based on user ID
+        final seenIds = <String>{};
+        final uniqueFriends = friends.where((friend) {
+          if (seenIds.contains(friend.id)) {
+            return false;
+          }
+          seenIds.add(friend.id);
+          return true;
+        }).toList();
+
+        return uniqueFriends;
+      } else {
+        print('Failed to fetch friends workout data: ${response.statusCode}');
+        return [];
+      }
+    } catch (e) {
+      print('Error fetching friends workout data: $e');
+      return [];
+    }
+  }
+
+  /// Post a new workout
+  Future<Map<String, dynamic>?> postWorkout({
+    required String title,
+    required String description,
+    required List<Map<String, dynamic>> exercises,
+  }) async {
+    errorMessage.value = '';
+
+    try {
+      final token = await StorageService.token;
+      if (token == null) {
+        errorMessage.value = 'No authentication token found';
+        Get.snackbar('Error', errorMessage.value);
+        return null;
+      }
+
+      final payload = {
+        'user_id': await StorageService.userId,
+        'title': title,
+        'description': description,
+        'post': <dynamic>[],
+        'exercises': exercises,
+      };
+
+      final response = await http
+          .post(
+            Uri.parse('$baseurl/workout'),
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(payload),
+          )
+          .timeout(const Duration(seconds: 30));
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = jsonDecode(response.body);
+        Get.snackbar("Success", "Workout posted successfully!");
+        return data;
+      }
+
+      try {
+        final errorBody = jsonDecode(response.body);
+        errorMessage.value = errorBody.toString();
+      } catch (_) {
+        errorMessage.value =
+            'Failed: ${response.statusCode} - ${response.reasonPhrase}';
+      }
+
+      Get.snackbar('Error', errorMessage.value);
+      return null;
+    } on TimeoutException {
+      errorMessage.value = 'Request timed out. Please try again.';
+      Get.snackbar('Error', errorMessage.value);
+      return null;
+    } catch (e) {
+      errorMessage.value = 'Error: $e';
       Get.snackbar('Error', errorMessage.value);
       return null;
     }
-
-    final payload = {
-      'user_id': await StorageService.userId,
-      'title': title,
-      'description': description,
-      // Your API example shows this field; include it if server expects it
-      'post': <dynamic>[],
-      'exercises': exercises,
-    };
-
-    final response = await http
-        .post(
-          Uri.parse('$baseurl/workout'),
-          headers: {
-            'Authorization': 'Bearer $token',
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode(payload),
-        )
-        .timeout(const Duration(seconds: 30));
-
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      final data = jsonDecode(response.body);
-      // Optional toast; doesn’t change layout/state
-
-      Get.snackbar("Success", "Workout posted successfully!");
-   
-      return data;
-    }
-
-    // Parse server error body for details
-    try {
-      final errorBody = jsonDecode(response.body);
-      errorMessage.value = errorBody.toString();
-    } catch (_) {
-      errorMessage.value =
-          'Failed: ${response.statusCode} - ${response.reasonPhrase}';
-    }
-
-    Get.snackbar('Error', errorMessage.value);
-    return null;
-  } on TimeoutException {
-    errorMessage.value = 'Request timed out. Please try again.';
-    Get.snackbar('Error', errorMessage.value);
-    return null;
-  } catch (e) {
-    errorMessage.value = 'Error: $e';
-    Get.snackbar('Error', errorMessage.value);
-    return null;
-  } finally {
-       isLoading.value = false;
-    // Do NOT flip isLoading here either
   }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

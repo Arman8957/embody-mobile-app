@@ -119,6 +119,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - lib/features/workout/jsons/exerciseList.json
+    - assets/animation/
     
     
 
