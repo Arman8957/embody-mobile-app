@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart'; // Import ScreenUtil
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:michaelcurranmc/features/progress/model/chart_model.dart';
+import 'package:michaelcurranmc/features/progress/progressbydates/widget/progress_shimmer.dart';
+
+import 'package:michaelcurranmc/features/progress/services/progress_services.dart';
+import 'package:shimmer/shimmer.dart';
 
 class BarGraphSection extends StatefulWidget {
-  const BarGraphSection({Key? key}) : super(key: key);
+  const BarGraphSection({super.key});
 
   @override
   State<BarGraphSection> createState() => _BarGraphSectionState();
@@ -11,6 +16,8 @@ class BarGraphSection extends StatefulWidget {
 
 class _BarGraphSectionState extends State<BarGraphSection> {
   int selectedTab = 0;
+  final ProgressService _progressService = ProgressService();
+  late Future<WeeklyMetricsModel> _weeklyMetricsFuture;
 
   final tabs = ['Duration', 'Volume', 'Reps'];
   final tabColors = [
@@ -18,61 +25,166 @@ class _BarGraphSectionState extends State<BarGraphSection> {
     Colors.blue, // Volume
     Colors.purple, // Reps
   ];
+  
+  // Day labels used for the X-axis
+  final List<String> days = const [
+    'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _weeklyMetricsFuture = _progressService.fetchWeeklyMetrics();
+  }
+
+  void _handleTabChange(int index) {
+    setState(() {
+      selectedTab = index;
+    });
+  }
+
+  // Helper to extract the list of values for the current selected tab
+  List<double> _getCurrentValues(WeeklyMetricsModel data) {
+    switch (selectedTab) {
+      case 0: // Duration (in minutes)
+        return data.weeklyMetrics.map((m) => m.duration).toList();
+      case 1: // Volume
+        return data.weeklyMetrics.map((m) => m.volume).toList();
+      case 2: // Reps
+        return data.weeklyMetrics.map((m) => m.reps.toDouble()).toList();
+      default:
+        return data.weeklyMetrics.map((m) => m.duration).toList();
+    }
+  }
+
+  // Helper to get the total summary value for the rich text header
+  String _getTotalSummary(WeeklyMetricsModel data) {
+    switch (selectedTab) {
+      case 0: // Duration (in hours)
+        return "${data.totalHoursThisWeek.toStringAsFixed(1)} hrs";
+      case 1: // Volume
+        return "${data.totalVolume.toStringAsFixed(0)} KG";
+      case 2: // Reps
+        return "${data.totalReps.toStringAsFixed(0)} reps";
+      default:
+        return "${data.totalHoursThisWeek.toStringAsFixed(1)} hrs";
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 343.w, // Responsive width
-      height: 318.h, // Responsive height
-      padding: EdgeInsets.all(16.w), // Responsive padding
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
-        border: Border.all(color: const Color(0xFFD2D6DB)),
-        borderRadius: BorderRadius.circular(16.r), // Responsive border radius
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
-            blurRadius: 6.r, // Responsive blur radius
-            offset: Offset(0, 2.h), // Responsive offset
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              RichText(
-                text: TextSpan(
+    return FutureBuilder<WeeklyMetricsModel>(
+      future: _weeklyMetricsFuture,
+      builder: (context, snapshot) {
+        
+        // --- 1. Loading State ---
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Container(
+            width: 343.w, 
+            height: 318.h,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF9FAFB),
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: const Color(0xFFD2D6DB)),
+            ),
+            child: Shimmer.fromColors(
+              baseColor: Colors.grey[300]!,
+              highlightColor: Colors.grey[100]!,
+              period: const Duration(seconds: 2),
+              child: Container(
+                width: 343.w,
+                height: 318.h,
+                color: Colors.white,
+              ),
+            ),
+          );
+        }
+
+        // --- 2. Error State ---
+        if (snapshot.hasError) {
+          return Container(
+            width: 343.w, 
+            height: 318.h,
+            alignment: Alignment.center,
+            padding: EdgeInsets.all(16.w),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF9FAFB),
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: const Color(0xFFD2D6DB)),
+            ),
+            child: Text(
+              'Error loading chart data: ${snapshot.error.toString().split(':')[0]}',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.red, fontSize: 14.sp),
+            ),
+          );
+        }
+
+        // --- 3. Success State ---
+        if (snapshot.hasData) {
+          final data = snapshot.data!;
+          final totalSummaryText = _getTotalSummary(data);
+
+          return Container(
+            width: 343.w, // Responsive width
+            height: 318.h, // Responsive height
+            padding: EdgeInsets.all(16.w), // Responsive padding
+            decoration: BoxDecoration(
+              color: const Color(0xFFF9FAFB),
+              border: Border.all(color: const Color(0xFFD2D6DB)),
+              borderRadius: BorderRadius.circular(16.r), // Responsive border radius
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.05),
+                  blurRadius: 6.r, // Responsive blur radius
+                  offset: Offset(0, 2.h), // Responsive offset
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    TextSpan(
-                      text: '120 hrs ',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16.sp, // Responsive font size
-                        color: Colors.black,
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          TextSpan(
+                            text: totalSummaryText, // Dynamic Total Value
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16.sp, // Responsive font size
+                              color: Colors.black,
+                            ),
+                          ),
+                          TextSpan(
+                            text: ' this week',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 12.sp, // Responsive font size
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    TextSpan(
-                      text: 'this week',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 12.sp, // Responsive font size
-                        color: Colors.grey,
-                      ),
-                    ),
+                    _buildTabBar(),
                   ],
                 ),
-              ),
-              _buildTabBar(),
-            ],
-          ),
-          SizedBox(height: 16.h), // Responsive vertical spacing
-          _buildBarChart(),
-        ],
-      ),
+                SizedBox(height: 16.h), // Responsive vertical spacing
+                // Pass the fetched data to the chart builder
+                _buildBarChart(data),
+              ],
+            ),
+          );
+        }
+
+        return const SizedBox.shrink();
+      },
     );
   }
 
@@ -89,7 +201,7 @@ class _BarGraphSectionState extends State<BarGraphSection> {
         children: List.generate(tabs.length, (index) {
           final isActive = selectedTab == index;
           return GestureDetector(
-            onTap: () => setState(() => selectedTab = index),
+            onTap: () => _handleTabChange(index), // Use the new handler
             child: Container(
               padding: EdgeInsets.symmetric(
                 horizontal: 12.w,
@@ -116,55 +228,42 @@ class _BarGraphSectionState extends State<BarGraphSection> {
     );
   }
 
-  Widget _buildBarChart() {
-    final Map<String, List<double>> tabData = {
-      'Duration': [2.0, 2.5, 3.2, 4.0, 3.5, 5.2, 2.8],
-      'Volume': [150.0, 180.0, 210.0, 195.0, 250.0, 220.0, 175.0],
-      'Reps': [20.0, 25.0, 30.0, 28.0, 35.0, 40.0, 32.0],
-    };
+  // Updated to accept data
+  Widget _buildBarChart(WeeklyMetricsModel data) {
+    // 1. Get dynamic values
+    final currentValues = _getCurrentValues(data);
 
-    final Map<String, List<Color>> tabBarColors = {
-      'Duration': [
-        Colors.lightBlue,
-        Colors.blue,
-        Colors.lightGreen,
-        Colors.green,
-        Colors.orange,
-        Colors.red,
-        Colors.amber,
-      ],
-      'Volume': List.filled(7, Colors.blue),
-      'Reps': List.filled(7, Colors.purple),
-    };
+    // 2. Determine Max Y and Interval dynamically
+    double maxValue = currentValues.reduce((a, b) => a > b ? a : b);
+    
+    // Ensure maxY is slightly higher than the max value for padding
+    double maxY = (maxValue * 1.2).ceilToDouble(); 
+    if (maxY == 0) maxY = 50.0; // Prevent division by zero if all values are 0 (e.g., if max is 0, set a default cap)
 
-    final currentTabName = tabs[selectedTab];
-    final currentValues = tabData[currentTabName]!;
-    final currentColors = tabBarColors[currentTabName]!;
-    double maxY;
-    String yAxisLabel;
+    // Set intervals based on typical range, but ensure it's not too small
     double horizontalInterval;
+    String yAxisLabel;
 
-    switch (selectedTab) {
-      case 0: // Duration
-        maxY = 6.0;
-        yAxisLabel = 'hr';
-        horizontalInterval = 1.0;
-        break;
-      case 1: // Volume
-        maxY = 300.0;
-        yAxisLabel = '';
-        horizontalInterval = 50.0;
-        break;
-      case 2: // Reps
-        maxY = 50.0;
-        yAxisLabel = '';
-        horizontalInterval = 10.0;
-        break;
-      default:
-        maxY = 6.0;
-        yAxisLabel = 'hr';
-        horizontalInterval = 1.0;
+    if (selectedTab == 0) {
+      // Duration (in minutes)
+      yAxisLabel = 'min';
+      horizontalInterval = (maxY / 4).ceilToDouble(); // 4 intervals
+    } else if (selectedTab == 1) {
+      // Volume
+      yAxisLabel = 'KG';
+      horizontalInterval = (maxY / 5).ceilToDouble(); // 5 intervals
+    } else {
+      // Reps
+      yAxisLabel = 'reps';
+      horizontalInterval = (maxY / 5).ceilToDouble(); // 5 intervals
     }
+    
+    // Ensure minimum interval size if calculated is too small
+    if (horizontalInterval < 1.0) horizontalInterval = 1.0;
+
+
+    // Define colors for the bar rod (using the selected tab color)
+    final barColor = tabColors[selectedTab];
 
     return Container(
       width: 319.w, // Responsive width
@@ -208,7 +307,8 @@ class _BarGraphSectionState extends State<BarGraphSection> {
                 interval: horizontalInterval,
                 reservedSize: 30.w, // Responsive reserved size
                 getTitlesWidget: (value, _) => Text(
-                  "${value.toInt()} $yAxisLabel",
+                  // Show whole numbers or one decimal place based on value
+                  "${value.toStringAsFixed(0)} $yAxisLabel", // Always show as whole numbers for Volume/Reps
                   style: TextStyle(fontSize: 10.sp), // Responsive font size
                 ),
               ),
@@ -217,19 +317,10 @@ class _BarGraphSectionState extends State<BarGraphSection> {
               sideTitles: SideTitles(
                 showTitles: true,
                 getTitlesWidget: (value, _) {
-                  const days = [
-                    'Sun',
-                    'Mon',
-                    'Tue',
-                    'Wed',
-                    'Thu',
-                    'Fri',
-                    'Sat',
-                  ];
                   return Padding(
                     padding: EdgeInsets.only(top: 8.h), // Responsive padding
                     child: Text(
-                      days[value.toInt()],
+                      data.weeklyMetrics[value.toInt()].day, // Use API day label
                       style: TextStyle(fontSize: 10.sp), // Responsive font size
                     ),
                   );
@@ -239,19 +330,20 @@ class _BarGraphSectionState extends State<BarGraphSection> {
             topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
             rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
           ),
-          barGroups: List.generate(7, (i) {
+          barGroups: List.generate(currentValues.length, (i) {
             return BarChartGroupData(
               x: i,
               barRods: [
                 BarChartRodData(
                   toY: currentValues[i],
+                  // Use a consistent gradient based on the selected tab color (e.g., all blue for Volume)
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      currentColors[i].withOpacity(0.3),
-                      currentColors[i].withOpacity(0.6),
-                      currentColors[i].withOpacity(1.0),
+                      barColor.withOpacity(0.3),
+                      barColor.withOpacity(0.6),
+                      barColor.withOpacity(1.0),
                     ],
                   ),
                   width: 14.w, // Responsive bar width

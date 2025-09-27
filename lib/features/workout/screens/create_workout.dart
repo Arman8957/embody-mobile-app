@@ -6,6 +6,7 @@ import 'package:loading_indicator/loading_indicator.dart';
 
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/progress/services/progress_services.dart';
 
 // CONTROLLERS
 import 'package:michaelcurranmc/features/workout/controllers/exercisse_list_controller.dart';
@@ -47,6 +48,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
       Get.put(ExerciseListController(), permanent: true);
   final WorkoutService workoutService = Get.put(WorkoutService());
   final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
+  final ProgressService progressseervice = Get.put(ProgressService());
 
   // ---------- Helpers ----------
   // Convert API Exercise -> UI Exercise to fix type mismatch
@@ -107,6 +109,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   @override
   void initState() {
     super.initState();
+progressseervice.fetchUserProgress();
 
     if (widget.prefill != null) {
       _prefillFromObject(widget.prefill!);
@@ -285,6 +288,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
                                   'setNumber': s.setNumber,
                                   'weight': s.weight,
                                   'reps': s.reps,
+                                  // ignore: unnecessary_type_check
                                   'distanceKm': (s.distanceKm is num)
                                       ? s.distanceKm
                                       : num.tryParse(
