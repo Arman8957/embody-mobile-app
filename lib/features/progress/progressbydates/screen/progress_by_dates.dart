@@ -15,7 +15,7 @@ class ProgressByDates extends StatefulWidget {
 }
 
 class _ProgressByDatesState extends State<ProgressByDates> {
-  String _selectedFilter = "1M";
+  String _selectedFilter = "2W";
   bool _isGymSelected = true;
 
   @override
@@ -137,10 +137,13 @@ class _ProgressByDatesState extends State<ProgressByDates> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
+          // Filter label update
           BuildSummaryFilter(filter: _selectedFilter),
           const SizedBox(height: 16),
-          const SummaryCards(),
+           // --- Passing the current filter state to SummaryCards ---
+           SummaryCards(filter: _selectedFilter),
           const SizedBox(height: 16),
+          // BarGraphSection should ideally also accept the filter
           const BarGraphSection(),
           const SizedBox(height: 16),
           // FutureBuilder<List<ActivityData>>(

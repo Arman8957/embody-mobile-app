@@ -100,8 +100,8 @@ class Workoutcontroller extends GetxController {
       String? resolvedWorkoutId = workoutId ?? lastWorkout.value?.id;
       if (resolvedWorkoutId == null || resolvedWorkoutId.isEmpty) {
         final last = await ensureLastWorkoutLoaded();
-   
-            debugPrint('✅ Last workout loaded: ${last?.title} (ID: ${last?.id})');
+
+        debugPrint('✅ Last workout loaded: ${last?.title} (ID: ${last?.id})');
         resolvedWorkoutId = last?.id;
       }
       if (resolvedWorkoutId == null || resolvedWorkoutId.isEmpty) {
@@ -114,34 +114,30 @@ class Workoutcontroller extends GetxController {
 
       // Build request
       final request = http.MultipartRequest('POST', endpoint)
-  ..headers.addAll({'Authorization': 'Bearer $token'})
-  ..fields.addAll({
-    'user_id': await StorageService.userId ?? '',
-    'title': title,
-    'content': content,
-    'caption': caption ?? '',
-    'is_public': isPublic.toString(),
-    'is_featured': isFeatured.toString(),
-    'workout_id': resolvedWorkoutId, // <-- safe now
-  });
+        ..headers.addAll({'Authorization': 'Bearer $token'})
+        ..fields.addAll({
+          'user_id': await StorageService.userId ?? '',
+          'title': title,
+          'content': content,
+          'caption': caption ?? '',
+          'is_public': isPublic.toString(),
+          'is_featured': isFeatured.toString(),
+          'workout_id': resolvedWorkoutId, // <-- safe now
+        });
 
-// 👉 Debug print before sending
-final debugReq = http.MultipartRequest('POST', endpoint)
-  ..headers.addAll(request.headers)
-  ..fields.addAll(request.fields)
-  ..files.addAll(request.files);
+      // 👉 Debug print before sending
+      final debugReq = http.MultipartRequest('POST', endpoint)
+        ..headers.addAll(request.headers)
+        ..fields.addAll(request.fields)
+        ..files.addAll(request.files);
 
-final debugStream = await debugReq.finalize().toBytes();
-print('➡️ Headers: ${debugReq.headers}');
-print('➡️ Fields: ${debugReq.fields}');
-print('➡️ Raw body:\n${utf8.decode(debugStream)}');
+      final debugStream = await debugReq.finalize().toBytes();
+      print('➡️ Headers: ${debugReq.headers}');
+      print('➡️ Fields: ${debugReq.fields}');
+      print('➡️ Raw body:\n${utf8.decode(debugStream)}');
 
-// then continue with your actual request
-// final streamedResponse = await request.send();
-
-
-
-        
+      // then continue with your actual request
+      // final streamedResponse = await request.send();
 
       // Optional file
       if (filePath != null && filePath.isNotEmpty) {
@@ -243,14 +239,7 @@ print('➡️ Raw body:\n${utf8.decode(debugStream)}');
     );
   }
 
-  void showPlanSummery(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black54,
-      builder: (_) => PlanSummery(),
-    );
-  }
+
 
   void showSavePlanDialog(BuildContext context) {
     showDialog(
@@ -556,8 +545,6 @@ print('➡️ Raw body:\n${utf8.decode(debugStream)}');
               .toList();
 
           workouts.value = parsed;
-
-  
         } else {
           workouts.clear();
         }
@@ -602,7 +589,6 @@ print('➡️ Raw body:\n${utf8.decode(debugStream)}');
 
           // ✅ Get the last workout from the parsed list
           lastWorkout.value = parsed.last;
-         
 
           // You can also update the full list if needed
           workouts.value = parsed;

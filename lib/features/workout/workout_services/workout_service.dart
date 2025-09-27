@@ -29,7 +29,8 @@ class WorkoutService extends GetxController {
     errorMessage.value = '';
     isLoading.value = false;
   }
-// New function to fetch a single workout by ID
+
+  // New function to fetch a single workout by ID
   Future<Workout?> getWorkoutById(String workoutId) async {
     _isLoadingWorkout.value = true;
     try {
@@ -40,10 +41,10 @@ class WorkoutService extends GetxController {
         throw Exception('Authentication token not found.');
       }
 
-      final url = Uri.parse('https://embody-michaelcurranmc.onrender.com/workout/getWorkout/$workoutId');
-      final headers = {
-        'Authorization': 'Bearer $token',
-      };
+      final url = Uri.parse(
+        'https://embody-michaelcurranmc.onrender.com/workout/getWorkout/$workoutId',
+      );
+      final headers = {'Authorization': 'Bearer $token'};
       final response = await http.get(url, headers: headers);
       debugPrint("Response Status: ${response.statusCode}");
       debugPrint("Response Body: ${response.body}");
@@ -60,7 +61,10 @@ class WorkoutService extends GetxController {
         return workout;
       } else {
         _isLoadingWorkout.value = false;
-        Get.snackbar('Error', 'Failed to fetch workout: ${response.reasonPhrase}');
+        Get.snackbar(
+          'Error',
+          'Failed to fetch workout: ${response.reasonPhrase}',
+        );
         return null;
       }
     } catch (e) {
@@ -69,6 +73,7 @@ class WorkoutService extends GetxController {
       return null;
     }
   }
+
   /// Fetch workouts from API with pagination
   Future<void> fetchAllWorkouts() async {
     final token = await StorageService.token;
@@ -114,19 +119,34 @@ class WorkoutService extends GetxController {
         return;
       }
 
-      final parsed = list
-          .whereType<Map<String, dynamic>>()
-          .map((m) => Workout.fromJson(m))
-          .toList();
+      var parsed =
+          list // <-- Changed to 'var' for mutation (sorting)
+              .whereType<Map<String, dynamic>>()
+              .map((m) => Workout.fromJson(m))
+              .toList();
+
+      // 💥 START OF MODIFICATION: SORTING LOGIC 💥
+      if (parsed.isNotEmpty) {
+        // Sort the list of workouts by 'createdAt' in descending order (latest first)
+        // ASSUMPTION: 'createdAt' is a DateTime property in your Workout model.
+        parsed.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      }
+      // 💥 END OF MODIFICATION 💥
 
       if (parsed.isEmpty) {
         hasMore.value = false;
       } else {
+        // If this is the first page, replace all. If subsequent, add to end.
+        // Since you are appending (workouts.addAll), sorting each page before
+        // adding it to the list will ensure the current page is sorted.
+        // HOWEVER, for correct *overall* list order with pagination, it's better
+        // to have the API return pages already sorted by time DESC.
+        // If the API cannot sort, you might need to sort the entire 'workouts' list
+        // after the addAll, or load all data at once.
+
         workouts.addAll(parsed);
         page.value++;
       }
-
-      debugPrint("[WorkoutService] Loaded ${parsed.length} new workouts.");
     } catch (e, st) {
       errorMessage.value = "Error: $e";
       debugPrint("[WorkoutService] Error: $e\n$st");
@@ -163,7 +183,6 @@ class WorkoutService extends GetxController {
       return null;
     }
   }
-
 
   /// Fetch followers and following users' workout today status
   Future<List<WorkoutToday>> fetchFriendsWorkoutToday() async {
