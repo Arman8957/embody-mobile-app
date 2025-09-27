@@ -4,6 +4,7 @@ import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workoutstate_controller.dart';
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
+import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 
 class BodyStrengthCard extends StatelessWidget {
   final Workout workout;
@@ -153,7 +154,12 @@ class BodyStrengthCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: InkWell(
-            onTap: onStartNow,
+            onTap: () {
+              Get.to(
+                () => CreateWorkout(prefill: workout, workoutid: workout.id),
+              );
+              debugPrint('Starting workout: ${workout.id}');
+            },
             borderRadius: BorderRadius.circular(8),
             child: Text(
               'Start Now',
