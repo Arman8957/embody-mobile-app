@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
+import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 
 
 class CongratulationsDialog extends StatefulWidget {
@@ -101,6 +102,7 @@ class _CongratulationsDialogState extends State<CongratulationsDialog>
                         child: ElevatedButton(
                           onPressed: () {
                             workoutcontroller.showWorkoutSummaryDialog(context);
+                           
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Color(0xFF4ADE80),

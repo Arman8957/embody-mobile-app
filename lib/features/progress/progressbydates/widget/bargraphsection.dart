@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:michaelcurranmc/features/progress/model/chart_model.dart';
-import 'package:michaelcurranmc/features/progress/progressbydates/widget/progress_shimmer.dart';
-
 import 'package:michaelcurranmc/features/progress/services/progress_services.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -70,7 +68,6 @@ class _BarGraphSectionState extends State<BarGraphSection> {
         return "${data.totalHoursThisWeek.toStringAsFixed(1)} hrs";
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
