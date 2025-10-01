@@ -33,7 +33,12 @@ extension ProgressServicePhysical on ProgressService {
     }
 
     final Uri uri = Uri.https(_baseUrl, '/progress/$userId/physical-progress');
-    final headers = {'Authorization': 'Bearer $token'};
+    // Ensure token is prefixed with Bearer only once
+    final authValue = token.startsWith('Bearer ') ? token : 'Bearer $token';
+    final headers = {
+      'Authorization': authValue,
+      'Content-Type': 'application/json',
+    };
 
     debugPrint('[ProgressService] GET $uri');
 
@@ -43,11 +48,21 @@ extension ProgressServicePhysical on ProgressService {
       if (kDebugMode) debugPrint('[ProgressService] Body: ${resp.body}');
 
       if (resp.statusCode == 200) {
-        final decoded = jsonDecode(resp.body) as Map<String, dynamic>;
-        final data = decoded['data'] as Map<String, dynamic>? ?? {};
-        return PhysicalProgress.fromJson(data);
+        final decoded = jsonDecode(resp.body);
+        if (decoded is Map<String, dynamic>) {
+          final data = decoded['data'];
+          if (data is Map<String, dynamic>) {
+            return PhysicalProgress.fromJson(data);
+          } else {
+            debugPrint('[ProgressService] fetchAllPhysicalProgress: data field missing or invalid');
+            return null;
+          }
+        } else {
+          debugPrint('[ProgressService] fetchAllPhysicalProgress: unexpected response format');
+          return null;
+        }
       } else {
-        debugPrint('[ProgressService] fetchAllPhysicalProgress failed: ${resp.body}');
+        debugPrint('[ProgressService] fetchAllPhysicalProgress failed: ${resp.statusCode} ${resp.body}');
         return null;
       }
     } catch (e) {
