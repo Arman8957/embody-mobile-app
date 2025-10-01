@@ -388,6 +388,13 @@
 //   }
 // }
 
+
+
+
+
+
+
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -401,7 +408,6 @@ import 'package:video_player/video_player.dart';
 
 class ShareWorkout extends StatelessWidget {
   const ShareWorkout({super.key});
-
   @override
   Widget build(BuildContext context) {
     final PostShareController controller = Get.put(PostShareController());
@@ -525,11 +531,7 @@ class ShareWorkout extends StatelessWidget {
                             child: showTagsField
                                 ? Column(
                                     children: [
-                                      // Uncomment if tags are needed for videos
-                                      // TextInputField(
-                                      //   controller: controller.tagsController,
-                                      //   hintText: 'Tags for videos',
-                                      // ),
+                                  
                                       const SizedBox(height: 20),
                                     ],
                                   )
