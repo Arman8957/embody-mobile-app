@@ -5,6 +5,10 @@ import '../../progressbydates/widget/weight_chart.dart';
 import '../widget/summary_card_physical.dart';
 import 'dart:ui';
 
+// NEW imports
+import 'package:michaelcurranmc/features/progress/services/progress_services.dart';
+import 'package:michaelcurranmc/features/progress/services/physical_progress.dart';
+
 class ProgressByPhysical extends StatefulWidget {
   const ProgressByPhysical({super.key});
 
@@ -13,8 +17,25 @@ class ProgressByPhysical extends StatefulWidget {
 }
 
 class _ProgressByPhysicalState extends State<ProgressByPhysical> {
+  final ProgressService _progressService = ProgressService();
+  PhysicalProgress? _physical;
+  bool _isLoading = true;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadPhysical();
+  }
 
+  Future<void> _loadPhysical() async {
+    setState(() => _isLoading = true);
+    final res = await _progressService.fetchAllPhysicalProgress();
+    if (!mounted) return;
+    setState(() {
+      _physical = res;
+      _isLoading = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +68,7 @@ class _ProgressByPhysicalState extends State<ProgressByPhysical> {
                   child: child,
                 );
               },
-            );
+            ).then((_) => _loadPhysical()); // refresh after add dialog closes
           },
           child: const Icon(
             Icons.add,
@@ -65,7 +86,10 @@ class _ProgressByPhysicalState extends State<ProgressByPhysical> {
               children: [
                 SizedBox(
                   width: contentWidth,
-                  child: SummaryCardsPhysical(),
+                  child: SummaryCardsPhysical(
+                    interval: _physical?.interval('1week'), // show 1week summary by default
+                    isLoading: _isLoading,
+                  ),
                 ),
                 const SizedBox(height: 18),
                 SizedBox(
