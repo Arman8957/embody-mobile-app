@@ -8,6 +8,7 @@ import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/routes/app_routes.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path/path.dart' as p;
+import 'package:michaelcurranmc/features/create/controller/post_workout_controller.dart';
 import 'package:michaelcurranmc/features/create/model/post_workout_model.dart';
 import 'dart:convert';
 
@@ -23,6 +24,14 @@ class PostShareController extends GetxController {
   final RxBool isPosting = false.obs;
   final ImagePicker _picker = ImagePicker();
   final bool navigateToHome = false;
+  PostWorkoutcontroller? _postWorkoutController;
+  bool _hasPrefilledLatestWorkout = false;
+
+  @override
+  void onInit() {
+    super.onInit();
+    prefillLatestWorkout();
+  }
 
   bool get isVideoSelected {
     if (pickedImageFromGallery.value != null) {
@@ -46,6 +55,45 @@ class PostShareController extends GetxController {
     return false;
   }
 
+  Future<void> prefillLatestWorkout({bool force = false}) async {
+    if (!force && _hasPrefilledLatestWorkout) return;
+    _hasPrefilledLatestWorkout = true;
+    var succeeded = false;
+
+    try {
+      final bool controllerAlreadyRegistered =
+          Get.isRegistered<PostWorkoutcontroller>();
+      _postWorkoutController = controllerAlreadyRegistered
+          ? Get.find<PostWorkoutcontroller>()
+          : Get.put(PostWorkoutcontroller());
+
+      if (force ||
+          _postWorkoutController!.lastWorkout.value == null &&
+              _postWorkoutController!.workouts.isEmpty) {
+        await _postWorkoutController!.refreshData();
+      }
+
+      Workout? latest = _postWorkoutController!.lastWorkout.value;
+      latest ??= _postWorkoutController!.workouts.isNotEmpty
+          ? _postWorkoutController!.workouts.last
+          : null;
+
+      if (latest != null) {
+        setSelectedWorkout(latest);
+        succeeded = true;
+      } else {
+        debugPrint('DEBUG: No workout available to auto-select.');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('DEBUG: Failed to auto-select last workout: $e');
+      debugPrint('$stackTrace');
+    } finally {
+      if (!succeeded) {
+        _hasPrefilledLatestWorkout = false;
+      }
+    }
+  }
+
   void setSelectedWorkout(Workout workout) {
     selectedWorkout.value = workout;
     debugPrint(
@@ -62,6 +110,7 @@ class PostShareController extends GetxController {
     writeSomethingController.clear();
     contentController.clear();
     captionsController.clear();
+    _hasPrefilledLatestWorkout = false;
   }
 
   Future<void> pickPhotosVideos() async {
