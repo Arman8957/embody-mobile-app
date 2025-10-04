@@ -32,16 +32,15 @@ class PostShareController extends GetxController {
   bool _hasPrefilledLatestWorkout = false;
 
 
-  @override
-  void onInit() {
-    super.onInit();
-    _lastWorkoutWorker = ever<Workout?>(lastWorkout, (workout) {
-      if (workout != null) {
-        _prefillFromWorkout(workout);
-      }
-    });
-    ensureLastWorkoutLoaded();
-  }
+  // void onInit() {
+  //   super.onInit();
+  //   _lastWorkoutWorker = ever<Workout?>(lastWorkout, (workout) {
+  //     if (workout != null) {
+  //       _prefillFromWorkout(workout);
+  //     }
+  //   });
+  //   ensureLastWorkoutLoaded();
+  // }
 
 
   bool get isVideoSelected {
@@ -186,9 +185,6 @@ class PostShareController extends GetxController {
       isLoading.value = false;
     }
   }
-
-
-
 
   void clearSelectedWorkout() {
     selectedWorkout.value = null;
@@ -434,13 +430,10 @@ class PostShareController extends GetxController {
           colorText: Colors.white,
         );
         clearAllFields();
-
-        // Navigate based on navigateToHome flag
-        if (navigateToHome) {
-          Get.offAllNamed(AppRoute.bottomNavBar);
-        } else {
-          Get.back();
-        }
+        Get.offAllNamed(
+          AppRoute.bottomNavBar,
+          arguments: {'refresh': true},
+        );
       } else {
         Get.snackbar(
           'Failed',
@@ -461,7 +454,9 @@ class PostShareController extends GetxController {
       );
     } finally {
       isPosting.value = false;
-      if (Get.isSnackbarOpen) Get.back();
+      if (Get.isSnackbarOpen) {
+        Get.closeCurrentSnackbar();
+      }
     }
   }
 
@@ -648,7 +643,6 @@ class PostShareController extends GetxController {
           return;
        
         }
-
         Get.snackbar(
           'Success',
           'Post uploaded successfully! Linked to workout.',
@@ -657,13 +651,10 @@ class PostShareController extends GetxController {
           colorText: Colors.white,
         );
         clearAllFields();
-
-        // Navigate based on navigateToHome flag
-        if (navigateToHome) {
-          Get.offAllNamed(AppRoute.bottomNavBar);
-        } else {
-          Get.back();
-        }
+        Get.offAllNamed(
+          AppRoute.bottomNavBar,
+          arguments: {'refresh': true},
+        );
       } else {
         Get.snackbar(
           'Failed',
@@ -683,9 +674,11 @@ class PostShareController extends GetxController {
         colorText: Colors.white,
       );
     } finally {
-     isLoading.value = false;
-    isPosting.value = false;
-      if (Get.isSnackbarOpen) Get.back();
+      isLoading.value = false;
+      isPosting.value = false;
+      if (Get.isSnackbarOpen) {
+        Get.closeCurrentSnackbar();
+      }
     }
   }
 

@@ -1,4 +1,3 @@
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -71,14 +70,13 @@ class _ShareWorkoutState extends State<ShareWorkout> {
                           icon: const Icon(Icons.close, size: 20),
                           onPressed: () {
                             shareController.clearAllImages();
-                        
                             shareController.writeSomethingController.clear();
                             shareController.contentController.clear();
                             shareController.captionsController.clear();
                             shareController.tagsController.clear();
                             shareController.clearSelectedWorkout();
                             Get.back();
-                             Get.back();
+                            Get.back();
                           },
                         ),
                         const SizedBox(width: 8),
@@ -94,8 +92,8 @@ class _ShareWorkoutState extends State<ShareWorkout> {
                     Obx(() {
                       final hasWorkout =
                           (shareController.selectedWorkout.value ??
-                                  shareController.lastWorkout.value) !=
-                              null;
+                              shareController.lastWorkout.value) !=
+                          null;
                       final bool canShare =
                           hasWorkout && !shareController.isPosting.value;
 
@@ -103,13 +101,13 @@ class _ShareWorkoutState extends State<ShareWorkout> {
                         onTap: canShare
                             ? () async {
                                 await shareController.uploadworkoutPost();
-                                if (!shareController.isPosting.value &&
-                                    Get.isSnackbarOpen) {
-                                  Get.offNamed(
-                                    AppRoute.bottomNavBar,
-                                    arguments: {'refresh': true},
-                                  );
-                                }
+                                // if (!shareController.isPosting.value &&
+                                //     Get.isSnackbarOpen) {
+                                //   Get.offNamed(
+                                //     AppRoute.bottomNavBar,
+                                //     arguments: {'refresh': true},
+                                //   );
+                                // }
                               }
                             : null,
                         child: Container(
