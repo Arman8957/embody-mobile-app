@@ -419,8 +419,6 @@ class PostShareController extends GetxController {
           );
           return;
         }
-      
-
 
         Get.snackbar(
           'Success',
@@ -431,9 +429,7 @@ class PostShareController extends GetxController {
         );
         clearAllFields();
         Navigator.of(Get.context!).pop();
-        // Navigate back to the previous screen
-        // If you want to navigate back instead of to home, uncomment below:
-        // Navigate back to the previous screen
+       
       } else {
         Get.snackbar(
           'Failed',

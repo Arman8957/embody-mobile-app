@@ -40,7 +40,7 @@ class Authcontroller extends GetxController {
         'name': nameController.text.trim().toLowerCase(),
         'email': emailController.text.trim().toLowerCase(),
         'password': passwordController.text.trim(),
-        'displayName':displayNameController.text.trim().toLowerCase(),
+        'displayName': displayNameController.text.trim().toLowerCase(),
         'role': 'user', // 👔 Default role
       };
       print('🚀 Sending signup request...');
@@ -138,18 +138,15 @@ class Authcontroller extends GetxController {
   // 🔑 Login API call
   Future<void> login() async {
     try {
-
-if(emailController.text.isEmpty || passwordController.text.isEmpty){
-  Get.snackbar(
-    '❌ Missing Fields',
-    'Please enter both email and password',
-    backgroundColor: Colors.red,
-    colorText: Colors.white,
-  );
-  return;
-}
-
-
+      if (emailController.text.isEmpty || passwordController.text.isEmpty) {
+        Get.snackbar(
+          '❌ Missing Fields',
+          'Please enter both email and password',
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
 
       isloading.value = true;
 
@@ -171,9 +168,11 @@ if(emailController.text.isEmpty || passwordController.text.isEmpty){
         userid.value = loginResponse.user.id;
         // refreshToken.value = loginResponse.refreshToken;
 
-      await  StorageService.saveToken(
+        await StorageService.saveToken(
           loginResponse.accessToken,
+          loginResponse.refreshToken,
           loginResponse.user.id,
+          loginResponse.user.isVerified,
         );
 
         // Check email verification
