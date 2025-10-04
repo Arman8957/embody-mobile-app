@@ -17,7 +17,6 @@ import 'package:michaelcurranmc/features/workout/models/exercise_model.dart'
 import 'package:michaelcurranmc/features/workout/models/workout_model.dart';
 import 'package:michaelcurranmc/features/workout/screens/restday.dart';
 import 'package:michaelcurranmc/features/workout/widgets/add_exercise_dialog.dart';
-import 'package:michaelcurranmc/features/workout/widgets/plan_summery.dart';
 import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 import 'package:mime/mime.dart';
 

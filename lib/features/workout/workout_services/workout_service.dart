@@ -249,63 +249,69 @@ class WorkoutService extends GetxController {
 
   /// Post a new workout
   Future<Map<String, dynamic>?> postWorkout({
-    required String title,
-    required String description,
-    required List<Map<String, dynamic>> exercises,
-  }) async {
-    errorMessage.value = '';
+  required String title,
+  required String description,
+  required List<Map<String, dynamic>> exercises,
+}) async {
+  errorMessage.value = '';
+  // --- FIX 1: Set loading to true at the very beginning ---
+  isLoading.value = true;
 
-    try {
-      final token = await StorageService.token;
-      if (token == null) {
-        errorMessage.value = 'No authentication token found';
-        Get.snackbar('Error', errorMessage.value);
-        return null;
-      }
-
-      final payload = {
-        'user_id': await StorageService.userId,
-        'title': title,
-        'description': description,
-        'post': <dynamic>[],
-        'exercises': exercises,
-      };
-
-      final response = await http
-          .post(
-            Uri.parse('$baseurl/workout'),
-            headers: {
-              'Authorization': 'Bearer $token',
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode(payload),
-          )
-          .timeout(const Duration(seconds: 30));
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = jsonDecode(response.body);
-        Get.snackbar("Success", "Workout posted successfully!");
-        return data;
-      }
-
-      try {
-        final errorBody = jsonDecode(response.body);
-        errorMessage.value = errorBody.toString();
-      } catch (_) {
-        errorMessage.value =
-            'Failed: ${response.statusCode} - ${response.reasonPhrase}';
-      }
-
-      Get.snackbar('Error', errorMessage.value);
-      return null;
-    } on TimeoutException {
-      errorMessage.value = 'Request timed out. Please try again.';
-      Get.snackbar('Error', errorMessage.value);
-      return null;
-    } catch (e) {
-      errorMessage.value = 'Error: $e';
+  try {
+    final token = await StorageService.token;
+    if (token == null) {
+      errorMessage.value = 'No authentication token found';
       Get.snackbar('Error', errorMessage.value);
       return null;
     }
+
+    final payload = {
+      'user_id': await StorageService.userId,
+      'title': title,
+      'description': description,
+      'post': <dynamic>[],
+      'exercises': exercises,
+    };
+
+    final response = await http
+        .post(
+          Uri.parse('$baseurl/workout'),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode(payload),
+        )
+        .timeout(const Duration(seconds: 30));
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final data = jsonDecode(response.body);
+      Get.snackbar("Success", "Workout posted successfully!");
+      return data;
+    }
+
+    // Handle API errors that are not success codes
+    try {
+      final errorBody = jsonDecode(response.body);
+      errorMessage.value = errorBody.toString();
+    } catch (_) {
+      errorMessage.value = 'Failed: ${response.statusCode} - ${response.reasonPhrase}';
+    }
+    Get.snackbar('Error', errorMessage.value);
+    return null;
+
+  } on TimeoutException {
+    errorMessage.value = 'Request timed out. Please try again.';
+    Get.snackbar('Error', errorMessage.value);
+    return null;
+  } catch (e) {
+    errorMessage.value = 'Error: $e';
+    Get.snackbar('Error', errorMessage.value);
+    return null;
+  } finally {
+    // --- FIX 2: Always set loading to false before the function exits ---
+    // This `finally` block will run after the try/catch, guaranteeing the loading state is reset.
+    isLoading.value = false;
   }
+}
 }

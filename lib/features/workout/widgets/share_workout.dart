@@ -35,13 +35,13 @@ class _ShareWorkoutState extends State<ShareWorkout> {
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await workoutController.ensureLastWorkoutLoaded();
+      await shareController.ensureLastWorkoutLoaded();
       if (workoutController.workouts.isEmpty) {
         await workoutController.refreshData();
       }
-      if (mounted && shareController.selectedWorkout.value == null) {
-        await shareController.prefillLatestWorkout();
-      }
+      // if (mounted && shareController.selectedWorkout.value == null) {
+      //   await shareController.prefillLatestWorkout();
+      // }
     });
   }
 
@@ -78,6 +78,7 @@ class _ShareWorkoutState extends State<ShareWorkout> {
                             shareController.tagsController.clear();
                             shareController.clearSelectedWorkout();
                             Get.back();
+                             Get.back();
                           },
                         ),
                         const SizedBox(width: 8),
@@ -91,14 +92,17 @@ class _ShareWorkoutState extends State<ShareWorkout> {
                       ],
                     ),
                     Obx(() {
+                      final hasWorkout =
+                          (shareController.selectedWorkout.value ??
+                                  shareController.lastWorkout.value) !=
+                              null;
                       final bool canShare =
-                          shareController.selectedWorkout.value != null &&
-                          !shareController.isPosting.value;
+                          hasWorkout && !shareController.isPosting.value;
 
                       return GestureDetector(
                         onTap: canShare
                             ? () async {
-                                await shareController.uploadPost();
+                                await shareController.uploadworkoutPost();
                                 if (!shareController.isPosting.value &&
                                     Get.isSnackbarOpen) {
                                   Get.offNamed(
