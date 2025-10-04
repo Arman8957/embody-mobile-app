@@ -1,4 +1,3 @@
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -35,13 +34,13 @@ class _ShareWorkoutState extends State<ShareWorkout> {
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await workoutController.ensureLastWorkoutLoaded();
+      await shareController.ensureLastWorkoutLoaded();
       if (workoutController.workouts.isEmpty) {
         await workoutController.refreshData();
       }
-      if (mounted && shareController.selectedWorkout.value == null) {
-        await shareController.prefillLatestWorkout();
-      }
+      // if (mounted && shareController.selectedWorkout.value == null) {
+      //   await shareController.prefillLatestWorkout();
+      // }
     });
   }
 
@@ -71,12 +70,12 @@ class _ShareWorkoutState extends State<ShareWorkout> {
                           icon: const Icon(Icons.close, size: 20),
                           onPressed: () {
                             shareController.clearAllImages();
-                        
                             shareController.writeSomethingController.clear();
                             shareController.contentController.clear();
                             shareController.captionsController.clear();
                             shareController.tagsController.clear();
                             shareController.clearSelectedWorkout();
+                            Get.back();
                             Get.back();
                           },
                         ),
@@ -91,21 +90,24 @@ class _ShareWorkoutState extends State<ShareWorkout> {
                       ],
                     ),
                     Obx(() {
+                      final hasWorkout =
+                          (shareController.selectedWorkout.value ??
+                              shareController.lastWorkout.value) !=
+                          null;
                       final bool canShare =
-                          shareController.selectedWorkout.value != null &&
-                          !shareController.isPosting.value;
+                          hasWorkout && !shareController.isPosting.value;
 
                       return GestureDetector(
                         onTap: canShare
                             ? () async {
-                                await shareController.uploadPost();
-                                if (!shareController.isPosting.value &&
-                                    Get.isSnackbarOpen) {
-                                  Get.offNamed(
-                                    AppRoute.bottomNavBar,
-                                    arguments: {'refresh': true},
-                                  );
-                                }
+                                await shareController.uploadworkoutPost();
+                                // if (!shareController.isPosting.value &&
+                                //     Get.isSnackbarOpen) {
+                                //   Get.offNamed(
+                                //     AppRoute.bottomNavBar,
+                                //     arguments: {'refresh': true},
+                                //   );
+                                // }
                               }
                             : null,
                         child: Container(

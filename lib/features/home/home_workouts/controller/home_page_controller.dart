@@ -53,12 +53,24 @@ class HomePageController extends GetxController {
   String? userErrorMessage;
   final Map<String, Workout?> postWorkouts = {};
 
+  void _notifyPosts() => update(['posts']);
+  void _notifyUsers() => update(['users']);
+
   @override
   void onInit() {
     super.onInit();
     scrollController.addListener(_onScroll);
     fetchPosts();
     fetchSuggestedUsers();
+    
+  }
+   // ✅ FIX 2: Create a single method to handle all initial data loading.
+  Future<void> loadInitialData() async {
+    // We can fetch users and posts at the same time for better performance.
+    await Future.wait([
+      fetchSuggestedUsers(),
+      fetchPosts(), // Assuming you have a fetchPosts method
+    ]);
   }
 
   @override
@@ -71,7 +83,7 @@ class HomePageController extends GetxController {
 
   void onPageChanged(int index) {
     currentPage = index;
-    update();
+    _notifyPosts();
   }
 
   _WorkoutStats _calculateWorkoutStats(Workout? workout) {
@@ -122,14 +134,14 @@ class HomePageController extends GetxController {
 
     isLoadingMore = true;
     errorMessage = null;
-    update();
+    _notifyPosts();
 
     try {
       final token = await StorageService.token;
       if (token == null) {
         isLoadingMore = false;
         errorMessage = "No authentication token found. Please log in again.";
-        update();
+        _notifyPosts();
         Get.snackbar(
           'Error',
           'No authentication token found. Please log in again.',
@@ -211,30 +223,30 @@ class HomePageController extends GetxController {
         }
 
         hasMorePosts = hasNextPage;
-        update();
+        _notifyPosts();
       } else if (response.statusCode == 401) {
         await StorageService.logoutUser();
         errorMessage = "Session expired. Please log in again.";
-        update();
+        _notifyPosts();
         Get.snackbar('Error', 'Session expired. Please log in again.');
         Future.delayed(const Duration(seconds: 2), () {
           Get.offAllNamed('/login');
         });
       } else {
         errorMessage = "Failed to load posts. Code: ${response.statusCode}";
-        update();
+        _notifyPosts();
         Get.snackbar('Error', 'Failed to load posts: ${response.statusCode}');
       }
     } catch (e) {
       debugPrint("Error fetching posts: $e");
       errorMessage =
           "Something went wrong. Please check your internet connection.";
-      update();
+      _notifyPosts();
       Get.snackbar('Error', 'Failed to load posts: $e');
     }
 
     isLoadingMore = false;
-    update();
+    _notifyPosts();
   }
 
   Future<void> fetchSuggestedUsers() async {
@@ -242,7 +254,7 @@ class HomePageController extends GetxController {
 
     isLoadingUsers = true;
     userErrorMessage = null;
-    update();
+    _notifyUsers();
 
     try {
       final token = await StorageService.token;
@@ -250,7 +262,7 @@ class HomePageController extends GetxController {
         isLoadingUsers = false;
         userErrorMessage =
             "No authentication token found. Please log in again.";
-        update();
+        _notifyUsers();
         Get.snackbar(
           'Error',
           'No authentication token found. Please log in again.',
@@ -280,30 +292,30 @@ class HomePageController extends GetxController {
         final json = jsonDecode(response.body);
         final welcome = all_user_model.Welcome.fromJson(json);
         suggestedUsers = welcome.users;
-        update();
+        _notifyUsers();
       } else if (response.statusCode == 401) {
         await StorageService.logoutUser();
         userErrorMessage = "Session expired. Please log in again.";
-        update();
+        _notifyUsers();
         Get.snackbar('Error', 'Session expired. Please log in again.');
         Future.delayed(const Duration(seconds: 2), () {
           Get.offAllNamed('/login');
         });
       } else {
         userErrorMessage = "Failed to load users: ${response.statusCode}";
-        update();
+        _notifyUsers();
         Get.snackbar('Error', 'Failed to load users: ${response.statusCode}');
       }
     } catch (e) {
       debugPrint("Error fetching users: $e");
       userErrorMessage =
           "Something went wrong. Please check your internet connection.";
-      update();
+      _notifyUsers();
       Get.snackbar('Error', 'Failed to load users: $e');
     }
 
     isLoadingUsers = false;
-    update();
+    _notifyUsers();
   }
 
   void _onScroll() {
@@ -324,10 +336,12 @@ class HomePageController extends GetxController {
     hasMorePosts = true;
     errorMessage = null;
     userErrorMessage = null;
-    update();
+    _notifyPosts();
+    _notifyUsers();
     await Future.wait([
       fetchPosts(isVideoPage: isVideoPage),
       fetchSuggestedUsers(),
+      loadInitialData(),
     ]);
   }
 
@@ -376,7 +390,7 @@ class HomePageController extends GetxController {
     debugPrint(
       'Optimistic update: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}',
     );
-    update();
+    _notifyPosts();
 
     try {
       final response = await http.post(
@@ -408,14 +422,14 @@ class HomePageController extends GetxController {
             'Warning: likeCount did not change in API response, using optimistic count',
           );
         }
-        update();
+        _notifyPosts();
       } else {
         post['liked'] = oldLiked;
         post['like_count'] = oldCount;
         debugPrint(
           'Reverted: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}',
         );
-        update();
+        _notifyPosts();
         Get.snackbar('Error', 'Failed to toggle like: ${response.statusCode}');
         if (response.statusCode == 401) {
           await StorageService.logoutUser();
@@ -428,7 +442,7 @@ class HomePageController extends GetxController {
       debugPrint(
         'Reverted on error: post[${post['id']}]: liked=${post['liked']}, like_count=${post['like_count']}',
       );
-      update();
+      _notifyPosts();
       debugPrint('Error toggling like: $e');
       Get.snackbar('Error', 'Failed to toggle like. Check your connection.');
     }
