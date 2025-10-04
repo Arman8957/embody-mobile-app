@@ -59,6 +59,7 @@ class User {
         displayName: json["displayName"],
         role: json["role"],
         isVerified: json["isVerified"],
+        
         createdAt: DateTime.parse(json["createdAt"]),
     );
 

@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use, avoid_print
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -146,7 +148,7 @@ class _SuggestedUserCardState extends State<SuggestedUserCard> {
 
     return Container(
       width: 150,
-      height: 168,
+     
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
         color: const Color(0xFFF6FCF8),
@@ -162,7 +164,7 @@ class _SuggestedUserCardState extends State<SuggestedUserCard> {
         ],
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           CircleAvatar(
             radius: 30,

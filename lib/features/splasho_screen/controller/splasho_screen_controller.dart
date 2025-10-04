@@ -19,12 +19,23 @@ class SplashController extends GetxController {
       // Check if token exists
       final token = await StorageService.token;
       final userId = await StorageService.userId;
+      final isEmailVerified = await StorageService.isEmailVerified;
+      final refreshToken = await StorageService.refreshToken;
 
-      if (token == null || token.isEmpty) {
+      if (token == null || userId == null || token.isEmpty || userId.isEmpty) {
+        Get.snackbar('Failed', 'User not authenticated');
+        Get.toNamed(AppRoute.loginScreen);
+      } else if (isEmailVerified==false) {
+        Get.snackbar('Failed', 'Email not verified');
+        Get.toNamed(AppRoute.loginScreen);
+      } else if (refreshToken == null || refreshToken.isEmpty) {
+        Get.snackbar('Failed', 'Session expired, please login again');
         Get.toNamed(AppRoute.loginScreen);
       } else {
         debugPrint('✅ Token found: $token');
         debugPrint('✅ User ID found: $userId');
+        debugPrint('✅ Email verified: $isEmailVerified');
+        debugPrint('✅ Refresh Token found: $refreshToken');
         Get.offAllNamed(AppRoute.bottomNavBar);
       }
     } catch (e) {
