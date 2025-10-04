@@ -31,7 +31,6 @@ class PostShareController extends GetxController {
   Worker? _lastWorkoutWorker;
   bool _hasPrefilledLatestWorkout = false;
 
-
   // void onInit() {
   //   super.onInit();
   //   _lastWorkoutWorker = ever<Workout?>(lastWorkout, (workout) {
@@ -41,7 +40,6 @@ class PostShareController extends GetxController {
   //   });
   //   ensureLastWorkoutLoaded();
   // }
-
 
   bool get isVideoSelected {
     if (pickedImageFromGallery.value != null) {
@@ -421,6 +419,8 @@ class PostShareController extends GetxController {
           );
           return;
         }
+      
+
 
         Get.snackbar(
           'Success',
@@ -430,10 +430,10 @@ class PostShareController extends GetxController {
           colorText: Colors.white,
         );
         clearAllFields();
-        Get.offAllNamed(
-          AppRoute.bottomNavBar,
-          arguments: {'refresh': true},
-        );
+        Navigator.of(Get.context!).pop();
+        // Navigate back to the previous screen
+        // If you want to navigate back instead of to home, uncomment below:
+        // Navigate back to the previous screen
       } else {
         Get.snackbar(
           'Failed',
@@ -495,8 +495,7 @@ class PostShareController extends GetxController {
   Future<void> uploadworkoutPost() async {
     final XFile? file =
         pickedImageFromGallery.value ?? pickedImageFromCamera.value;
-    final Workout? workoutToShare =
-        selectedWorkout.value ?? lastWorkout.value;
+    final Workout? workoutToShare = selectedWorkout.value ?? lastWorkout.value;
 
     if (writeSomethingController.text.isEmpty) {
       Get.snackbar(
@@ -523,7 +522,6 @@ class PostShareController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
-
     }
 
     final workout = workoutToShare;
@@ -534,11 +532,7 @@ class PostShareController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
-
     }
-
-
-
 
     final fileSize = await File(file.path).length();
     if (fileSize > 10 * 1024 * 1024) {
@@ -548,7 +542,6 @@ class PostShareController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
-   
     }
 
     final mimeType = file.mimeType ?? _getMimeType(file.path);
@@ -566,7 +559,6 @@ class PostShareController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
-  
     }
 
     final token = await StorageService.token;
@@ -585,15 +577,13 @@ class PostShareController extends GetxController {
     final workoutId = workout.id;
     isLoading.value = true;
     isPosting.value = true;
-    
+
     Get.snackbar(
       'Posting...',
       'Uploading your post.',
       snackPosition: SnackPosition.BOTTOM,
       showProgressIndicator: true,
-
     );
-
 
     const String apiUrl = 'https://embody-michaelcurranmc.onrender.com/posts';
     try {
@@ -641,7 +631,6 @@ class PostShareController extends GetxController {
             colorText: Colors.white,
           );
           return;
-       
         }
         Get.snackbar(
           'Success',
@@ -651,10 +640,7 @@ class PostShareController extends GetxController {
           colorText: Colors.white,
         );
         clearAllFields();
-        Get.offAllNamed(
-          AppRoute.bottomNavBar,
-          arguments: {'refresh': true},
-        );
+        Get.offAllNamed(AppRoute.bottomNavBar, arguments: {'refresh': true});
       } else {
         Get.snackbar(
           'Failed',
