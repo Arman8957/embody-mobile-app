@@ -54,6 +54,9 @@ class _CreateplanState extends State<Createplan> {
   final WorkoutService workoutService = Get.put(WorkoutService());
   final Workoutcontroller workoutcontroller = Get.put(Workoutcontroller());
 
+  DateTime? _selectedDate;
+  bool _isPublic = false;
+
   // ---------- Helpers ----------
   // Convert API Exercise -> UI Exercise to fix type mismatch
   ui.Exercise _apiExerciseToUi(api.Exercise ex) {
@@ -84,9 +87,40 @@ class _CreateplanState extends State<Createplan> {
     );
   }
 
+  void _setSelectedDate(DateTime date) {
+    if (!mounted) {
+      _selectedDate = date;
+      return;
+    }
+    setState(() {
+      _selectedDate = date;
+    });
+  }
+
+  Future<void> _pickDate() async {
+    final initialDate = _selectedDate ?? DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+
+    if (picked != null) {
+      _setSelectedDate(picked);
+    }
+  }
+
   void _prefillFromObject(api.Workout prefillWorkout) {
     _titleController.text = prefillWorkout.title;
     _descriptionController.text = prefillWorkout.description;
+
+    final parsedDate = DateTime.tryParse(prefillWorkout.createdAt.toString());
+    if (parsedDate != null) {
+      _setSelectedDate(parsedDate);
+    }
+
+    _isPublic = prefillWorkout.isPublic;
 
     final newExercises = prefillWorkout.exercises
         .map(_apiExerciseToUi)
@@ -113,6 +147,46 @@ class _CreateplanState extends State<Createplan> {
     }
   }
 
+  Future<void> _handleSavePlan() async {
+    FocusScope.of(context).unfocus();
+
+    if (widget.workoutid == null || widget.workoutid!.isEmpty) {
+      Get.snackbar('Error', 'Workout ID is missing.');
+      return;
+    }
+
+    final title = _titleController.text.trim();
+    if (title.isEmpty) {
+      Get.snackbar('Error', 'Please add a workout title.');
+      return;
+    }
+
+    final selectedExercises = exercisecontroller.selectedExercises.toList(
+      growable: false,
+    );
+    if (selectedExercises.isEmpty) {
+      Get.snackbar('Error', 'Please add at least one exercise.');
+      return;
+    }
+
+    final selectedDate = _selectedDate ?? DateTime.now();
+
+    final success = await workoutcontroller.editWorkoutPlan(
+      workoutId: widget.workoutid!,
+      title: title,
+      description: _descriptionController.text.trim(),
+      addWorkoutDate: selectedDate,
+      exercises: selectedExercises,
+      isPublic: _isPublic,
+    );
+
+    if (success) {
+      if (mounted) {
+        Get.snackbar('Success', 'Plan saved successfully');
+      }
+    }
+  }
+
   void showPlanSummery(BuildContext context) {
     showDialog(
       context: context,
@@ -133,6 +207,8 @@ class _CreateplanState extends State<Createplan> {
     } else if (widget.workoutid != null && widget.workoutid!.isNotEmpty) {
       _loadAndPrefillFromApi();
     }
+
+    _selectedDate = _selectedDate ?? DateTime.now();
   }
 
   @override
@@ -223,20 +299,17 @@ class _CreateplanState extends State<Createplan> {
       },
     ),
     title: TextButton(
+      onPressed: _pickDate,
       child: Text(
-        // Check if prefill and createdAt are not null
-        widget.prefill?.createdAt != null
-            ? DateFormat(
-                'MMM dd, yyyy',
-              ).format(DateTime.parse(widget.prefill!.createdAt.toString()))
-            : 'N/A',
+        _selectedDate != null
+            ? DateFormat('MMM dd, yyyy').format(_selectedDate!)
+            : 'Select Date',
         style: getTextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
         ),
       ),
-      onPressed: () {},
     ),
 
     centerTitle: true,
@@ -265,82 +338,7 @@ class _CreateplanState extends State<Createplan> {
                   child: Center(
                     child: TextButton(
                       onPressed: () async {
-                        // if (_titleController.text.isEmpty ||
-                        //     exercisecontroller
-                        //         .selectedExercises.isEmpty) {
-                        //   Get.snackbar(
-                        //     'Error',
-                        //     'Please add a title and at least one exercise',
-                        //   );
-                        //   return;
-                        // }
-
-                        // String normalizeDuration(dynamic duration) {
-                        //   try {
-                        //     if (duration == null) return '0';
-                        //     if (duration is int) return duration.toString();
-                        //     final str = duration.toString();
-                        //     if (str.contains(':')) {
-                        //       final parts =
-                        //           str.split(':').map(int.parse).toList();
-                        //       int secs = 0;
-                        //       if (parts.length == 2) {
-                        //         secs = parts[0] * 60 + parts[1];
-                        //       } else if (parts.length == 3) {
-                        //         secs = parts[0] * 3600 +
-                        //             parts[1] * 60 +
-                        //             parts[2];
-                        //       }
-                        //       return secs.toString();
-                        //     }
-                        //     int.parse(str); // validate numeric string
-                        //     return str;
-                        //   } catch (_) {
-                        //     return '0';
-                        //   }
-                        // }
-
-                        // final exercisesPayload = exercisecontroller
-                        //     .selectedExercises
-                        //     .map((e) {
-                        //   final setsList = e.sets.map((s) {
-                        //     return {
-                        //       'setNumber': s.setNumber,
-                        //       'weight': s.weight,
-                        //       'reps': s.reps,
-                        //       // ignore: unnecessary_type_check
-                        //       'distanceKm': (s.distanceKm is num)
-                        //           ? s.distanceKm
-                        //           : num.tryParse(
-                        //                 s.distanceKm.toString(),
-                        //               ) ??
-                        //               0,
-                        //       'duration': normalizeDuration(s.duration),
-                        //     };
-                        //   }).toList();
-
-                        //   return {
-                        //     'name': e.name,
-                        //     'type': e.type ?? '',
-                        //     'sets': setsList,
-                        //   };
-                        // }).toList();
-
-                        // final response = await workoutService.postWorkout(
-                        //   title: _titleController.text,
-                        //   description: _descriptionController.text,
-                        //   exercises: exercisesPayload,
-                        // );
-
-                        // if (response != null) {
-                        //   showCongratulationsDialog(context);
-                        //   workoutcontroller.refreshData();
-                        //   _titleController.clear();
-                        //   _descriptionController.clear();
-                        //   exercisecontroller.selectedExercises.clear();
-                        // }
-
-                        showPlanSummery(context);
+                        await _handleSavePlan();
                       },
                       child: Text(
                         'Save Plan',

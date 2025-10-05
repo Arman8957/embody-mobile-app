@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:get/route_manager.dart';
@@ -19,6 +20,8 @@ import 'package:michaelcurranmc/features/workout/screens/restday.dart';
 import 'package:michaelcurranmc/features/workout/widgets/add_exercise_dialog.dart';
 import 'package:michaelcurranmc/features/workout/widgets/share_workout.dart';
 import 'package:mime/mime.dart';
+import 'package:intl/intl.dart';
+import 'package:michaelcurranmc/features/workout/workout_services/workout_service.dart';
 
 class Workoutcontroller extends GetxController {
   RxString searchQuery = ''.obs;
@@ -30,6 +33,8 @@ class Workoutcontroller extends GetxController {
   final Rxn<Workout> lastWorkout = Rxn<Workout>();
   var isLoading = false.obs;
   var istimeractive = false.obs;
+
+  final WorkoutService workoutService = Get.put(WorkoutService());
 
   RxInt hour = 0.obs;
   RxInt minute = 0.obs;
@@ -70,6 +75,61 @@ class Workoutcontroller extends GetxController {
       return lastWorkout.value;
     } catch (_) {
       return null;
+    }
+  }
+
+  Future<bool> editWorkoutPlan({
+    required String workoutId,
+    required String title,
+    required String description,
+    required DateTime addWorkoutDate,
+    bool isPublic = false,
+    required List<exercise_model.Exercise> exercises,
+  }) async {
+    try {
+      final formattedDate = DateFormat('yyyy-MM-dd').format(addWorkoutDate);
+
+      final primaryType = exercises.isNotEmpty
+          ? (exercises.first.type?.toString() ?? 'strength')
+          : 'strength';
+
+      final exercisesPayload = exercises.map((exercise) {
+        final setsPayload = exercise.sets.map((set) {
+          return {
+            'setNumber': set.setNumber,
+            'weight': set.weight,
+            'reps': set.reps,
+            'distanceKm': set.distanceKm,
+            'duration': set.duration,
+          };
+        }).toList();
+
+        return {
+          'name': exercise.name,
+          'type': exercise.type?.toString() ?? 'strength',
+          'sets': setsPayload,
+        };
+      }).toList();
+
+      final response = await workoutService.editWorkout(
+        workoutId: workoutId,
+        title: title,
+        description: description,
+        type: primaryType,
+        addWorkoutDate: formattedDate,
+        isPublic: isPublic,
+        exercises: exercisesPayload,
+      );
+
+      if (response != null) {
+        await refreshData();
+        return true;
+      }
+
+      return false;
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to update workout: $e');
+      return false;
     }
   }
 
@@ -237,8 +297,6 @@ class Workoutcontroller extends GetxController {
       builder: (_) => AddExerciseDialog(),
     );
   }
-
-
 
   void showSavePlanDialog(BuildContext context) {
     showDialog(
