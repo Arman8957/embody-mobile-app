@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
+import 'package:michaelcurranmc/features/payment/screen/subscription.dart';
 import 'package:michaelcurranmc/features/profile/widget/premium_button.dart';
 import 'package:michaelcurranmc/features/profile/widget/profile_appbar.dart';
 import 'package:michaelcurranmc/features/profile/widget/customdropdown.dart';
@@ -248,7 +249,11 @@ Widget _subscriptioncontainer(BuildContext context) {
             ),
           ],
         ),
-        _buildrow1(context, text: "Edit Profile", elements: PremiumButton()),
+        _buildrow1(context, text: "Edit Profile", elements: PremiumButton(
+          onTap: () {
+           Get.to(() => Subscription());
+          },
+        )),
         _buildrow1(
           context,
           text: "Amount",

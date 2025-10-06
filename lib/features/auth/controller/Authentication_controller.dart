@@ -43,8 +43,6 @@ class Authcontroller extends GetxController {
         'displayName': displayNameController.text.trim().toLowerCase(),
         'role': 'user', // 👔 Default role
       };
-      print('🚀 Sending signup request...');
-      print('📦 Request body: $requestBody');
 
       // 🌐 Make HTTP POST request
       final response = await http
@@ -63,26 +61,17 @@ class Authcontroller extends GetxController {
             },
           );
 
-      print('📡 Response status: ${response.statusCode}');
-      print('📋 Response body: ${response.body}');
-
       // ✅ Handle successful response
       if (response.statusCode == 200 || response.statusCode == 201) {
-        print('Decoding..');
         final jsonResponse = jsonDecode(response.body);
-        print('Decoaded......');
 
-        print('Sign up json loading...');
         final signupResponse = User.fromJson(jsonResponse);
         AppLoggerHelper.debug(signupResponse.user.email.toString());
-        print('Sign up json loaded........');
 
         // 💾 Store user data and token
         // currentUser.value = signupResponse.user;
         accessToken.value = signupResponse.accessToken;
         isEmailVerified = signupResponse.user.isVerified.obs;
-
-        print('✅ Signup successful: ${signupResponse.message}');
 
         // 🎉 Show success message
         Get.snackbar(
@@ -106,7 +95,6 @@ class Authcontroller extends GetxController {
         final errorMsg = errorResponse['message'] ?? 'Signup failed';
 
         errorMessage.value = '❌ $errorMsg';
-        print('❌ Signup failed: $errorMsg');
 
         // 🚨 Show error snackbar
         Get.snackbar(
@@ -119,7 +107,7 @@ class Authcontroller extends GetxController {
       }
     } catch (e) {
       // 💥 Handle exceptions
-      print('💥 Signup error: $e');
+
       errorMessage.value = '💥 ${e.toString()}';
 
       Get.snackbar(

@@ -10,8 +10,8 @@ class ImagePath {
   static const String profile = 'assets/images/profile.png';
   static const String profile1 = 'assets/images/profile1.png';
   static const String notification = 'assets/images/notification.png';
-  static const String coverpic = 'assets/images/coverpic.png';
-  static const String profilepic = 'assets/images/profilepic.png';
+  static const String coverpic = 'assets/images/coverimage.jpg';
+  static const String profilepic = 'assets/images/profilepic.jpg';
   static const String camera = 'assets/images/camera.png';
   static const String check = 'assets/images/check.png';
   static const String medal = 'assets/images/medal.png';
