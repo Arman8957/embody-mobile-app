@@ -78,7 +78,7 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                                   user.userImageUrl,
                                   width: 120,
                                   height: 120,
-                                  fit: BoxFit.cover,
+                                  fit: BoxFit.contain,
                                   errorBuilder: (context, error, stackTrace) =>
                                       Image.asset(
                                         ImagePath.profilepic,
@@ -87,10 +87,14 @@ class _ProfileOverviewState extends State<ProfileOverview> {
                                       ),
                                 ),
                               )
-                            : Image.asset(
-                                ImagePath.profilepic,
-                                width: 120,
-                                height: 120,
+                            : ClipRRect(
+                                borderRadius: BorderRadius.circular(60),
+                                child: Image.asset(
+                                  ImagePath.profilepic,
+                                  width: 120,
+                                  height: 120,
+                                  fit: BoxFit.contain,
+                                ),
                               ),
                       ),
                     ],

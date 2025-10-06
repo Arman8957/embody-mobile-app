@@ -1,0 +1,3 @@
+<resources>
+    <string name="default_payment_method_redirect_scheme">flutterstripe</string>
+</resources>

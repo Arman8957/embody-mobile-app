@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
-import 'package:michaelcurranmc/features/profile/UserProfile/screens/subscription.dart';
+import 'package:michaelcurranmc/features/payment/screen/subscription.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_plan.dart';
 import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
@@ -189,7 +189,7 @@ class _TamplateslistState extends State<Tamplateslist> {
                 color: Color(0xFFF06A3D),
                 decoration: TextDecoration.underline,
               ),
-              recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => const Subscription()),
+              recognizer: TapGestureRecognizer()..onTap = () => Get.to(() =>  Subscription()),
             ),
             const WidgetSpan(child: SizedBox(width: 4)),
             const TextSpan(text: 'to create unlimited templates.'),
