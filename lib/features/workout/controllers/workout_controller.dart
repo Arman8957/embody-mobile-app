@@ -99,7 +99,7 @@ class Workoutcontroller extends GetxController {
             'setNumber': set.setNumber,
             'weight': set.weight,
             'reps': set.reps,
-            'distanceKm': set.distanceKm,
+            'distance_km': set.distanceKm,
             'duration': set.duration,
           };
         }).toList();
