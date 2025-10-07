@@ -101,11 +101,13 @@ class WorkoutSet {
   final int reps;
   final int weight;
   final String duration;
+  final int? distanceKm;
 
   WorkoutSet({
     required this.reps,
     required this.weight,
     required this.duration,
+    this.distanceKm ,
   });
 
   factory WorkoutSet.fromJson(Map<String, dynamic> json) {
@@ -113,11 +115,13 @@ class WorkoutSet {
       reps: json['reps'] ?? 0,
       weight: json['weight'] ?? 0,
       duration: json['duration']?.toString() ?? "0",
+      distanceKm: json['distance_km'] ?? 0,
     );
   }
   Map<String, dynamic> toJson() => {
         'reps': reps,
         'weight': weight,
+        'distance_km': distanceKm,
         'duration': duration,
       };
 }

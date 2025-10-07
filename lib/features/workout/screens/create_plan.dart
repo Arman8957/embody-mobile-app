@@ -200,6 +200,8 @@ class _CreateplanState extends State<Createplan> {
   void initState() {
     super.initState();
     debugPrint('Createpaln Workout ID: ${widget.workoutid}');
+    debugPrint('Fetching user prefell ${widget.prefill}');
+    debugPrint('Fetching user prefell ${widget.prefill?.exercises.map((e) => e.toJson()).toList()}');
 
     if (widget.prefill != null) {
       _prefillFromObject(widget.prefill!);

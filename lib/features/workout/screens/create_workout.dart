@@ -64,7 +64,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
         exerciseId: ex.id,
         weight: s.weight,
         reps: s.reps,
-        distanceKm: 0, // default if API lacks distance
+        distanceKm: s.distanceKm!, // default if API lacks distance
         duration: s.duration,
       );
     }).toList();
@@ -110,6 +110,8 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   void initState() {
     super.initState();
 progressseervice.fetchUserProgress();
+debugPrint('Fetching user prefell ${widget.prefill?.exercises.map((e) => e.toJson()).toList()}');
+
 
     if (widget.prefill != null) {
       _prefillFromObject(widget.prefill!);
@@ -288,13 +290,7 @@ progressseervice.fetchUserProgress();
                                   'setNumber': s.setNumber,
                                   'weight': s.weight,
                                   'reps': s.reps,
-                                  // ignore: unnecessary_type_check
-                                  'distanceKm': (s.distanceKm is num)
-                                      ? s.distanceKm
-                                      : num.tryParse(
-                                            s.distanceKm.toString(),
-                                          ) ??
-                                          0,
+                                  'distance_km': s.distanceKm,
                                   'duration': normalizeDuration(s.duration),
                                 };
                               }).toList();

@@ -1,6 +1,7 @@
 // profile_controller.dart
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get/Get.dart' hide FormData, MultipartFile, Response;
 import 'package:path/path.dart' as p;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
@@ -34,9 +35,10 @@ class ProfileController extends GetxController {
   static const int _postsPerPage = 5;
 
   @override
-  void onInit() {
+  void onInit() async{
     super.onInit();
     initializeUser();
+    
   }
 
   Future<void> initializeUser() async {
@@ -51,7 +53,7 @@ class ProfileController extends GetxController {
         Get.toNamed('/login');
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to initialize user: $e');
+      debugPrint('Error initializing user: $e');
     }
   }
 
