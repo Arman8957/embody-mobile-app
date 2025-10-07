@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:michaelcurranmc/core/common/styles/global_text_style.dart';
 import 'package:michaelcurranmc/core/utils/constants/colors.dart';
 import 'package:michaelcurranmc/features/workout/controllers/workout_controller.dart';
+import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
 import 'package:michaelcurranmc/features/workout/widgets/plan_card.dart';
 
 class PlansList extends StatelessWidget {
@@ -59,6 +60,9 @@ class PlansList extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final workout = workoutcontroller.workouts[index];
                   return PlanCard(
+                    onStartNow: () {
+                      Get.to(() => CreateWorkout(prefill: workout));
+                    },
                     workout: workout, // Pass the Workout model directly
                   );
                 },
