@@ -62,7 +62,7 @@ class Workout_page extends StatelessWidget {
                     onTap: () {
                    
                     Get.to(() => CreateWorkout());
-                     controller.startTimer();
+              
                     
                     },
                     
@@ -165,7 +165,7 @@ Widget _CalendarHeaderWidget(BuildContext context) {
                   PopupMenuItem(
                     onTap: () {
                       Get.to(() => CreateWorkout());
-                      workoutcontroller.startTimer();
+                    
                     },
                     child: Container(
                       width: double.infinity,

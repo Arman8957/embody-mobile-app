@@ -7,10 +7,15 @@ import 'package:michaelcurranmc/features/profile/UserProfile/controllers/profile
 import 'package:michaelcurranmc/features/profile/UserProfile/screens/friends.dart';
 import 'package:michaelcurranmc/features/profile/widget/coustom_card.dart';
 import 'package:michaelcurranmc/features/profile/widget/posts_card.dart';
-import 'package:michaelcurranmc/features/profile/widget/strength_card.dart';
-import 'package:intl/intl.dart';
-import 'package:michaelcurranmc/features/workout/screens/addplan.dart';
+import 'package:michaelcurranmc/features/progress/model/progress_model.dart';
+import 'package:michaelcurranmc/features/progress/progressbydates/widget/progress_shimmer.dart';
+import 'package:michaelcurranmc/features/progress/services/progress_services.dart';
+import 'package:michaelcurranmc/features/workout/models/workout_model.dart'
+    as api;
 import 'package:michaelcurranmc/features/workout/screens/create_plan.dart';
+import 'package:michaelcurranmc/features/workout/screens/create_workout.dart';
+import 'package:michaelcurranmc/features/workout/widgets/body_strengthcard.dart';
+import 'package:michaelcurranmc/features/workout/widgets/card_shimmer.dart';
 
 class FriendsTabbaritem extends StatelessWidget {
   final ProfileController controller;
@@ -33,100 +38,137 @@ class FriendsTabbaritem extends StatelessWidget {
   }
 }
 
-class _FriendOverviewTab extends StatelessWidget {
+class _FriendOverviewTab extends StatefulWidget {
   final ProfileController controller;
 
   const _FriendOverviewTab({required this.controller});
 
   @override
+  State<_FriendOverviewTab> createState() => _FriendOverviewTabState();
+}
+
+class _FriendOverviewTabState extends State<_FriendOverviewTab> {
+  late final Future<ProgressModel> _progressFuture;
+  final ProgressService _progressService = ProgressService();
+
+  @override
+  void initState() {
+    super.initState();
+    _progressFuture = _progressService.fetchUserProgress();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (controller.isLoadingFriendWorkouts.value) {
-        return const Center(child: CircularProgressIndicator());
+      if (widget.controller.isLoadingFriendWorkouts.value) {
+        return const Center(child: ShimmerCardPlaceholder());
       }
 
-      final List<FriendWorkout> workouts = controller.friendWorkouts;
+      final List<FriendWorkout> workouts = widget.controller.friendWorkouts;
 
       if (workouts.isEmpty) {
         return const Center(child: Text('No workouts available.'));
       }
 
-      final int totalWorkouts = workouts.length;
-      final int totalExercises = workouts.fold(
-        0,
-        (sum, workout) => sum + workout.totalExercises,
-      );
-      final int totalSets = workouts.fold(
-        0,
-        (sum, workout) => sum + workout.totalSets,
-      );
-
       return ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  CoustomCard(
-                    value: '$totalWorkouts',
-                    title: 'Workouts',
-                    color: const Color(0xffEDFCF2),
-                    borderColor: const Color(0xff57C773),
-                  ),
-                  CoustomCard(
-                    value: '$totalExercises',
-                    title: 'Exercises',
-                    color: const Color(0xffEFF8FF),
-                    borderColor: const Color(0xff1570EF),
-                  ),
-                  CoustomCard(
-                    value: '$totalSets',
-                    title: 'Sets',
-                    color: const Color(0xffFEF6EE),
-                    borderColor: const Color(0xffF04438),
-                  ),
-                ],
-              ),
-              SizedBox(height: 16),
-              Row(
-                children: [
-                  Icon(Iconsax.clock, color: const Color(0xff4D5761)),
-                  SizedBox(width: 8),
-                  Text(
-                    'Workout Plans',
+          FutureBuilder<ProgressModel>(
+            future: _progressFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const SizedBox(
+                  height: 90,
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+
+              if (snapshot.hasError || snapshot.data == null) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    'Unable to load progress summary.',
                     style: getTextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xff4D5761),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black,
                     ),
                   ),
+                );
+              }
+
+              final ProgressModel progress = snapshot.data!;
+              final ProgressSummary summary = progress.twoWeeks;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      CoustomCard(
+                        value: '${summary.totalWorkouts}',
+                        title: 'Workouts',
+                        color: const Color(0xffEDFCF2),
+                        borderColor: const Color(0xff57C773),
+                      ),
+                      CoustomCard(
+                        value: '${progress.streak} Days',
+                        title: 'Streak',
+                        color: const Color(0xffEFF8FF),
+                        borderColor: const Color(0xff1570EF),
+                      ),
+                      CoustomCard(
+                        value: '${summary.totalWeightLifted} KG',
+                        title: 'Volume',
+                        color: const Color(0xffFEF6EE),
+                        borderColor: const Color(0xffF04438),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Icon(Iconsax.clock, color: const Color(0xff4D5761)),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Workout Plans',
+                        style: getTextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xff4D5761),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                 ],
-              ),
-            ],
+              );
+            },
           ),
-          const SizedBox(height: 16),
           ...workouts.map((workout) {
-            final stats = _FriendWorkoutStats.fromWorkout(workout);
-            final createdLabel = stats.dateLabel;
+            final api.Workout mappedWorkout = _convertFriendWorkout(workout);
+
             return Padding(
               padding: const EdgeInsets.only(bottom: 16),
-              child: Strengthcard(
-                title: workout.title.isNotEmpty
-                    ? workout.title
-                    : 'Untitled Workout',
-                date: createdLabel,
-                exes: stats.totalExercises.toString(),
-                sets: stats.totalSets.toString(),
-                reps: stats.totalReps.toString(),
-                duration: stats.durationLabel,
-                volume: stats.volumeLabel,
-                onAdd: () {
-                  Get.to(Createplan());
+              child: BodyStrengthCard(
+                workout: mappedWorkout,
+                onStartNow: () {
+                  Get.to(
+                    () => CreateWorkout(
+                      prefill: mappedWorkout,
+                      workoutid: mappedWorkout.id,
+                    ),
+                  );
                 },
-                onClose: null,
+                onAddToPlan: () {
+                  Get.to(
+                    () => Createplan(
+                      prefill: mappedWorkout,
+                      workoutid: mappedWorkout.id,
+                    ),
+                  );
+                },
               ),
             );
           }),
@@ -134,54 +176,6 @@ class _FriendOverviewTab extends StatelessWidget {
         ],
       );
     });
-  }
-}
-
-class _FriendWorkoutStats {
-  _FriendWorkoutStats({
-    required this.totalExercises,
-    required this.totalSets,
-    required this.totalReps,
-    required this.totalDuration,
-    required this.totalVolume,
-    required this.createdAt,
-  });
-
-  final int totalExercises;
-  final int totalSets;
-  final int totalReps;
-  final int totalDuration;
-  final int totalVolume;
-  final DateTime? createdAt;
-
-  static final DateFormat _dateFormat = DateFormat('EEE, MMM d, yyyy');
-
-  String get dateLabel =>
-      createdAt != null ? _dateFormat.format(createdAt!) : 'Unknown date';
-  String get durationLabel => totalDuration > 0 ? '$totalDuration' : '0';
-  String get volumeLabel => totalVolume > 0 ? '$totalVolume' : '0';
-
-  factory _FriendWorkoutStats.fromWorkout(FriendWorkout workout) {
-    int reps = 0;
-    int duration = 0;
-    int volume = 0;
-
-    for (final exercise in workout.exercises) {
-      for (final set in exercise.sets) {
-        reps += set.reps;
-        duration += int.tryParse(set.duration) ?? 0;
-        volume += (set.weight * set.reps);
-      }
-    }
-
-    return _FriendWorkoutStats(
-      totalExercises: workout.totalExercises,
-      totalSets: workout.totalSets,
-      totalReps: reps,
-      totalDuration: duration,
-      totalVolume: volume,
-      createdAt: workout.createdAt,
-    );
   }
 }
 
@@ -198,7 +192,7 @@ class _FriendPostsTab extends StatelessWidget {
       final hasNext = controller.friendHasNextPage.value;
 
       if (posts.isEmpty && isLoading) {
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: ShimmerCardPlaceholder());
       }
 
       if (posts.isEmpty) {
@@ -222,7 +216,7 @@ class _FriendPostsTab extends StatelessWidget {
             if (index == posts.length) {
               return const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: ShimmerCardPlaceholder()),
               );
             }
             return PostsCard(post: posts[index]);
@@ -231,4 +225,35 @@ class _FriendPostsTab extends StatelessWidget {
       );
     });
   }
+}
+
+api.Workout _convertFriendWorkout(FriendWorkout workout) {
+  return api.Workout(
+    id: workout.id,
+    title: workout.title,
+    description: workout.description ?? '',
+    isPublic: workout.isPublic,
+    timerActive: workout.timerActive,
+    createdAt: workout.createdAt?.toIso8601String() ?? '',
+    exercises: workout.exercises
+        .map(
+          (exercise) => api.Exercise(
+            id: exercise.id,
+            name: exercise.name,
+            type: exercise.type,
+            sets: exercise.sets
+                .map(
+                  (set) => api.WorkoutSet(
+                    reps: set.reps,
+                    weight: set.weight,
+                    duration: set.duration,
+                    distanceKm: set.distanceKm ?? 0,
+                  ),
+                )
+                .toList(),
+          ),
+        )
+        .toList(),
+    user: api.User(id: workout.user.id, displayName: workout.user.displayName),
+  );
 }

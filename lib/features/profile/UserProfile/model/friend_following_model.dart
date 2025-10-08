@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 class FriendFollowing {
   final String id;
   final String email;

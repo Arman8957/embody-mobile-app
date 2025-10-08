@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:michaelcurranmc/features/progress/progressbyphysical/widget/stat_cards_physical.dart';
 import 'package:michaelcurranmc/features/progress/model/physical_interval.dart';
+import 'package:michaelcurranmc/features/progress/model/weight_summary.dart';
+import 'package:michaelcurranmc/features/progress/progressbyphysical/widget/stat_cards_physical.dart';
 
 class SummaryCardsPhysical extends StatelessWidget {
   final PhysicalInterval? interval;
   final bool isLoading;
+  final WeightSummary? weightSummary;
 
   const SummaryCardsPhysical({
     super.key,
     this.interval,
     this.isLoading = false,
+    this.weightSummary,
   });
 
   String _formatDouble(double? v, {int fractionDigits = 1}) {
@@ -20,9 +23,21 @@ class SummaryCardsPhysical extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bmiDisplay = isLoading ? '...' : _formatDouble(interval?.avgBmi, fractionDigits: 2);
-    final weightDisplay = isLoading ? '...' : _formatDouble(interval?.avgWeightKg, fractionDigits: 1) + ' Kg';
-    final fatDisplay = isLoading ? '...' : _formatDouble(interval?.avgFatPercentage, fractionDigits: 1) + '%';
-    final vo2Display = isLoading ? '...' : _formatDouble(interval?.avgVo2Max, fractionDigits: 1);
+    final avgWeight = weightSummary?.averageWeightKg ??
+        interval?.avgWeightKg;
+    final records = weightSummary?.recordCount;
+    final weightDisplay = isLoading
+        ? '...'
+        : '${_formatDouble(avgWeight, fractionDigits: 1)} Kg';
+    final weightLabelSuffix = (records != null && !isLoading)
+        ? ' (${records.toString()} records)'
+        : '';
+    final fatDisplay = isLoading
+        ? '...'
+        : '${_formatDouble(interval?.avgFatPercentage, fractionDigits: 1)}%';
+    final vo2Display = isLoading
+        ? '...'
+        : _formatDouble(interval?.avgVo2Max, fractionDigits: 1);
 
     return SizedBox(
       width: 343,
@@ -37,7 +52,7 @@ class SummaryCardsPhysical extends StatelessWidget {
           StatCardsPhysical(
             emoji: "",
             value: weightDisplay,
-            label: "Avg Weight",
+            label: "Avg Weight$weightLabelSuffix",
             color: Colors.redAccent,
           ),
           StatCardsPhysical(

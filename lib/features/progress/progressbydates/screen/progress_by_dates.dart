@@ -124,7 +124,9 @@ class _ProgressByDatesState extends State<ProgressByDates> {
             Expanded(
               child: _isGymSelected
                   ? _buildGymTab()
-                  : const ProgressByPhysical(),
+                  : ProgressByPhysical(
+                      filter: _selectedFilter,
+                    ),
             ),
           ],
         ),

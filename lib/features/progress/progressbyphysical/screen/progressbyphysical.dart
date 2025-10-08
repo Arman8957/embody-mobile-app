@@ -1,16 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart'; // Needed for the line chart
-import 'package:michaelcurranmc/features/progress/progressbyphysical/screen/progressphysicaladd.dart';
-import '../../progressbydates/widget/weight_chart.dart';
-import '../widget/summary_card_physical.dart';
 import 'dart:ui';
 
-// NEW imports
-import 'package:michaelcurranmc/features/progress/services/progress_services.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:michaelcurranmc/features/progress/model/weight_summary.dart';
+import 'package:michaelcurranmc/features/progress/progressbydates/widget/weight_chart.dart';
+import 'package:michaelcurranmc/features/progress/progressbyphysical/screen/progressphysicaladd.dart';
+import 'package:michaelcurranmc/features/progress/progressbyphysical/widget/summary_card_physical.dart';
 import 'package:michaelcurranmc/features/progress/services/physical_progress.dart';
+import 'package:michaelcurranmc/features/progress/services/progress_services.dart';
 
 class ProgressByPhysical extends StatefulWidget {
-  const ProgressByPhysical({super.key});
+  final String filter;
+
+  const ProgressByPhysical({
+    super.key,
+    required this.filter,
+  });
 
   @override
   State<ProgressByPhysical> createState() => _ProgressByPhysicalState();
@@ -19,6 +24,7 @@ class ProgressByPhysical extends StatefulWidget {
 class _ProgressByPhysicalState extends State<ProgressByPhysical> {
   final ProgressService _progressService = ProgressService();
   PhysicalProgress? _physical;
+  Map<String, WeightSummary>? _weightSummary;
   bool _isLoading = true;
 
   @override
@@ -29,10 +35,14 @@ class _ProgressByPhysicalState extends State<ProgressByPhysical> {
 
   Future<void> _loadPhysical() async {
     setState(() => _isLoading = true);
-    final res = await _progressService.fetchAllPhysicalProgress();
+    final results = await Future.wait([
+      _progressService.fetchAllPhysicalProgress(),
+      _progressService.fetchWeightSummary(),
+    ]);
     if (!mounted) return;
     setState(() {
-      _physical = res;
+      _physical = results[0] as PhysicalProgress?;
+      _weightSummary = results[1] as Map<String, WeightSummary>;
       _isLoading = false;
     });
   }
@@ -40,6 +50,8 @@ class _ProgressByPhysicalState extends State<ProgressByPhysical> {
   @override
   Widget build(BuildContext context) {
     final double contentWidth = MediaQuery.of(context).size.width * 0.9;
+    final String physicalKey = _mapFilterToPhysicalKey(widget.filter);
+    final String weightKey = _mapFilterToWeightKey(widget.filter);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -52,7 +64,7 @@ class _ProgressByPhysicalState extends State<ProgressByPhysical> {
               context: context,
               barrierDismissible: true,
               barrierLabel: "Progress Add",
-              barrierColor: Colors.black.withOpacity(0.3),
+              barrierColor: Colors.black.withValues(alpha: 0.3),
               pageBuilder: (context, anim1, anim2) {
                 return BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
@@ -87,14 +99,19 @@ class _ProgressByPhysicalState extends State<ProgressByPhysical> {
                 SizedBox(
                   width: contentWidth,
                   child: SummaryCardsPhysical(
-                    interval: _physical?.interval('1week'), // show 1week summary by default
+                    interval: _physical?.interval(physicalKey),
+                    weightSummary: _weightSummary?[weightKey],
                     isLoading: _isLoading,
                   ),
                 ),
                 const SizedBox(height: 18),
                 SizedBox(
                   width: contentWidth,
-                  child: WeightChart(),
+                  child: WeightChart(
+                    summary: _weightSummary,
+                    selectedKey: weightKey,
+                    isLoading: _isLoading,
+                  ),
                 ),
                 const SizedBox(height: 18),
                 SizedBox(
@@ -135,7 +152,7 @@ class _ProgressByPhysicalState extends State<ProgressByPhysical> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF22C55E).withOpacity(0.1),
+                  color: const Color(0xFF22C55E).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
@@ -204,5 +221,35 @@ class _ProgressByPhysicalState extends State<ProgressByPhysical> {
         ],
       ),
     );
+  }
+
+  String _mapFilterToPhysicalKey(String filter) {
+    switch (filter) {
+      case '2W':
+        return '2weeks';
+      case '4W':
+        return '1month';
+      case '6M':
+        return '6months';
+      case '1Y':
+        return '1year';
+      default:
+        return '1week';
+    }
+  }
+
+  String _mapFilterToWeightKey(String filter) {
+    switch (filter) {
+      case '2W':
+        return '2weeks';
+      case '4W':
+        return '1month';
+      case '6M':
+        return 'monthly';
+      case '1Y':
+        return 'yearly';
+      default:
+        return '1week';
+    }
   }
 }

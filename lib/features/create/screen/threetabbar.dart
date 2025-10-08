@@ -74,7 +74,7 @@ class CreateNewTabBar extends StatelessWidget {
                   label: 'Workout',
                   onTap: () {
                     Navigator.of(context).pop(); // Close dialog first
-                    controller.startTimer();
+                   
                     Get.to(() => CreateWorkout());
                   },
                 ),

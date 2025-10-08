@@ -5,7 +5,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:get/Get.dart' hide FormData, MultipartFile, Response;
 import 'package:path/path.dart' as p;
 import 'package:michaelcurranmc/core/services/storage_service.dart';
+import 'package:michaelcurranmc/features/profile/FriendsProfile/models/friend_profile_model.dart';
+import 'package:michaelcurranmc/features/profile/FriendsProfile/models/friend_workout_model.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/model/friend_following_model.dart';
 import 'package:michaelcurranmc/features/profile/UserProfile/model/user_model.dart';
+import 'package:michaelcurranmc/features/profile/UserProfile/services/profile_services.dart';
 
 class ProfileController extends GetxController {
   Rx<User> user = Rx<User>(
@@ -31,8 +35,27 @@ class ProfileController extends GetxController {
   RxSet<String> seenPostIds = RxSet<String>();
 
   final Dio _dio = Dio();
+  final ProfileServices _profileServices = ProfileServices();
   static const String _baseUrl = 'https://embody-michaelcurranmc.onrender.com';
   static const int _postsPerPage = 5;
+
+  // Following list
+  RxList<FriendFollowing> following = <FriendFollowing>[].obs;
+  RxBool isLoadingFollowing = false.obs;
+  RxString followingError = ''.obs;
+
+  // Friend profile data
+  Rx<FriendProfile?> friendProfile = Rx<FriendProfile?>(null);
+  RxBool isLoadingFriendProfile = false.obs;
+  RxList<FriendWorkout> friendWorkouts = <FriendWorkout>[].obs;
+  RxBool isLoadingFriendWorkouts = false.obs;
+  RxList<Post> friendPosts = <Post>[].obs;
+  RxBool isLoadingFriendPosts = false.obs;
+  RxBool friendHasNextPage = false.obs;
+  Rx<NextCursor?> friendNextCursor = Rx<NextCursor?>(null);
+  RxSet<String> friendSeenPostIds = RxSet<String>();
+  RxString friendError = ''.obs;
+  String? _activeFriendId;
 
   @override
   void onInit() async{
@@ -48,12 +71,39 @@ class ProfileController extends GetxController {
         user.value = user.value.copyWith(id: userId);
         await fetchUser();
         await fetchUserPosts();
+        await fetchFollowingUsers();
       } else {
         Get.snackbar('Error', 'No user ID found. Please log in again.');
         Get.toNamed('/login');
       }
     } catch (e) {
       debugPrint('Error initializing user: $e');
+    }
+  }
+
+  Future<void> fetchFollowingUsers({int page = 1, int limit = 12}) async {
+    try {
+      isLoadingFollowing.value = true;
+      followingError.value = '';
+
+      final token = await StorageService.token;
+      final userId = await StorageService.userId;
+      if (token == null || token.isEmpty || userId == null || userId.isEmpty) {
+        followingError.value = 'User not authenticated';
+        return;
+      }
+
+      final result = await _profileServices.fetchFollowing(
+        token: token,
+        userId: userId,
+        page: page,
+        limit: limit,
+      );
+      following.assignAll(result);
+    } catch (e) {
+      followingError.value = 'Error fetching following list: $e';
+    } finally {
+      isLoadingFollowing.value = false;
     }
   }
 
@@ -137,11 +187,12 @@ class ProfileController extends GetxController {
           seenPostIds.clear();
           posts.clear();
         }
-        List<Post> newPosts = fetchedPosts
-            .where((p) => !seenPostIds.contains(p.id))
-            .toList();
+        List<Post> newPosts =
+            fetchedPosts.where((p) => !seenPostIds.contains(p.id)).toList();
         posts.addAll(newPosts);
-        newPosts.forEach((p) => seenPostIds.add(p.id));
+        for (final post in newPosts) {
+          seenPostIds.add(post.id);
+        }
         nextCursor.value = model.nextCursor;
         hasNextPage.value = model.hasNextPage && newPosts.isNotEmpty;
       } else {
@@ -155,6 +206,143 @@ class ProfileController extends GetxController {
     } finally {
       isFetchingPosts.value = false;
     }
+  }
+
+  Future<void> loadFriendData(
+    String friendId, {
+    bool forceRefresh = false,
+  }) async {
+    if (!forceRefresh &&
+        _activeFriendId == friendId &&
+        friendProfile.value != null) {
+      return;
+    }
+
+    _activeFriendId = friendId;
+    friendProfile.value = null;
+    friendWorkouts.clear();
+    friendPosts.clear();
+    friendSeenPostIds.clear();
+    friendNextCursor.value = null;
+    friendHasNextPage.value = false;
+    friendError.value = '';
+
+    await Future.wait([
+      fetchFriendProfile(friendId),
+      fetchFriendWorkouts(friendId),
+      fetchFriendPosts(friendId, reset: true),
+    ]);
+  }
+
+  Future<void> fetchFriendProfile(String friendId) async {
+    try {
+      isLoadingFriendProfile.value = true;
+      final token = await StorageService.token;
+      if (token == null || token.isEmpty) {
+        friendError.value = 'Authentication token missing';
+        return;
+      }
+
+      final profile = await _profileServices.fetchFriendProfile(
+        token: token,
+        friendId: friendId,
+      );
+      friendProfile.value = profile;
+    } catch (e) {
+      friendError.value = 'Failed to load friend profile: $e';
+    } finally {
+      isLoadingFriendProfile.value = false;
+    }
+  }
+
+  Future<void> fetchFriendWorkouts(String friendId) async {
+    try {
+      isLoadingFriendWorkouts.value = true;
+      final token = await StorageService.token;
+      if (token == null || token.isEmpty) {
+        friendError.value = 'Authentication token missing';
+        return;
+      }
+
+      final response = await _profileServices.fetchFriendWorkouts(
+        token: token,
+        friendId: friendId,
+      );
+      friendWorkouts.assignAll(response.workouts);
+    } catch (e) {
+      friendError.value = 'Failed to load friend workouts: $e';
+    } finally {
+      isLoadingFriendWorkouts.value = false;
+    }
+  }
+
+  Future<void> fetchFriendPosts(
+    String friendId, {
+    bool reset = false,
+  }) async {
+    if (isLoadingFriendPosts.value) return;
+
+    try {
+      isLoadingFriendPosts.value = true;
+      if (reset) {
+        friendPosts.clear();
+        friendSeenPostIds.clear();
+        friendNextCursor.value = null;
+        friendHasNextPage.value = false;
+      }
+
+      final token = await StorageService.token;
+      if (token == null || token.isEmpty) {
+        friendError.value = 'Authentication token missing';
+        return;
+      }
+
+      final response = await _profileServices.fetchUserPosts(
+        token: token,
+        userId: friendId,
+        limit: _postsPerPage,
+        afterId: reset ? null : friendNextCursor.value?.id,
+        afterCreatedAt: reset ? null : friendNextCursor.value?.createdAt,
+      );
+
+      if (response == null) {
+        friendError.value = 'No data received for friend posts';
+        return;
+      }
+
+      var fetchedPosts = response.posts;
+      if (!reset &&
+          friendNextCursor.value != null &&
+          fetchedPosts.isNotEmpty &&
+          fetchedPosts.first.id == friendNextCursor.value?.id) {
+        fetchedPosts = fetchedPosts.skip(1).toList();
+      }
+
+      final newPosts = fetchedPosts
+          .where((post) => !friendSeenPostIds.contains(post.id))
+          .toList();
+
+      if (reset) {
+        friendPosts.assignAll(newPosts);
+      } else {
+        friendPosts.addAll(newPosts);
+      }
+
+      for (final post in newPosts) {
+        friendSeenPostIds.add(post.id);
+      }
+      friendNextCursor.value = response.nextCursor;
+      friendHasNextPage.value = response.hasNextPage && newPosts.isNotEmpty;
+    } catch (e) {
+      friendError.value = 'Failed to load friend posts: $e';
+    } finally {
+      isLoadingFriendPosts.value = false;
+    }
+  }
+
+  Future<void> loadMoreFriendPosts() async {
+    if (_activeFriendId == null || !friendHasNextPage.value) return;
+    await fetchFriendPosts(_activeFriendId!);
   }
 
   Future<void> saveProfile({

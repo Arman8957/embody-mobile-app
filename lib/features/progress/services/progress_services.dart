@@ -6,6 +6,7 @@ import 'package:michaelcurranmc/core/services/storage_service.dart';
 import 'package:michaelcurranmc/features/progress/model/bmi_model.dart';
 import 'package:michaelcurranmc/features/progress/model/chart_model.dart';
 import 'package:michaelcurranmc/features/progress/model/progress_model.dart';
+import 'package:michaelcurranmc/features/progress/model/weight_summary.dart';
 
 class ProgressService {
   // NOTE: keep host WITHOUT protocol; Uri.https will add https.
@@ -198,6 +199,60 @@ class ProgressService {
     } catch (e) {
       debugPrint("[ProgressService] Error fetching progress: $e");
       throw Exception('Could not connect to progress service: $e');
+    }
+  }
+
+  Future<Map<String, WeightSummary>> fetchWeightSummary() async {
+    final token = await StorageService.token;
+    final userId = await StorageService.userId;
+
+    if (token == null || userId == null) {
+      debugPrint('[ProgressService] Missing token or userId for weight summary');
+      return {};
+    }
+
+    final Uri uri =
+        Uri.https(_baseHost, '/progress/$userId/weight-summary');
+    final headers = <String, String>{
+      'Authorization':
+          token.startsWith('Bearer ') ? token : 'Bearer $token',
+      'Content-Type': 'application/json',
+    };
+
+    debugPrint('[ProgressService] GET $uri');
+
+    try {
+      final response =
+          await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
+      debugPrint('[ProgressService] Status: ${response.statusCode}');
+      if (kDebugMode) {
+        debugPrint('[ProgressService] Body: ${response.body}');
+      }
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        final data = decoded['data'];
+        if (data is Map<String, dynamic>) {
+          return data.map(
+            (key, value) => MapEntry(
+              key,
+              WeightSummary.fromJson(
+                value is Map<String, dynamic>
+                    ? value
+                    : <String, dynamic>{},
+              ),
+            ),
+          );
+        }
+        return {};
+      } else {
+        debugPrint(
+            '[ProgressService] fetchWeightSummary failed: ${response.statusCode} ${response.body}');
+        return {};
+      }
+    } catch (e, st) {
+      debugPrint('[ProgressService] fetchWeightSummary error: $e\n$st');
+      return {};
     }
   }
 }

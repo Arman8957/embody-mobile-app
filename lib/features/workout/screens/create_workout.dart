@@ -109,6 +109,7 @@ class _CreateWorkoutState extends State<CreateWorkout> {
   @override
   void initState() {
     super.initState();
+    workoutcontroller.startTimer();
 progressseervice.fetchUserProgress();
 debugPrint('Fetching user prefell ${widget.prefill?.exercises.map((e) => e.toJson()).toList()}');
 
@@ -294,7 +295,6 @@ debugPrint('Fetching user prefell ${widget.prefill?.exercises.map((e) => e.toJso
                                   'duration': normalizeDuration(s.duration),
                                 };
                               }).toList();
-
                               return {
                                 'name': e.name,
                                 'type': e.type ?? '',

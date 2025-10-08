@@ -10,7 +10,7 @@ import 'package:michaelcurranmc/features/profile/UserProfile/model/friend_follow
 import 'package:michaelcurranmc/features/profile/widget/profile_list.dart';
 
 class ProfileListScreen extends StatefulWidget {
-  ProfileListScreen({super.key});
+  const ProfileListScreen({super.key});
 
   @override
   _ProfileListScreenState createState() => _ProfileListScreenState();
@@ -81,18 +81,21 @@ class _ProfileListScreenState extends State<ProfileListScreen> {
               itemBuilder: (context, index) {
                 final profile = profiles[index];
                 return ProfileListTile(
-                  onTap: () {
-                    Get.to(FriendsProfile());
-                  },
-                  name: profile.displayName,
-                  status: profile.bio ?? 'No bio available',
-                  friends: profile.followingCount.toString(),
-                  workouts:
-                      '0', // API doesn't provide workout count, default to 0
-                  avatarPath:
-                      profile.userImageUrl ??
-                      'assets/images/default_avatar.jpg', // Fallback image
-                );
+  onTap: () {
+    Get.to(
+      () => FriendsProfile(
+        friendId: profile.id,
+        initialDisplayName: profile.displayName,
+      ),
+    );
+  },
+  name: profile.displayName,
+  status: profile.bio ?? 'No bio available',
+  friends: profile.followingCount.toString(),
+  workouts: '0',
+  avatarPath: profile.userImageUrl ?? 'assets/images/default_avatar.jpg',
+);
+
               },
             ),
     );
